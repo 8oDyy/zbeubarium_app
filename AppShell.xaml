@@ -1,14 +1,19 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="zbeubarium_app.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:zbeubarium_app"
-    Title="zbeubarium_app">
-
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
-
+<Shell x:Class="zbeubarium_app.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:zbeubarium_app.Views">
+    <TabBar>
+        <Tab Title="Accueil" Route="accueil">
+            <ShellContent ContentTemplate="{DataTemplate views:AccueilPage}" />
+        </Tab>
+        <Tab Title="Actions" Route="actions">
+            <ShellContent ContentTemplate="{DataTemplate views:ActionsPage}" />
+        </Tab>
+        <Tab Title="Culture" Route="culture">
+            <ShellContent ContentTemplate="{DataTemplate views:CulturePage}" />
+        </Tab>
+        <Tab Title="Info" Route="info">
+            <ShellContent ContentTemplate="{DataTemplate views:InfoPage}" />
+        </Tab>
+    </TabBar>
 </Shell>

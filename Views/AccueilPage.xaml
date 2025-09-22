@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="zbeubarium_app.Views.AccueilPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Accueil"
+             BackgroundColor="#F7F5E9"
+             Padding="24">
+    <VerticalStackLayout Spacing="12"
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center">
+        <Label Text="ACCUEIL"
+               FontSize="28"
+               FontAttributes="Bold"/>
+        <!-- Boutons de test pour navigation programmée -->
+        <Button Text="Aller à Actions" Clicked="GoActions"/>
+        <Button Text="Aller à Culture" Clicked="GoCulture"/>
+        <Button Text="Aller à Info" Clicked="GoInfo"/>
+    </VerticalStackLayout>
+</ContentPage>
