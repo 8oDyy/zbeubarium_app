@@ -1,19 +1,265 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="zbeubarium_app.Views.AccueilPage"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="Accueil"
-             BackgroundColor="#F7F5E9"
-             Padding="24">
-    <VerticalStackLayout Spacing="12"
-                         VerticalOptions="Center"
-                         HorizontalOptions="Center">
-        <Label Text="ACCUEIL"
-               FontSize="28"
-               FontAttributes="Bold"/>
-        <!-- Boutons de test pour navigation programmée -->
-        <Button Text="Aller à Actions" Clicked="GoActions"/>
-        <Button Text="Aller à Culture" Clicked="GoCulture"/>
-        <Button Text="Aller à Info" Clicked="GoInfo"/>
-    </VerticalStackLayout>
+<ContentPage
+    x:Class="zbeubarium_app.Views.AccueilPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+    ios:Page.UseSafeArea="True"
+    BackgroundColor="#F3EED8">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- palette -->
+            <Color x:Key="CardBeige">#EFE9D2</Color>
+            <Color x:Key="TileMint">#AEE9DD</Color>
+            <Color x:Key="TileGreen">#BDE8A8</Color>
+            <Color x:Key="TileSun">#FFE3A3</Color>
+            <Color x:Key="TileOrange">#FFC18F</Color>
+            <Color x:Key="TitleText">#1F2937</Color>
+            <Color x:Key="SubtleText">#374151</Color>
+
+            <!-- ombre -->
+            <Shadow x:Key="SoftShadow" Brush="Black" Opacity="0.15" Radius="16" Offset="0,6" />
+
+            <!-- styles -->
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="28" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TileBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="28" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TileTitle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
+                <Setter Property="FontSize" Value="20" />
+            </Style>
+
+            <Style x:Key="TileValue" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="36" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <Grid
+            x:Name="DeviceCanvas"
+            HorizontalOptions="Fill"
+            Padding="{OnPlatform iOS='20,24,20,24', Android='20,44,20,34', WinUI='20,44,20,34'}">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="24" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- entête (tailles normales) -->
+            <Border Grid.Row="0" Style="{StaticResource CardBorder}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,16,Auto">
+                    <Label Grid.Row="0" Grid.ColumnSpan="2"
+                        x:Name="FavoriteCultureLabel"
+                        Text="Ta culture favorite dans le terrarium est le radis !"
+                        TextColor="{StaticResource TitleText}"
+                        FontSize="28"
+                        FontAttributes="Bold"
+                        LineBreakMode="WordWrap"/>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,12,Auto" VerticalOptions="Center">
+                        <!-- anneau de croissance -->
+                        <Grid WidthRequest="112" HeightRequest="112"
+                            VerticalOptions="Center" HorizontalOptions="Start">
+                            <Border BackgroundColor="Transparent"
+                                x:Name="GrowthRing"
+                                Stroke="{StaticResource TileOrange}"
+                                StrokeThickness="12"
+                                WidthRequest="112" HeightRequest="112"
+                                StrokeShape="Ellipse"/>
+                        </Grid>
+
+                        <!-- libellé -->
+                        <Label Grid.Column="2"
+                            Text="Croissance"
+                            TextColor="{StaticResource SubtleText}"
+                            FontSize="24"
+                            VerticalTextAlignment="Center"/>
+                    </Grid>
+
+                    <!-- encadré image -->
+                    <Grid Grid.Row="2" Grid.Column="1"
+                        WidthRequest="160" HeightRequest="160"
+                        HorizontalOptions="End" VerticalOptions="Center">
+                        <Border BackgroundColor="#FFFFFF33" StrokeThickness="0">
+                            <VerticalStackLayout Spacing="6" Padding="10"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="(Image)" FontSize="12"
+                                    TextColor="{StaticResource SubtleText}"
+                                    HorizontalOptions="Center"/>
+                                <BoxView WidthRequest="120" HeightRequest="120"
+                                    CornerRadius="24" BackgroundColor="#FFFFFF55"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+
+            <!-- capteurs -->
+            <Grid
+                Grid.Row="2"
+                ColumnDefinitions="*,*"
+                RowDefinitions="Auto,12,Auto"
+                ColumnSpacing="24"
+                RowSpacing="12">
+
+                <!-- humidité de l’air -->
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Style="{StaticResource TileBorder}"
+                    BackgroundColor="{StaticResource TileMint}"
+                    Margin="0,0,6,0">
+                    <VerticalStackLayout
+                        Spacing="8"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
+                            <Label Text="💧" FontSize="24" VerticalOptions="Center" />
+                            <Label
+                                Grid.Column="1"
+                                Text="Humidité"
+                                FontSize="1"
+                                LineBreakMode="NoWrap"
+                                MaxLines="1"
+                                TextColor="{StaticResource TitleText}"
+                                VerticalOptions="Center"
+                                Margin="6,0,0,0" />
+                        </Grid>
+                        <Label
+                            x:Name="AirHumidityValue"
+                            Text="—%"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TitleText}"
+                            HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- humidité du sol -->
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Style="{StaticResource TileBorder}"
+                    BackgroundColor="{StaticResource TileGreen}"
+                    Margin="6,0,0,0">
+                    <VerticalStackLayout
+                        Spacing="8"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
+                            <Label Text="🌿" FontSize="24" VerticalOptions="Center" />
+                            <Label
+                                Grid.Column="1"
+                                Text="Humidité"
+                                FontSize="14"
+                                LineBreakMode="NoWrap"
+                                MaxLines="1"
+                                TextColor="{StaticResource TitleText}"
+                                VerticalOptions="Center"
+                                Margin="6,0,0,0" />
+                        </Grid>
+                        <Label
+                            x:Name="SoilHumidityValue"
+                            Text="—%"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TitleText}"
+                            HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- luminosité -->
+                <Border
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Style="{StaticResource TileBorder}"
+                    BackgroundColor="{StaticResource TileSun}"
+                    Margin="0,0,6,0">
+                    <VerticalStackLayout
+                        Spacing="8"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
+                            <Label Text="☀️" FontSize="24" VerticalOptions="Center" />
+                            <Label
+                                Grid.Column="1"
+                                Text="Luminosité"
+                                FontSize="14"
+                                LineBreakMode="NoWrap"
+                                MaxLines="1"
+                                TextColor="{StaticResource TitleText}"
+                                VerticalOptions="Center"
+                                Margin="6,0,0,0" />
+                        </Grid>
+                        <Label
+                            x:Name="LightValue"
+                            Text="—%"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TitleText}"
+                            HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- température -->
+                <Border
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Style="{StaticResource TileBorder}"
+                    BackgroundColor="{StaticResource TileOrange}"
+                    Margin="6,0,0,0">
+                    <VerticalStackLayout
+                        Spacing="8"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
+                            <Label Text="🌡️" FontSize="24" VerticalOptions="Center" />
+                            <Label
+                                Grid.Column="1"
+                                Text="Température"
+                                FontSize="14"
+                                LineBreakMode="NoWrap"
+                                MaxLines="1"
+                                TextColor="{StaticResource TitleText}"
+                                VerticalOptions="Center"
+                                Margin="6,0,0,0" />
+                        </Grid>
+                        <Label
+                            x:Name="TemperatureValue"
+                            Text="—°C"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TitleText}"
+                            HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollView>
 </ContentPage>
