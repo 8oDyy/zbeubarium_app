@@ -7,7 +7,7 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    // Le Shell est la racine de l’app
+    // shell est la racine de l’app
     protected override Window CreateWindow(IActivationState? activationState)
         => new Window(new AppShell());
 }

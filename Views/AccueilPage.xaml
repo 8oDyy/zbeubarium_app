@@ -70,7 +70,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- entête (tailles normales) -->
+            <!-- entête  -->
             <Border Grid.Row="0" Style="{StaticResource CardBorder}">
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,16,Auto">
                     <Label Grid.Row="0" Grid.ColumnSpan="2"

@@ -28,7 +28,7 @@ public class CultureController
             page.Render(_items);
         }
 
-        // garde les handlers accessibles pour Detach
+        // garde les handlers accessibles pour detach
         _addHandler = OnAddRequested;
         _removeHandler = OnRemoveRequested;
         _attachedPage = page;
@@ -46,7 +46,7 @@ public class CultureController
         }
     }
 
-    // --- stockage des abonnements pour Detach ---
+    // stockage des abonnements
     private CulturePage? _attachedPage;
     private Action<string>? _addHandler;
     private Action? _removeHandler;

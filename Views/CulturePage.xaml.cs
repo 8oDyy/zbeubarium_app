@@ -2,24 +2,24 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
-using zbeubarium_app.Controllers; // <- pour CultureController
+using zbeubarium_app.Controllers; // using de Culture.Controller
 
 namespace zbeubarium_app.Views;
 
 public partial class CulturePage : ContentPage
 {
-    // Événements levés par la Vue (le contrôleur s'y abonne)
+    // events qui viennent du Views
     public event Action<string>? AddRequested;
     public event Action? RemoveRequested;
 
-    private CultureController? _controller; // contrôleur branché à l'apparition
+    private CultureController? _controller; // controller branché à l'apparition
 
     public CulturePage()
     {
         InitializeComponent();
     }
 
-    // Le contrôleur appelle ceci pour (re)peindre la liste
+    // controller forme la liste
     public void Render(IEnumerable<string> items)
     {
         ItemsHost.Children.Clear();
@@ -27,7 +27,7 @@ public partial class CulturePage : ContentPage
             ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
     }
 
-    // === Handlers UI ===
+    // fenêtre d'ajout de l'item
     async void OnAddTapped(object? sender, TappedEventArgs e)
     {
         var name = await DisplayPromptAsync(
@@ -46,7 +46,7 @@ public partial class CulturePage : ContentPage
     void OnRemoveTapped(object? sender, TappedEventArgs e)
         => RemoveRequested?.Invoke();
 
-    // === Cycle de vie : branche/débranche le contrôleur ===
+    // met/enlève le controller
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -63,7 +63,7 @@ public partial class CulturePage : ContentPage
         _controller?.Detach(this); // se désabonne proprement
     }
 
-    // === Construction visuelle d'un item ===
+    // === construction de l'item ===
     View BuildItemRow(string title)
     {
         var thumb = new Border
@@ -127,7 +127,7 @@ public partial class CulturePage : ContentPage
         row.Add(titleLbl, 2, 0);
         row.Add(ringHost, 3, 0);
 
-        // applique le style si présent
+        // applique le style
         Style? style = null;
         if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st) style = st;
 

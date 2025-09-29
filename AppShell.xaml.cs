@@ -5,7 +5,7 @@
         public AppShell()
         {
             InitializeComponent();
-            _ = GoToAsync("//accueil");
+            _ = GoToAsync("//accueil"); // page d'accueil au démarrage
         }
     }
 }

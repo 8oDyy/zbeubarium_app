@@ -9,7 +9,7 @@ namespace zbeubarium_app.Views
             InitializeComponent();
         }
 
-        // Navigation
+        // navigation
         private async void GoActions(object sender, EventArgs e)
             => await Shell.Current.GoToAsync("//actions");
 

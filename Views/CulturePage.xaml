@@ -58,7 +58,7 @@
     <ScrollView>
         <VerticalStackLayout Spacing="18" Padding="20,24">
 
-            <!-- En-tête -->
+            <!-- en-tête -->
             <Border Style="{StaticResource CardBorder}">
                 <Label Text="Tout ce qui est présent dans ton terrarium !"
                        TextColor="{StaticResource Text}"
@@ -67,7 +67,7 @@
                        HorizontalTextAlignment="Center"/>
             </Border>
 
-            <!-- Boutons ronds -->
+            <!-- boutons ronds -->
             <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
                   HorizontalOptions="Center"
                   Padding="4,2">
@@ -93,7 +93,7 @@
                 </Border>
             </Grid>
 
-            <!-- Liste rendue par le contrôleur -->
+            <!-- liste rendue par le contrôleur -->
             <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
         </VerticalStackLayout>
     </ScrollView>
