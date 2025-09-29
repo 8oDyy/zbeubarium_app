@@ -1,14 +1,100 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="zbeubarium_app.Views.CulturePage"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="Culture"
-             BackgroundColor="#FFEED2"
-             Padding="24">
-    <Grid>
-        <Label Text="PAGE CULTURE"
-               FontSize="26"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"/>
-    </Grid>
+<ContentPage
+    x:Class="zbeubarium_app.Views.CulturePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#F3EED8">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="CardBeige">#EFE9D2</Color>
+            <Color x:Key="Text">#1F2937</Color>
+            <Color x:Key="SubtleText">#4B5563</Color>
+            <Color x:Key="Ring">#FFC18F</Color>
+            <Shadow x:Key="SoftShadow" Brush="Black" Opacity="0.15" Radius="16" Offset="0,6"/>
+
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}"/>
+                <Setter Property="Padding" Value="18"/>
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="28"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="ListItemBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="BackgroundColor" Value="#F9F6E4"/>
+                <Setter Property="Padding" Value="12,10"/>
+                <Setter Property="Margin" Value="12,8"/>
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="18"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="RoundButton" TargetType="Border">
+                <Setter Property="WidthRequest" Value="52"/>
+                <Setter Property="HeightRequest" Value="52"/>
+                <Setter Property="BackgroundColor" Value="#F6F0D0"/>
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
+                <Setter Property="HorizontalOptions" Value="Center"/>
+                <Setter Property="VerticalOptions" Value="Center"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <Ellipse/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="18" Padding="20,24">
+
+            <!-- En-tête -->
+            <Border Style="{StaticResource CardBorder}">
+                <Label Text="Tout ce qui est présent dans ton terrarium !"
+                       TextColor="{StaticResource Text}"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"/>
+            </Border>
+
+            <!-- Boutons ronds -->
+            <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
+                  HorizontalOptions="Center"
+                  Padding="4,2">
+                <Border Style="{StaticResource RoundButton}" Grid.Column="0">
+                    <Label Text="+" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAddTapped"/>
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Border>
+                <Border Style="{StaticResource RoundButton}" Grid.Column="2">
+                    <Label Text="−" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRemoveTapped"/>
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Border>
+                <Border Style="{StaticResource RoundButton}" Grid.Column="4">
+                    <Label Text="i" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <Border Style="{StaticResource RoundButton}" Grid.Column="6">
+                    <Label Text="★" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+            </Grid>
+
+            <!-- Liste rendue par le contrôleur -->
+            <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

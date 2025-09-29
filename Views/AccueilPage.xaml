@@ -56,7 +56,7 @@
                 <Setter Property="FontSize" Value="36" />
             </Style>
         </ResourceDictionary>
-    </ContentPage.Resources>
+    </ContentPage.Resources>    
 
     <ScrollView>
         <Grid
@@ -261,5 +261,6 @@
                 </Border>
             </Grid>
         </Grid>
+        
     </ScrollView>
 </ContentPage>

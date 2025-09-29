@@ -9,19 +9,14 @@ namespace zbeubarium_app.Views
             InitializeComponent();
         }
 
+        // Navigation
         private async void GoActions(object sender, EventArgs e)
-        {
-            await Shell.Current.GoToAsync("//actions");
-        }
+            => await Shell.Current.GoToAsync("//actions");
 
         private async void GoCulture(object sender, EventArgs e)
-        {
-            await Shell.Current.GoToAsync("//culture");
-        }
+            => await Shell.Current.GoToAsync("//culture");
 
         private async void GoInfo(object sender, EventArgs e)
-        {
-            await Shell.Current.GoToAsync("//info");
-        }
+            => await Shell.Current.GoToAsync("//info");
     }
 }
