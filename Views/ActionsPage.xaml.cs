@@ -1,68 +1,40 @@
 using System;
 using Microsoft.Maui.Controls;
 
-namespace zbeubarium_app.Views
+namespace zbeubarium_app.Views;
+
+public partial class ActionsPage : ContentPage
 {
-    public partial class ActionsPage : ContentPage
+    public ActionsPage()
     {
-        private bool _waterOn;
-        private bool _fanOn;
-        private int _lumLevel;
+        InitializeComponent();
+    }
 
-        // Références récupérées dynamiquement depuis le XAML
-        private Button _waterBtn;
-        private Button _fanBtn;
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        SetSelected("actions");
+    }
 
-        public ActionsPage()
+    async void OnNavTapped(object? sender, TappedEventArgs e)
+    {
+        if (e?.Parameter is not string route) return;
+        SetSelected(route);
+        await Shell.Current.GoToAsync($"//{route}");
+    }
+
+    void SetSelected(string route)
+    {
+        TabActions.BackgroundColor = Colors.Transparent;
+        TabAccueil.BackgroundColor = Colors.Transparent;
+        TabCulture.BackgroundColor = Colors.Transparent;
+
+        var selected = Color.FromArgb("#D9D3BC");
+        switch (route)
         {
-            InitializeComponent();
-
-            // Récupération des boutons par leur x:Name défini dans le XAML
-            _waterBtn = this.FindByName<Button>("WaterToggleBtn");
-            _fanBtn = this.FindByName<Button>("FanToggleBtn");
-
-            UpdateTogglesUi();
+            case "actions": TabActions.BackgroundColor = selected; break;
+            case "culture": TabCulture.BackgroundColor = selected; break;
+            default: TabAccueil.BackgroundColor = selected; break;
         }
-
-        void OnArrosageToggleClicked(object sender, EventArgs e)
-        {
-            _waterOn = !_waterOn;
-            // TODO: publier MQTT / appeler API si besoin
-            UpdateTogglesUi();
-        }
-
-        void OnVentilationToggleClicked(object sender, EventArgs e)
-        {
-            _fanOn = !_fanOn;
-            // TODO: publier MQTT / appeler API si besoin
-            UpdateTogglesUi();
-        }
-
-        async void OnLuminositePlusClicked(object sender, EventArgs e)
-        {
-            _lumLevel++;
-            // TODO: envoyer commande “luminosité +”
-            await DisplayAlert("Info", $"Luminosité : {_lumLevel}", "OK");
-        }
-
-        async void OnLuminositeMoinsClicked(object sender, EventArgs e)
-        {
-            _lumLevel--;
-            // TODO: envoyer commande “luminosité -”
-            await DisplayAlert("Info", $"Luminosité : {_lumLevel}", "OK");
-        }
-
-        void UpdateTogglesUi()
-        {
-            if (_waterBtn != null) _waterBtn.Text = _waterOn ? "ON" : "OFF";
-            if (_fanBtn != null) _fanBtn.Text = _fanOn ? "ON" : "OFF";
-        }
-
-        // Navigation — nécessite les routes dans AppShell (AccueilPage / CulturePage)
-        async void OnGoAccueil(object sender, EventArgs e)
-            => await Shell.Current.GoToAsync("//AccueilPage");
-
-        async void OnGoCulture(object sender, EventArgs e)
-            => await Shell.Current.GoToAsync("//CulturePage");
     }
 }

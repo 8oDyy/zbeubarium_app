@@ -1,20 +1,13 @@
-﻿using Microsoft.Maui;
-using Microsoft.Maui.Controls;
+﻿namespace zbeubarium_app;
 
-namespace zbeubarium_app
+public partial class App : Application
 {
-    public partial class App : Application
+    public App()
     {
-        public App()
-        {
-            InitializeComponent();
-            // NE PAS toucher à MainPage ici
-        }
-
-        // C’est ici qu’on fixe la page racine
-        protected override Window CreateWindow(IActivationState? activationState)
-        {
-            return new Window(new AppShell()); // ton Shell avec les onglets
-        }
+        InitializeComponent();
     }
+
+    // shell est la racine de l’app
+    protected override Window CreateWindow(IActivationState? activationState)
+        => new Window(new AppShell());
 }

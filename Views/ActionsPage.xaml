@@ -3,105 +3,62 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              Title="Actions"
-             BackgroundColor="#F6F2DE"
-             Padding="20">
+             BackgroundColor="#E6FFF3"
+             Padding="24">
 
-    <!-- Astuce : au lieu d'ImageBrush, on met une Image en fond -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="18">
+    <!-- barre de navigation -->
+    <Grid Grid.Row="1" Padding="16">
+        <Grid.Resources>
+            <Color x:Key="NavBg">#ECE8D0</Color>
+            <Color x:Key="SelectedBg">#D9D3BC</Color>
+            <Style TargetType="Label" x:Key="NavText">
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="TextColor" Value="#1F2937"/>
+                <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                <Setter Property="VerticalTextAlignment" Value="Center"/>
+            </Style>
+        </Grid.Resources>
 
-        <!-- Fond -->
-        <Image Source="bg_leaves.png"
-               Aspect="AspectFill"
-               Opacity="0.25"
-               Grid.RowSpan="6" />
+        <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="40"/>
+            </Border.StrokeShape>
 
-        <!-- Titre -->
-        <Border Grid.Row="0"
-                BackgroundColor="#EEE8C8"
-                StrokeThickness="0"
-                Padding="18"
-                StrokeShape="RoundRectangle 28">
-            <Label Text="Contrôle le terrarium !"
-                   FontSize="28"
-                   FontAttributes="Bold"
-                   TextColor="#1F2937"
-                   HorizontalTextAlignment="Center"/>
-        </Border>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                <!-- actions -->
+                <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="28"/>
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
+                    </Border.GestureRecognizers>
+                    <Label Text="Actions" Style="{StaticResource NavText}"/>
+                </Border>
 
-        <!-- Arrosage -->
-        <Border Grid.Row="1"
-                BackgroundColor="#AEE7D3"
-                StrokeThickness="0"
-                Padding="20"
-                HorizontalOptions="Center"
-                WidthRequest="320"
-                StrokeShape="RoundRectangle 36">
-            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                <Image Source="ic_drop.png" HeightRequest="72" HorizontalOptions="Center"/>
-                <Label Text="Arrosage" FontSize="22" TextColor="#1F2937" HorizontalTextAlignment="Center"/>
-                <Button x:Name="WaterToggleBtn"
-                        Text="ON/OFF"
-                        FontSize="28"
-                        BackgroundColor="Transparent"
-                        TextColor="#1F2937"
-                        Clicked="OnArrosageToggleClicked"/>
-            </Grid>
-        </Border>
+                <!-- accueil -->
+                <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="28"/>
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
+                    </Border.GestureRecognizers>
+                    <Label Text="Accueil" Style="{StaticResource NavText}"/>
+                </Border>
 
-        <!-- Luminosité +/- -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="16">
-            <Border BackgroundColor="#FFE3A3" StrokeThickness="0" Padding="16" StrokeShape="RoundRectangle 28">
-                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                    <Image Source="ic_sun.png" HeightRequest="72" HorizontalOptions="Center"/>
-                    <Label Text="Luminosité +" FontSize="22" TextColor="#1F2937" HorizontalTextAlignment="Center"/>
-                    <Button Text="+" FontSize="28" BackgroundColor="Transparent" TextColor="#1F2937"
-                            Clicked="OnLuminositePlusClicked"/>
-                </Grid>
-            </Border>
-
-            <Border Grid.Column="1" BackgroundColor="#FFD894" StrokeThickness="0" Padding="16" StrokeShape="RoundRectangle 28">
-                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                    <Image Source="ic_sun.png" HeightRequest="72" HorizontalOptions="Center"/>
-                    <Label Text="Luminosité -" FontSize="22" TextColor="#1F2937" HorizontalTextAlignment="Center"/>
-                    <Button Text="−" FontSize="28" BackgroundColor="Transparent" TextColor="#1F2937"
-                            Clicked="OnLuminositeMoinsClicked"/>
-                </Grid>
-            </Border>
-        </Grid>
-
-        <!-- Ventilation -->
-        <Border Grid.Row="3"
-                BackgroundColor="#FFC393"
-                StrokeThickness="0"
-                Padding="20"
-                HorizontalOptions="Center"
-                WidthRequest="320"
-                StrokeShape="RoundRectangle 36">
-            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                <Image Source="ic_fan.png" HeightRequest="72" HorizontalOptions="Center"/>
-                <Label Text="Ventilation" FontSize="22" TextColor="#1F2937" HorizontalTextAlignment="Center"/>
-                <Button x:Name="FanToggleBtn"
-                        Text="ON/OFF"
-                        FontSize="28"
-                        BackgroundColor="Transparent"
-                        TextColor="#1F2937"
-                        Clicked="OnVentilationToggleClicked"/>
-            </Grid>
-        </Border>
-
-        <!-- Espace flexible -->
-        <BoxView Grid.Row="4" Opacity="0"/>
-
-        <!-- Barre d'onglets -->
-        <Border Grid.Row="5" BackgroundColor="#ECE8D0" StrokeThickness="0" Padding="14" StrokeShape="RoundRectangle 28">
-            <Grid ColumnDefinitions="*,*,*">
-                <Button Text="Actions" FontSize="18" Padding="10,6"
-                        BackgroundColor="#D5D1B7" TextColor="#1F2937" CornerRadius="18" IsEnabled="False"/>
-                <Button Grid.Column="1" Text="Accueil" FontSize="18" Padding="10,6"
-                        BackgroundColor="Transparent" TextColor="#1F2937" Clicked="OnGoAccueil"/>
-                <Button Grid.Column="2" Text="Culture" FontSize="18" Padding="10,6"
-                        BackgroundColor="Transparent" TextColor="#1F2937" Clicked="OnGoCulture"/>
+                <!-- culture -->
+                <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="28"/>
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
+                    </Border.GestureRecognizers>
+                    <Label Text="Culture" Style="{StaticResource NavText}"/>
+                </Border>
             </Grid>
         </Border>
     </Grid>
+    <!-- ===== fin barre ===== -->
 </ContentPage>

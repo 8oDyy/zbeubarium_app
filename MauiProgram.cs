@@ -18,7 +18,7 @@ namespace zbeubarium_app
                 });
 
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
