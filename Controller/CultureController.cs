@@ -45,7 +45,7 @@ public class CultureController
             _removeHandler = null;
         }
     }
-
+     
     // stockage des abonnements
     private CulturePage? _attachedPage;
     private Action<string>? _addHandler;
