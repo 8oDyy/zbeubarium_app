@@ -15,5 +15,8 @@
         <Tab Title="Info" Route="info">
             <ShellContent ContentTemplate="{DataTemplate views:InfoPage}" />
         </Tab>
+        <Tab Title="MQTT" Route="mqtt">
+            <ShellContent ContentTemplate="{DataTemplate views:MqttTestPage}" />
+        </Tab>
     </TabBar>
 </Shell>

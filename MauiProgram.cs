@@ -1,5 +1,7 @@
-﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using zbeubarium_app.Services;
+using zbeubarium_app.Views;
 
 namespace zbeubarium_app
 {
@@ -20,6 +22,12 @@ namespace zbeubarium_app
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+
+            // Enregistrer les services
+            builder.Services.AddSingleton<MqttService>();
+            
+            // Enregistrer les pages
+            builder.Services.AddTransient<MqttTestPage>();
 
             return builder.Build();
         }

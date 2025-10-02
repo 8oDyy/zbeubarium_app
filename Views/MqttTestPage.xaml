@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="zbeubarium_app.Views.MqttTestPage"
+             Title="Test MQTT">
+    
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            
+            <!-- Section Connexion -->
+            <Frame BorderColor="LightGray" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Connexion MQTT" FontSize="18" FontAttributes="Bold"/>
+                    
+                    <Entry x:Name="BrokerEntry" 
+                           Placeholder="Broker (ex: broker.hivemq.com)" 
+                           Text="broker.hivemq.com"/>
+                    
+                    <Entry x:Name="PortEntry" 
+                           Placeholder="Port (ex: 1883)" 
+                           Text="1883"
+                           Keyboard="Numeric"/>
+                    
+                    <Entry x:Name="UsernameEntry" 
+                           Placeholder="Username (optionnel)"/>
+                    
+                    <Entry x:Name="PasswordEntry" 
+                           Placeholder="Password (optionnel)" 
+                           IsPassword="True"/>
+                    
+                    <HorizontalStackLayout Spacing="10">
+                        <Button x:Name="ConnectButton" 
+                                Text="Connecter" 
+                                Clicked="OnConnectClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                HorizontalOptions="FillAndExpand"/>
+                        
+                        <Button x:Name="DisconnectButton" 
+                                Text="Déconnecter" 
+                                Clicked="OnDisconnectClicked"
+                                BackgroundColor="#f44336"
+                                TextColor="White"
+                                HorizontalOptions="FillAndExpand"
+                                IsEnabled="False"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Section Abonnement -->
+            <Frame BorderColor="LightGray" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Abonnement" FontSize="18" FontAttributes="Bold"/>
+                    
+                    <Entry x:Name="SubscribeTopicEntry" 
+                           Placeholder="Topic (ex: test/topic)"/>
+                    
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="S'abonner" 
+                                Clicked="OnSubscribeClicked"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                HorizontalOptions="FillAndExpand"/>
+                        
+                        <Button Text="Se désabonner" 
+                                Clicked="OnUnsubscribeClicked"
+                                BackgroundColor="#FF9800"
+                                TextColor="White"
+                                HorizontalOptions="FillAndExpand"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Section Publication -->
+            <Frame BorderColor="LightGray" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Publication" FontSize="18" FontAttributes="Bold"/>
+                    
+                    <Entry x:Name="PublishTopicEntry" 
+                           Placeholder="Topic (ex: test/topic)"/>
+                    
+                    <Entry x:Name="MessageEntry" 
+                           Placeholder="Message à envoyer"/>
+                    
+                    <Button Text="Publier" 
+                            Clicked="OnPublishClicked"
+                            BackgroundColor="#9C27B0"
+                            TextColor="White"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Section Messages reçus -->
+            <Frame BorderColor="LightGray" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Messages reçus" FontSize="18" FontAttributes="Bold"/>
+                    
+                    <Editor x:Name="MessagesEditor" 
+                            HeightRequest="150" 
+                            IsReadOnly="True"
+                            BackgroundColor="#f5f5f5"/>
+                    
+                    <Button Text="Effacer" 
+                            Clicked="OnClearMessagesClicked"
+                            BackgroundColor="#607D8B"
+                            TextColor="White"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Section Statut -->
+            <Frame BorderColor="LightGray" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Statut" FontSize="18" FontAttributes="Bold"/>
+                    <Label x:Name="StatusLabel" 
+                           Text="Non connecté" 
+                           TextColor="Gray"/>
+                </VerticalStackLayout>
+            </Frame>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+    
+</ContentPage>
