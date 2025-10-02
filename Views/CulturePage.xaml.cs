@@ -20,6 +20,20 @@ public partial class CulturePage : ContentPage
     }
 
     // controller forme la liste
+
+    // >>> AJOUT : événement que le contrôleur écoute quand l’utilisateur tape sur ★
+    public event Action? FavoriteRequested;
+
+    // Handler du tap sur ★ -> on *notifie* juste le contrôleur
+    void OnFavoriteTapped(object? sender, TappedEventArgs e)
+        => FavoriteRequested?.Invoke();
+
+    // La vue fournit à la demande une UI pour choisir un favori
+    public Task<string?> PickFavoriteAsync(IEnumerable<string> items)
+    {
+        // DisplayActionSheet renvoie le libellé choisi ou null si “Annuler”
+        return DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
+    }
     public void Render(IEnumerable<string> items)
     {
         ItemsHost.Children.Clear();

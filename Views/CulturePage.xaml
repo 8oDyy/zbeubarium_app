@@ -88,9 +88,14 @@
                 <Border Style="{StaticResource RoundButton}" Grid.Column="4">
                     <Label Text="i" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
                 </Border>
+                <!-- ★ -->
                 <Border Style="{StaticResource RoundButton}" Grid.Column="6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnFavoriteTapped"/>
+                    </Border.GestureRecognizers>
                     <Label Text="★" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
                 </Border>
+
             </Grid>
 
             <!-- liste rendue par le contrôleur -->
