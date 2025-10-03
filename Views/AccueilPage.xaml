@@ -58,9 +58,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- ====== GRILLE RACINE: contenu scrollable + barre fixe ====== -->
     <Grid RowDefinitions="*,Auto">
-
         <!-- ====== CONTENU SCROLLABLE ====== -->
         <ScrollView Grid.Row="0">
             <Grid
@@ -74,7 +72,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- entête  -->
+                <!-- entête -->
                 <Border Grid.Row="0" Style="{StaticResource CardBorder}">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,16,Auto">
                         <Label Grid.Row="0" Grid.ColumnSpan="2"
@@ -86,7 +84,6 @@
                                LineBreakMode="WordWrap"/>
 
                         <Grid Grid.Row="2" ColumnDefinitions="Auto,12,Auto" VerticalOptions="Center">
-                            <!-- anneau de croissance -->
                             <Grid WidthRequest="112" HeightRequest="112"
                                   VerticalOptions="Center" HorizontalOptions="Start">
                                 <Border BackgroundColor="Transparent"
@@ -97,7 +94,6 @@
                                         StrokeShape="Ellipse"/>
                             </Grid>
 
-                            <!-- libellé -->
                             <Label Grid.Column="2"
                                    Text="Croissance"
                                    TextColor="{StaticResource SubtleText}"
@@ -105,7 +101,6 @@
                                    VerticalTextAlignment="Center"/>
                         </Grid>
 
-                        <!-- encadré image -->
                         <Grid Grid.Row="2" Grid.Column="1"
                               WidthRequest="160" HeightRequest="160"
                               HorizontalOptions="End" VerticalOptions="Center">
@@ -141,8 +136,8 @@
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
                                 <Label Text="💧" FontSize="24" VerticalOptions="Center" />
                                 <Label Grid.Column="1"
-                                       Text="Humidité"
-                                       FontSize="1"
+                                       Text="Humidité air"
+                                       FontSize="14"
                                        LineBreakMode="NoWrap"
                                        MaxLines="1"
                                        TextColor="{StaticResource TitleText}"
@@ -169,7 +164,7 @@
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
                                 <Label Text="🌿" FontSize="24" VerticalOptions="Center" />
                                 <Label Grid.Column="1"
-                                       Text="Humidité"
+                                       Text="Humidité sol"
                                        FontSize="14"
                                        LineBreakMode="NoWrap"
                                        MaxLines="1"
@@ -206,7 +201,7 @@
                                        Margin="6,0,0,0" />
                             </Grid>
                             <Label x:Name="LightValue"
-                                   Text="—%"
+                                   Text="— lx"
                                    FontSize="28"
                                    FontAttributes="Bold"
                                    TextColor="{StaticResource TitleText}"
@@ -245,7 +240,7 @@
             </Grid>
         </ScrollView>
 
-        <!-- ====== BARRE DE NAVIGATION FIXE (HORS SCROLLVIEW) ====== -->
+        <!-- ====== BARRE DE NAVIGATION FIXE ====== -->
         <Grid Grid.Row="1" Padding="16">
             <Grid.Resources>
                 <Color x:Key="NavBg">#ECE8D0</Color>
@@ -264,7 +259,6 @@
                 </Border.StrokeShape>
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
-                    <!-- actions -->
                     <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
@@ -275,7 +269,6 @@
                         <Label Text="Actions" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <!-- accueil -->
                     <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
@@ -286,7 +279,6 @@
                         <Label Text="Accueil" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <!-- culture -->
                     <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
@@ -299,6 +291,5 @@
                 </Grid>
             </Border>
         </Grid>
-
     </Grid>
 </ContentPage>

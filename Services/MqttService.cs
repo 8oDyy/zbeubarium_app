@@ -1,75 +1,151 @@
 ﻿using System.Text;
-using System.Text.Json;
 using MQTTnet;
 using MQTTnet.Client;
+using MQTTnet.Protocol;
 
-namespace zbeubarium_app.Services
+namespace zbeubarium_app.Services;
+
+public class MqttService
 {
-    public class Telemetry
+    private IMqttClient? _mqttClient;
+    private MqttClientOptions? _options;
+    private readonly MqttFactory _mqttFactory;
+
+    public event EventHandler<string>? MessageReceived;
+    public event EventHandler<string>? StatusChanged;
+
+    public bool IsConnected => _mqttClient?.IsConnected ?? false;
+
+    public MqttService()
     {
-        public double? airHumidity { get; set; }
-        public double? soilHumidity { get; set; }
-        public double? light { get; set; }
-        public double? temperature { get; set; }
+        _mqttFactory = new MqttFactory();
     }
 
-    public class MqttService : IAsyncDisposable
+    /// <summary>
+    /// Connexion au broker MQTT
+    /// </summary>
+    public async Task ConnectAsync(
+        string broker = "192.168.1.50",
+        int port = 1883,
+        string? username = null,
+        string? password = null)
     {
-        private IMqttClient? _client;
-        private string _topic = "zbeubarium/telemetry";
-
-        public event Action<Telemetry>? OnTelemetry;
-
-        public async Task ConnectAndSubscribeAsync(
-            string host, int port = 1883, string? topic = null,
-            string? user = null, string? pass = null, bool cleanSession = true)
+        try
         {
-            _topic = string.IsNullOrWhiteSpace(topic) ? _topic : topic;
+            _mqttClient = _mqttFactory.CreateMqttClient();
 
-            var factory = new MqttFactory();
-            _client = factory.CreateMqttClient();
+            var optionsBuilder = new MqttClientOptionsBuilder()
+                .WithTcpServer(broker, port)
+                .WithCleanSession();
 
-            var options = new MQTTnet.Client.Options.MqttClientOptionsBuilder()
-                .WithTcpServer(host, port)
-                .WithCleanSession(cleanSession)
-                .WithCredentials(user ?? string.Empty, pass ?? string.Empty)
-                .Build();
-
-            _client.ApplicationMessageReceivedAsync += e =>
+            if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
             {
-                try
-                {
-                    var bytes = e.ApplicationMessage?.Payload;
-                    if (bytes is { Length: > 0 })
-                    {
-                        var json = Encoding.UTF8.GetString(bytes);
-                        var data = JsonSerializer.Deserialize<Telemetry>(json);
-                        if (data != null) OnTelemetry?.Invoke(data);
-                    }
-                }
-                catch { /* ignore */ }
-                return Task.CompletedTask;
-            };
+                optionsBuilder.WithCredentials(username, password);
+            }
 
-            // Reco auto simple
-            _client.DisconnectedAsync += async _ =>
+            _options = optionsBuilder.Build();
+
+            _mqttClient.ApplicationMessageReceivedAsync += OnMessageReceivedAsync;
+            _mqttClient.DisconnectedAsync += OnDisconnectedAsync;
+
+            var result = await _mqttClient.ConnectAsync(_options);
+
+            if (result.ResultCode == MqttClientConnectResultCode.Success)
             {
-                await Task.Delay(1500);
-                try { if (_client != null) await _client.ConnectAsync(options); } catch { }
-                try { if (_client != null) await _client.SubscribeAsync(_topic); } catch { }
-            };
-
-            await _client.ConnectAsync(options);
-            await _client.SubscribeAsync(_topic);
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (_client != null)
+                StatusChanged?.Invoke(this, $"✅ Connecté à {broker}:{port}");
+            }
+            else
             {
-                try { if (_client.IsConnected) await _client.DisconnectAsync(); } catch { }
-                _client.Dispose();
+                StatusChanged?.Invoke(this, $"❌ Connexion échouée: {result.ResultCode}");
             }
         }
+        catch (Exception ex)
+        {
+            StatusChanged?.Invoke(this, $"Erreur: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Déconnexion
+    /// </summary>
+    public async Task DisconnectAsync()
+    {
+        if (_mqttClient != null && _mqttClient.IsConnected)
+        {
+            await _mqttClient.DisconnectAsync();
+            StatusChanged?.Invoke(this, "Déconnecté du broker MQTT");
+        }
+    }
+
+    /// <summary>
+    /// S’abonner à un topic
+    /// </summary>
+    public async Task SubscribeAsync(string topic)
+    {
+        if (_mqttClient == null || !_mqttClient.IsConnected)
+        {
+            StatusChanged?.Invoke(this, "Non connecté au broker");
+            return;
+        }
+
+        try
+        {
+            var subscribeOptions = _mqttFactory.CreateSubscribeOptionsBuilder()
+                .WithTopicFilter(f => f.WithTopic(topic).WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce))
+                .Build();
+
+            await _mqttClient.SubscribeAsync(subscribeOptions);
+            StatusChanged?.Invoke(this, $"📡 Abonné au topic: {topic}");
+        }
+        catch (Exception ex)
+        {
+            StatusChanged?.Invoke(this, $"Erreur abonnement: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Publier un message
+    /// </summary>
+    public async Task PublishAsync(string topic, string payload)
+    {
+        if (_mqttClient == null || !_mqttClient.IsConnected)
+        {
+            StatusChanged?.Invoke(this, "Non connecté au broker");
+            return;
+        }
+
+        try
+        {
+            var message = new MqttApplicationMessageBuilder()
+                .WithTopic(topic)
+                .WithPayload(payload)
+                .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+                .WithRetainFlag(false)
+                .Build();
+
+            await _mqttClient.PublishAsync(message);
+            StatusChanged?.Invoke(this, $"📤 Publié sur {topic}: {payload}");
+        }
+        catch (Exception ex)
+        {
+            StatusChanged?.Invoke(this, $"Erreur publication: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Callback réception message
+    /// </summary>
+    private Task OnMessageReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+    {
+        var payload = Encoding.UTF8.GetString(e.ApplicationMessage.PayloadSegment);
+        var message = $"[{e.ApplicationMessage.Topic}] {payload}";
+        MessageReceived?.Invoke(this, message);
+        return Task.CompletedTask;
+    }
+
+    private Task OnDisconnectedAsync(MqttClientDisconnectedEventArgs e)
+    {
+        StatusChanged?.Invoke(this, "Déconnecté du broker");
+        return Task.CompletedTask;
     }
 }
