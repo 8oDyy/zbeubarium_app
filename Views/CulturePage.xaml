@@ -3,6 +3,9 @@
     x:Class="zbeubarium_app.Views.CulturePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Culture"
+    Shell.NavBarIsVisible="True"
+    NavigationPage.HasNavigationBar="True"
     BackgroundColor="#F3EED8">
 
     <ContentPage.Resources>
@@ -55,51 +58,129 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="18" Padding="20,24">
+    <!-- ====== Grille racine : contenu scrollable + barre du bas ====== -->
+    <Grid RowDefinitions="*,Auto">
 
-            <!-- en-tête -->
-            <Border Style="{StaticResource CardBorder}">
-                <Label Text="Tout ce qui est présent dans ton terrarium !"
-                       TextColor="{StaticResource Text}"
-                       FontSize="28"
-                       FontAttributes="Bold"
-                       HorizontalTextAlignment="Center"/>
-            </Border>
+        <!-- ====== CONTENU ====== -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="18" Padding="20,24">
 
-            <!-- boutons ronds -->
-            <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
-                  HorizontalOptions="Center"
-                  Padding="4,2">
-                <Border Style="{StaticResource RoundButton}" Grid.Column="0">
-                    <Label Text="+" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label.GestureRecognizers>
+                <!-- en-tête -->
+                <Border Style="{StaticResource CardBorder}">
+                    <Label Text="Tout ce qui est présent dans ton terrarium !"
+                           TextColor="{StaticResource Text}"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"/>
+                </Border>
+
+                <!-- boutons ronds -->
+                <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
+      HorizontalOptions="Center"
+      Padding="4,2">
+
+                    <!-- + -->
+                    <Border Style="{StaticResource RoundButton}" Grid.Column="0">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnAddTapped"/>
-                        </Label.GestureRecognizers>
-                    </Label>
-                </Border>
-                <Border Style="{StaticResource RoundButton}" Grid.Column="2">
-                    <Label Text="−" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label.GestureRecognizers>
+                        </Border.GestureRecognizers>
+                        <!-- le contenu ne capte pas les touchs -->
+                        <Grid InputTransparent="True">
+                            <Label Text="+" FontSize="24"
+                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- − -->
+                    <Border Style="{StaticResource RoundButton}" Grid.Column="2">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRemoveTapped"/>
-                        </Label.GestureRecognizers>
-                    </Label>
-                </Border>
-                <Border Style="{StaticResource RoundButton}" Grid.Column="4">
-                    <Label Text="i" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
-                </Border>
-                <!-- ★ -->
-                <Border Style="{StaticResource RoundButton}" Grid.Column="6">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnFavoriteTapped"/>
-                    </Border.GestureRecognizers>
-                    <Label Text="★" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
-                </Border>
+                        </Border.GestureRecognizers>
+                        <Grid InputTransparent="True">
+                            <Label Text="−" FontSize="24"
+                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
 
-            </Grid>
+                    <!-- i (pas cliquable pour l’instant) -->
+                    <Border Style="{StaticResource RoundButton}" Grid.Column="4">
+                        <Grid InputTransparent="True">
+                            <Label Text="i" FontSize="22"
+                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
 
-            <!-- liste rendue par le contrôleur -->
-            <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
-        </VerticalStackLayout>
-    </ScrollView>
+                    <!-- ★ favori -->
+                    <Border Style="{StaticResource RoundButton}" Grid.Column="6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnFavoriteTapped"/>
+                        </Border.GestureRecognizers>
+                        <Grid InputTransparent="True">
+                            <Label Text="★" FontSize="22"
+                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+
+                <!-- liste rendue par le contrôleur -->
+                <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ====== BARRE DE NAVIGATION FIXE (identique à Accueil) ====== -->
+        <Grid Grid.Row="1" Padding="16">
+            <Grid.Resources>
+                <Color x:Key="NavBg">#ECE8D0</Color>
+                <Style TargetType="Label" x:Key="NavText">
+                    <Setter Property="FontSize" Value="20"/>
+                    <Setter Property="TextColor" Value="#1F2937"/>
+                    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                    <Setter Property="VerticalTextAlignment" Value="Center"/>
+                </Style>
+            </Grid.Resources>
+
+            <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="40"/>
+                </Border.StrokeShape>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                    <!-- actions -->
+                    <Border BackgroundColor="Transparent" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Actions" Style="{StaticResource NavText}"/>
+                    </Border>
+
+                    <!-- accueil -->
+                    <Border Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Accueil" Style="{StaticResource NavText}"/>
+                    </Border>
+
+                    <!-- culture (actif) -->
+                    <Border Grid.Column="2" BackgroundColor="#DDD6B8" StrokeThickness="0" Opacity="1.0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Culture" Style="{StaticResource NavText}"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
 </ContentPage>

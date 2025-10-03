@@ -6,9 +6,58 @@
              BackgroundColor="#E6FFF3"
              Padding="24">
     <Grid>
-        <Label Text="PAGE ACTIONS"
-               FontSize="26"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"/>
+        <!-- ====== BARRE DE NAVIGATION FIXE ====== -->
+        <Grid Grid.Row="1" Padding="16">
+            <Grid.Resources>
+                <Color x:Key="NavBg">#ECE8D0</Color>
+                <Style TargetType="Label" x:Key="NavText">
+                    <Setter Property="FontSize" Value="20"/>
+                    <Setter Property="TextColor" Value="#1F2937"/>
+                    <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                    <Setter Property="VerticalTextAlignment" Value="Center"/>
+                </Style>
+            </Grid.Resources>
+
+            <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="40"/>
+                </Border.StrokeShape>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                    <!-- actions -->
+                    <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Actions" Style="{StaticResource NavText}"/>
+                    </Border>
+
+                    <!-- accueil -->
+                    <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Accueil" Style="{StaticResource NavText}"/>
+                    </Border>
+
+                    <!-- culture -->
+                    <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28"/>
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
+                        </Border.GestureRecognizers>
+                        <Label Text="Culture" Style="{StaticResource NavText}"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

@@ -7,8 +7,9 @@
     NavBarIsVisible="False">
 
     <TabBar>
-        <ShellContent Title="Actions"  Route="actions"  ContentTemplate="{DataTemplate views:ActionsPage}" />
-        <ShellContent Title="Accueil"  Route="accueil"  ContentTemplate="{DataTemplate views:AccueilPage}" />
-        <ShellContent Title="Culture"  Route="culture"  ContentTemplate="{DataTemplate views:CulturePage}" />
+        <ShellContent Title="Actions" Route="actions" ContentTemplate="{DataTemplate views:ActionsPage}" />
+        <ShellContent Title="Accueil" Route="accueil" ContentTemplate="{DataTemplate views:AccueilPage}" />
+        <ShellContent Title="Culture" Route="culture" ContentTemplate="{DataTemplate views:CulturePage}" />
     </TabBar>
+
 </Shell>

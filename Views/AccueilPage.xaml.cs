@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
-using zbeubarium_app.Models; // <-- ton namespace Models
+using zbeubarium_app.Models;
 
 namespace zbeubarium_app.Views
 {
@@ -31,14 +31,16 @@ namespace zbeubarium_app.Views
         }
 
         // ---------- barre de nav : UNE SEULE méthode ----------
-        private async void OnNavTapped(object sender, TappedEventArgs e)
+        async void OnNavTapped(object? sender, TappedEventArgs e)
         {
-            var route = e?.Parameter as string;          // récupère "actions" | "accueil" | "culture"
+            var route = e?.Parameter?.ToString();
             if (string.IsNullOrWhiteSpace(route)) return;
+            if (route.Equals("accueil", StringComparison.OrdinalIgnoreCase)) return; // déjà ici
 
-            SetSelected(route);
-            await Shell.Current.GoToAsync($"//{route}");
+            // Si la page est déclarée comme ShellContent (dans AppShell.xaml), il faut utiliser une route ABSOLUE :
+            await Shell.Current.GoToAsync($"///{route}");
         }
+
 
         private void SetSelected(string route)
         {
@@ -55,6 +57,7 @@ namespace zbeubarium_app.Views
                 default: TabAccueil.BackgroundColor = selected; break;
             }
         }
+
 
         // ---------- favoris ----------
         private void OnFavoriteChanged(string? name) => UpdateFavoriteLabel(name);

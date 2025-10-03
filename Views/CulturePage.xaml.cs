@@ -2,38 +2,44 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
-using zbeubarium_app.Controllers; // using de Culture.Controller
+using System.Linq;                 // <- pour ToArray()
+using System.Threading.Tasks;      // <- pour Task<T>
+using zbeubarium_app.Controllers;
 
 namespace zbeubarium_app.Views;
 
 public partial class CulturePage : ContentPage
 {
-    // events qui viennent du Views
+    // events qui viennent de la View
     public event Action<string>? AddRequested;
     public event Action? RemoveRequested;
 
-    private CultureController? _controller; // controller branché à l'apparition
+    // lue par le contrôleur quand l’utilisateur tape sur ★
+    public event Action? FavoriteRequested;
+
+    private CultureController? _controller;
 
     public CulturePage()
     {
         InitializeComponent();
+
+        // Garder la NavBar (titre) et cacher la TabBar Shell (onglets du haut)
+        Shell.SetNavBarIsVisible(this, true);
+        NavigationPage.SetHasNavigationBar(this, true);
+        Shell.SetTabBarIsVisible(this, false);
     }
 
-    // controller forme la liste
+    // ===== Handlers UI =====
 
-    // >>> AJOUT : événement que le contrôleur écoute quand l’utilisateur tape sur ★
-    public event Action? FavoriteRequested;
-
-    // Handler du tap sur ★ -> on *notifie* juste le contrôleur
+    // ★ favoris -> notifie le contrôleur
     void OnFavoriteTapped(object? sender, TappedEventArgs e)
         => FavoriteRequested?.Invoke();
 
-    // La vue fournit à la demande une UI pour choisir un favori
+    // Choix d’un favori
     public Task<string?> PickFavoriteAsync(IEnumerable<string> items)
-    {
-        // DisplayActionSheet renvoie le libellé choisi ou null si “Annuler”
-        return DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
-    }
+        => DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
+
+    // Rendu de la liste
     public void Render(IEnumerable<string> items)
     {
         ItemsHost.Children.Clear();
@@ -41,7 +47,7 @@ public partial class CulturePage : ContentPage
             ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
     }
 
-    // fenêtre d'ajout de l'item
+    // + ajouter un item
     async void OnAddTapped(object? sender, TappedEventArgs e)
     {
         var name = await DisplayPromptAsync(
@@ -57,27 +63,46 @@ public partial class CulturePage : ContentPage
             AddRequested?.Invoke(name.Trim());
     }
 
+    // − retirer un item
     void OnRemoveTapped(object? sender, TappedEventArgs e)
         => RemoveRequested?.Invoke();
 
-    // met/enlève le controller
+    // Tap sur la barre de nav du bas (Actions/Accueil/Culture)
+    async void OnNavTapped(object? sender, TappedEventArgs e)
+    {
+        var route = e?.Parameter?.ToString();
+        if (string.IsNullOrWhiteSpace(route)) return;
+        if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return; // déjà ici
+
+        // Si la page est déclarée comme ShellContent (dans AppShell.xaml), il faut utiliser une route ABSOLUE :
+        await Shell.Current.GoToAsync($"///{route}");
+    }
+
+
+    // ===== Cycle de vie =====
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // sécurité : on impose l’état voulu des barres
+        Shell.SetNavBarIsVisible(this, true);
+        NavigationPage.SetHasNavigationBar(this, true);
+        Shell.SetTabBarIsVisible(this, false);
+
         if (_controller == null)
         {
             _controller = new CultureController();
-            _controller.Attach(this); // s'abonne et pousse l'état initial
+            _controller.Attach(this);
         }
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        _controller?.Detach(this); // se désabonne proprement
+        _controller?.Detach(this);
     }
 
-    // === construction de l'item ===
+    // === construction d'une ligne d’item ===
     View BuildItemRow(string title)
     {
         var thumb = new Border
