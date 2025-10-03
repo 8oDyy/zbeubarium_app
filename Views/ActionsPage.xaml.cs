@@ -5,7 +5,10 @@ public partial class ActionsPage : ContentPage
 	public ActionsPage()
 	{
 		InitializeComponent();
-	}
+        Shell.SetNavBarIsVisible(this, true);
+        NavigationPage.SetHasNavigationBar(this, true);
+        Shell.SetTabBarIsVisible(this, false);
+    }
 
     async void OnNavTapped(object? sender, TappedEventArgs e)
     {

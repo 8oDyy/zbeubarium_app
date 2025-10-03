@@ -22,8 +22,6 @@ public partial class CulturePage : ContentPage
     public CulturePage()
     {
         InitializeComponent();
-
-        // Garder la NavBar (titre) et cacher la TabBar Shell (onglets du haut)
         Shell.SetNavBarIsVisible(this, true);
         NavigationPage.SetHasNavigationBar(this, true);
         Shell.SetTabBarIsVisible(this, false);

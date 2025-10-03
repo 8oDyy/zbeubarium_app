@@ -3,10 +3,9 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              Title="Actions"
-             BackgroundColor="#E6FFF3"
              Padding="24">
+    
     <Grid>
-        <!-- ====== BARRE DE NAVIGATION FIXE ====== -->
         <Grid Grid.Row="1" Padding="16">
             <Grid.Resources>
                 <Color x:Key="NavBg">#ECE8D0</Color>
@@ -18,14 +17,16 @@
                 </Style>
             </Grid.Resources>
 
+            <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
+
             <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="40"/>
                 </Border.StrokeShape>
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
-                    <!-- actions -->
-                    <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
+                    <!-- actions (actif) -->
+                    <Border BackgroundColor="#DDD6B8" StrokeThickness="0" Opacity="1.0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -36,7 +37,7 @@
                     </Border>
 
                     <!-- accueil -->
-                    <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -47,7 +48,7 @@
                     </Border>
 
                     <!-- culture -->
-                    <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>

@@ -10,6 +10,10 @@ namespace zbeubarium_app.Views
         public AccueilPage()
         {
             InitializeComponent();
+            Shell.SetTabBarIsVisible(this, false);
+            Shell.SetNavBarIsVisible(this, true);
+            NavigationPage.SetHasNavigationBar(this, true);
+
         }
 
         protected override void OnAppearing()

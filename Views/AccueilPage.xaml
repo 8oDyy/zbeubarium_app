@@ -4,8 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
-    ios:Page.UseSafeArea="True"
-    BackgroundColor="#F3EED8">
+    ios:Page.UseSafeArea="True">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -60,6 +59,14 @@
 
     <!-- ====== GRILLE RACINE: contenu scrollable + barre fixe ====== -->
     <Grid RowDefinitions="*,Auto">
+
+        <!-- FOND D'ÉCRAN -->
+        <Image Source="background.png"
+               Aspect="AspectFill"
+               Grid.RowSpan="2"
+               InputTransparent="True" />
+        <!-- ne capte pas les clics -->
+        <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
 
         <!-- ====== CONTENU SCROLLABLE (inchangé) ====== -->
         <ScrollView Grid.Row="0">
