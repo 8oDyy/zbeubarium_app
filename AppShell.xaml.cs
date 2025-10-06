@@ -1,11 +1,18 @@
-﻿namespace zbeubarium_app
+﻿using zbeubarium_app.Views;
+
+namespace zbeubarium_app
 {
     public partial class AppShell : Shell
     {
         public AppShell()
         {
             InitializeComponent();
-            _ = GoToAsync("//accueil"); // page d'accueil au démarrage
+
+            // Route vers la page Info (hors barre principale)
+            Routing.RegisterRoute("info", typeof(InfoPage));
+
+            // Page d'accueil au démarrage
+            _ = GoToAsync("//accueil");
         }
     }
 }

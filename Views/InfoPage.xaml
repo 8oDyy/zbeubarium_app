@@ -1,14 +1,156 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="zbeubarium_app.Views.InfoPage"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="Info"
-             BackgroundColor="#E5ECFF"
-             Padding="24">
-    <Grid>
-        <Label Text="PAGE INFO"
-               FontSize="26"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"/>
+<ContentPage
+    x:Class="zbeubarium_app.Views.InfoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    Title="Infos culture"
+    Shell.NavBarIsVisible="True"
+    NavigationPage.HasNavigationBar="True"
+    BackgroundColor="#F3EED8">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="CardBeige">#EFE9D2</Color>
+            <Color x:Key="Text">#1F2937</Color>
+            <Color x:Key="SubtleText">#4B5563</Color>
+            <Shadow x:Key="SoftShadow" Brush="Black" Opacity="0.15" Radius="16" Offset="0,6"/>
+
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}"/>
+                <Setter Property="Padding" Value="18"/>
+                <Setter Property="Margin" Value="16,10"/>
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="24"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="UserBubble" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#C7F5D8"/>
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="Margin" Value="12,6,60,6"/>
+                <Setter Property="HorizontalOptions" Value="End"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="AiBubble" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#E0D9FF"/>
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="Margin" Value="60,6,12,6"/>
+                <Setter Property="HorizontalOptions" Value="Start"/>
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Bandeau titre -->
+        <Border BackgroundColor="#ECE8D0" Padding="20" StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0,0,24,24"/>
+            </Border.StrokeShape>
+            <VerticalStackLayout>
+                <Label Text="Informations sur la culture" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource Text}"/>
+                <Label Text="(maquette sans API — à câbler plus tard)" FontSize="13" TextColor="{StaticResource SubtleText}"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Contenu -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16" Spacing="12">
+
+                <!-- cartes infos -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nom commun" FontAttributes="Bold" TextColor="{StaticResource Text}"/>
+                        <Label Text="Radis (exemple)" TextColor="{StaticResource Text}"/>
+                        <Label Text="Raphanus sativus" FontAttributes="Italic" TextColor="#6B7280"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Cycle &amp; Ensoleillement" FontAttributes="Bold" TextColor="{StaticResource Text}"/>
+                        <Label Text="Cycle : annuel" TextColor="{StaticResource Text}"/>
+                        <Label Text="Ensoleillement : plein soleil / mi-ombre" TextColor="{StaticResource Text}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Arrosage" FontAttributes="Bold" TextColor="{StaticResource Text}"/>
+                        <Label Text="Sol humide mais bien drainé. Éviter l’excès d’eau." TextColor="{StaticResource Text}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Sol &amp; Entretien" FontAttributes="Bold" TextColor="{StaticResource Text}"/>
+                        <Label Text="Sol léger, riche en matière organique." TextColor="{StaticResource Text}"/>
+                        <Label Text="Entretien facile." TextColor="{StaticResource Text}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- bouton retour -->
+                <Button Text="Revenir à la Culture" Clicked="OnBackClicked" Margin="0,8"/>
+
+                <!-- ===== Chat IA (mock) ===== -->
+                <toolkit:Expander IsExpanded="False" Margin="0,12,0,24">
+                    <toolkit:Expander.Header>
+                        <Grid Padding="12" BackgroundColor="#E7E2FF">
+                            <Label Text="💬 Conseils (IA)" FontAttributes="Bold"/>
+                        </Grid>
+                    </toolkit:Expander.Header>
+
+                    <toolkit:Expander.Content>
+                        <Grid RowDefinitions="*,Auto" BackgroundColor="#F5F3FF" Padding="10">
+                            <!-- historique -->
+                            <CollectionView x:Name="ChatList"
+                                            Grid.Row="0"
+                                            ItemsSource="{Binding ChatMessages}"
+                                            VerticalOptions="FillAndExpand"
+                                            SelectionMode="None">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Border Style="{StaticResource AiBubble}" IsVisible="{Binding IsAssistant}">
+                                                <Label Text="{Binding Text}" />
+                                            </Border>
+                                            <Border Style="{StaticResource UserBubble}" IsVisible="{Binding IsUser}">
+                                                <Label Text="{Binding Text}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+
+                            <!-- saisie -->
+                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,8,0,0">
+                                <Entry x:Name="ChatEntry"
+                                       Placeholder="Pose une question (arrosage, soleil, sol, température...)"
+                                       ReturnType="Send"
+                                       Completed="OnSendClicked"/>
+                                <Button Grid.Column="1" Text="Envoyer" Clicked="OnSendClicked"/>
+                            </Grid>
+                        </Grid>
+                    </toolkit:Expander.Content>
+                </toolkit:Expander>
+
+            </VerticalStackLayout>
+        </ScrollView>
     </Grid>
 </ContentPage>

@@ -2,77 +2,33 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
-using zbeubarium_app.Controllers; // CultureController
+using System.Linq;
+using System.Threading.Tasks;
+using zbeubarium_app.Controllers;
 
 namespace zbeubarium_app.Views;
 
 public partial class CulturePage : ContentPage
 {
-    // Events levés par la vue
+    // événements émis vers le contrôleur
     public event Action<string>? AddRequested;
     public event Action? RemoveRequested;
+    public event Action? FavoriteRequested;
 
-    private CultureController? _controller; // contrôleur branché à l’apparition
+    private CultureController? _controller;
+    private bool _isAttached = false; // état d’attachement
 
     public CulturePage()
     {
         InitializeComponent();
+
+        // configuration de la barre de navigation
+        Shell.SetNavBarIsVisible(this, true);
+        NavigationPage.SetHasNavigationBar(this, true);
+        Shell.SetTabBarIsVisible(this, false);
     }
 
-    // OnAppearing UNIQUE
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-
-        // 1) surligner l’onglet "culture"
-        SetSelected("culture");
-
-        // 2) attacher le contrôleur et rendre l’état initial
-        if (_controller == null)
-        {
-            _controller = new CultureController();
-            _controller.Attach(this); // s'abonne et pousse l'état initial via Render(...)
-        }
-    }
-
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-        _controller?.Detach(this); // se désabonne proprement
-    }
-
-    // Navigation barre (tap sur les pills)
-    async void OnNavTapped(object? sender, TappedEventArgs e)
-    {
-        if (e?.Parameter is not string route) return;
-        SetSelected(route);                         // feedback visuel immédiat
-        await Shell.Current.GoToAsync($"//{route}");
-    }
-
-    void SetSelected(string route)
-    {
-        TabActions.BackgroundColor = Colors.Transparent;
-        TabAccueil.BackgroundColor = Colors.Transparent;
-        TabCulture.BackgroundColor = Colors.Transparent;
-
-        var selected = Color.FromArgb("#D9D3BC");
-        switch (route)
-        {
-            case "actions": TabActions.BackgroundColor = selected; break;
-            case "culture": TabCulture.BackgroundColor = selected; break;
-            default: TabAccueil.BackgroundColor = selected; break;
-        }
-    }
-
-    // API de rendu appelée par le contrôleur
-    public void Render(IEnumerable<string> items)
-    {
-        ItemsHost.Children.Clear();
-        foreach (var title in items)
-            ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
-    }
-
-    // UI : demande de nom / suppression
+    // === Handlers de la page ===
     async void OnAddTapped(object? sender, TappedEventArgs e)
     {
         var name = await DisplayPromptAsync(
@@ -91,7 +47,66 @@ public partial class CulturePage : ContentPage
     void OnRemoveTapped(object? sender, TappedEventArgs e)
         => RemoveRequested?.Invoke();
 
-    // Construction d'un item visuel
+    void OnFavoriteTapped(object? sender, TappedEventArgs e)
+        => FavoriteRequested?.Invoke();
+
+    async void OnInfoTapped(object? sender, TappedEventArgs e)
+    {
+        // plus tard on passera un plantId
+        await Shell.Current.GoToAsync("info");
+    }
+
+    public Task<string?> PickFavoriteAsync(IEnumerable<string> items)
+        => DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
+
+    public void Render(IEnumerable<string> items)
+    {
+        ItemsHost.Children.Clear();
+        foreach (var title in items)
+            ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
+    }
+
+    // === Navigation (barre du bas) ===
+    async void OnNavTapped(object? sender, TappedEventArgs e)
+    {
+        var route = e?.Parameter?.ToString();
+        if (string.IsNullOrWhiteSpace(route)) return;
+        if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return;
+
+        await Shell.Current.GoToAsync($"///{route}");
+    }
+
+    // === Cycle de vie ===
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        Shell.SetNavBarIsVisible(this, true);
+        NavigationPage.SetHasNavigationBar(this, true);
+        Shell.SetTabBarIsVisible(this, false);
+
+        if (_controller == null)
+            _controller = new CultureController();
+
+        if (!_isAttached)
+        {
+            _controller.Attach(this);
+            _isAttached = true;
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        if (_controller != null && _isAttached)
+        {
+            _controller.Detach(this);
+            _isAttached = false;
+        }
+    }
+
+    // === Construction d’un item ===
     View BuildItemRow(string title)
     {
         var thumb = new Border
@@ -156,7 +171,8 @@ public partial class CulturePage : ContentPage
         row.Add(ringHost, 3, 0);
 
         Style? style = null;
-        if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st) style = st;
+        if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st)
+            style = st;
 
         return new Border { Style = style, Content = row };
     }
