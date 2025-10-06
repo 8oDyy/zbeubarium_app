@@ -3,6 +3,9 @@
     x:Class="zbeubarium_app.Views.CulturePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+
+
     Title="Culture"
     Shell.NavBarIsVisible="True"
     NavigationPage.HasNavigationBar="True">
@@ -57,15 +60,17 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- Racine : image de fond + contenu + barre -->
+    <!-- Racine -->
     <Grid RowDefinitions="*,Auto">
-        <!-- FOND -->
+
+        <!-- Fond d’écran -->
         <Image Source="background.png" Aspect="AspectFill" Grid.RowSpan="2" InputTransparent="True"/>
         <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
 
         <!-- CONTENU -->
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="18" Padding="20,24">
+
                 <Border Style="{StaticResource CardBorder}">
                     <Label Text="Tout ce qui est présent dans ton terrarium !"
                            TextColor="{StaticResource Text}"
@@ -74,11 +79,12 @@
                            HorizontalTextAlignment="Center"/>
                 </Border>
 
-                <!-- boutons ronds -->
+                <!-- BOUTONS RONDS AVEC ANIMATION -->
                 <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
                       HorizontalOptions="Center"
                       Padding="4,2">
-                    <!-- + -->
+
+                    <!-- Bouton + -->
                     <Border Style="{StaticResource RoundButton}" Grid.Column="0">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnAddTapped"/>
@@ -88,7 +94,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- − -->
+                    <!-- Bouton − -->
                     <Border Style="{StaticResource RoundButton}" Grid.Column="2">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRemoveTapped"/>
@@ -98,14 +104,14 @@
                         </Grid>
                     </Border>
 
-                    <!-- i -->
+                    <!-- Bouton i -->
                     <Border Style="{StaticResource RoundButton}" Grid.Column="4">
                         <Grid InputTransparent="True">
                             <Label Text="i" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
                         </Grid>
                     </Border>
 
-                    <!-- ★ favori -->
+                    <!-- Bouton ★ -->
                     <Border Style="{StaticResource RoundButton}" Grid.Column="6">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnFavoriteTapped"/>
@@ -116,12 +122,11 @@
                     </Border>
                 </Grid>
 
-                <!-- liste rendue par le contrôleur -->
                 <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- BARRE BAS -->
+        <!-- BARRE DE NAVIGATION BAS -->
         <Grid Grid.Row="1" Padding="16">
             <Grid.Resources>
                 <Color x:Key="NavBg">#ECE8D0</Color>
@@ -138,7 +143,8 @@
                     <RoundRectangle CornerRadius="40"/>
                 </Border.StrokeShape>
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
-                    <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
+
+                    <Border BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -148,7 +154,7 @@
                         <Label Text="Actions" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -158,7 +164,7 @@
                         <Label Text="Accueil" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="#DDD6B8" StrokeThickness="0" Opacity="1.0">
+                    <Border Grid.Column="2" BackgroundColor="#DDD6B8" StrokeThickness="0" Opacity="1.0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
