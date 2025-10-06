@@ -2,50 +2,33 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
-using System.Linq;                 // <- pour ToArray()
-using System.Threading.Tasks;      // <- pour Task<T>
+using System.Linq;
+using System.Threading.Tasks;
 using zbeubarium_app.Controllers;
 
 namespace zbeubarium_app.Views;
 
 public partial class CulturePage : ContentPage
 {
-    // events qui viennent de la View
+    // événements émis vers le contrôleur
     public event Action<string>? AddRequested;
     public event Action? RemoveRequested;
-
-    // lue par le contrôleur quand l’utilisateur tape sur ★
     public event Action? FavoriteRequested;
 
     private CultureController? _controller;
+    private bool _isAttached = false; // état d’attachement
 
     public CulturePage()
     {
         InitializeComponent();
+
+        // configuration de la barre de navigation
         Shell.SetNavBarIsVisible(this, true);
         NavigationPage.SetHasNavigationBar(this, true);
         Shell.SetTabBarIsVisible(this, false);
     }
 
-    // ===== Handlers UI =====
-
-    // ★ favoris -> notifie le contrôleur
-    void OnFavoriteTapped(object? sender, TappedEventArgs e)
-        => FavoriteRequested?.Invoke();
-
-    // Choix d’un favori
-    public Task<string?> PickFavoriteAsync(IEnumerable<string> items)
-        => DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
-
-    // Rendu de la liste
-    public void Render(IEnumerable<string> items)
-    {
-        ItemsHost.Children.Clear();
-        foreach (var title in items)
-            ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
-    }
-
-    // + ajouter un item
+    // === Handlers de la page ===
     async void OnAddTapped(object? sender, TappedEventArgs e)
     {
         var name = await DisplayPromptAsync(
@@ -61,46 +44,68 @@ public partial class CulturePage : ContentPage
             AddRequested?.Invoke(name.Trim());
     }
 
-    // − retirer un item
     void OnRemoveTapped(object? sender, TappedEventArgs e)
         => RemoveRequested?.Invoke();
 
-    // Tap sur la barre de nav du bas (Actions/Accueil/Culture)
+    void OnFavoriteTapped(object? sender, TappedEventArgs e)
+        => FavoriteRequested?.Invoke();
+
+    public Task<string?> PickFavoriteAsync(IEnumerable<string> items)
+        => DisplayActionSheet("Choisir un favori", "Annuler", null, items.ToArray());
+
+    public void Render(IEnumerable<string> items)
+    {
+        ItemsHost.Children.Clear();
+        foreach (var title in items)
+            ItemsHost.Children.Add(BuildItemRow(string.IsNullOrWhiteSpace(title) ? "exemple" : title));
+    }
+
+    // === Navigation (barre du bas) ===
     async void OnNavTapped(object? sender, TappedEventArgs e)
     {
         var route = e?.Parameter?.ToString();
         if (string.IsNullOrWhiteSpace(route)) return;
-        if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return; // déjà ici
+        if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return;
 
-        // Si la page est déclarée comme ShellContent (dans AppShell.xaml), il faut utiliser une route ABSOLUE :
+        // navigation absolue (si tu gardes les ShellContent)
         await Shell.Current.GoToAsync($"///{route}");
     }
 
-
-    // ===== Cycle de vie =====
+    // === Cycle de vie ===
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        // sécurité : on impose l’état voulu des barres
+        // garde la bonne configuration visuelle
         Shell.SetNavBarIsVisible(this, true);
         NavigationPage.SetHasNavigationBar(this, true);
         Shell.SetTabBarIsVisible(this, false);
 
+        // crée le contrôleur si besoin
         if (_controller == null)
-        {
             _controller = new CultureController();
+
+        // toujours ré-attacher les events
+        if (!_isAttached)
+        {
             _controller.Attach(this);
+            _isAttached = true;
         }
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        _controller?.Detach(this);
+
+        // se détache proprement
+        if (_controller != null && _isAttached)
+        {
+            _controller.Detach(this);
+            _isAttached = false;
+        }
     }
 
-    // === construction d'une ligne d’item ===
+    // === Construction d’un item ===
     View BuildItemRow(string title)
     {
         var thumb = new Border
@@ -164,9 +169,9 @@ public partial class CulturePage : ContentPage
         row.Add(titleLbl, 2, 0);
         row.Add(ringHost, 3, 0);
 
-        // applique le style
         Style? style = null;
-        if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st) style = st;
+        if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st)
+            style = st;
 
         return new Border { Style = style, Content = row };
     }

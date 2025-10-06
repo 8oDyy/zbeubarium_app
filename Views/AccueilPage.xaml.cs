@@ -69,7 +69,7 @@ namespace zbeubarium_app.Views
         private void UpdateFavoriteLabel(string? name)
         {
             var display = string.IsNullOrWhiteSpace(name) ? "le radis" : name;
-            FavoriteCultureLabel.Text = $"Ta culture favorite dans le terrarium est {display} !";
+            FavoriteCultureLabel.Text = $"Ta culture favorite dans le terrarium est : {display} !";
         }
     }
 }
