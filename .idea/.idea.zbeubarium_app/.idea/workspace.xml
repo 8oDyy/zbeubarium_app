@@ -10,11 +10,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7b9bcc13-abff-4c5e-9094-51f4896b313b" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/API_EXAMPLE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/API_REGISTER.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/App.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/App.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/MauiProgram.cs" beforeDir="false" afterPath="$PROJECT_DIR$/MauiProgram.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Models/AppState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/AppState.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/zbeubarium_app.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/zbeubarium_app.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Controller/AuthController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controller/AuthController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/FRAME_OBSOLETE_RESOLU.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/GUIDE_COMPLET_INSCRIPTION.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/INSTALLATION_LOGIN.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/INTEGRATION_API_ALWAYSDATA.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Models/User.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/User.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RESUME_CONFIGURATION.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/RESUME_MODIFICATIONS_API.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TEST_API.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,8 +54,7 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Services/MqttService.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Views/MqttTestPage.xaml.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Views/RegisterPage.xaml.cs" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="SWEA" />
@@ -59,21 +67,21 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feat/login&quot;,
-    &quot;iOS.zbeubarium_app.executor&quot;: &quot;Run&quot;,
-    &quot;macOS.zbeubarium_app.executor&quot;: &quot;Run&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "feat/login",
+    "iOS.zbeubarium_app.executor": "Run",
+    "macOS.zbeubarium_app.executor": "Debug",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="macOS.zbeubarium_app">
     <configuration name="zbeubarium_app: Windows Machine" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
       <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
@@ -123,6 +131,7 @@
       <workItem from="1759740140784" duration="553000" />
       <workItem from="1759742310048" duration="11000" />
       <workItem from="1759742570055" duration="1206000" />
+      <workItem from="1759743795061" duration="8655000" />
     </task>
     <servers />
   </component>

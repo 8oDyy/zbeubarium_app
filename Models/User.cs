@@ -66,3 +66,12 @@ public class ApiResponse
     [JsonPropertyName("error")]
     public string? Error { get; set; }
 }
+
+public class ApiLoginResponse
+{
+    [JsonPropertyName("token")]
+    public string Token { get; set; } = string.Empty;
+    
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}

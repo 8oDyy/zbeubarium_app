@@ -21,42 +21,64 @@ public class AuthController
     {
         _loginHandler = async (username, password) =>
         {
+            System.Diagnostics.Debug.WriteLine($"[CONTROLLER] LoginHandler appelé pour: {username}");
+            
             // Validation côté client
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
+                System.Diagnostics.Debug.WriteLine("[CONTROLLER] Champs vides");
                 await page.ShowErrorAsync("Veuillez remplir tous les champs");
                 return;
             }
 
             // Afficher le loading
+            System.Diagnostics.Debug.WriteLine("[CONTROLLER] Affichage loading");
             page.SetLoading(true);
 
-            // Appel API
-            var response = await _authService.LoginAsync(username, password);
-
-            page.SetLoading(false);
-
-            if (response.Success && response.User != null)
+            try
             {
-                // Stocker les infos utilisateur de manière sécurisée
-                await SecureStorage.SetAsync("user_id", response.User.IdUser.ToString());
-                await SecureStorage.SetAsync("username", response.User.Username);
-                await SecureStorage.SetAsync("email", response.User.Email);
+                // Appel API
+                System.Diagnostics.Debug.WriteLine("[CONTROLLER] Appel AuthService.LoginAsync");
+                var response = await _authService.LoginAsync(username, password);
+
+                System.Diagnostics.Debug.WriteLine($"[CONTROLLER] Réponse reçue - Success: {response.Success}, Message: {response.Message}");
                 
-                if (!string.IsNullOrEmpty(response.Token))
+                page.SetLoading(false);
+
+                if (response.Success && response.User != null)
                 {
-                    await SecureStorage.SetAsync("auth_token", response.Token);
+                    System.Diagnostics.Debug.WriteLine("[CONTROLLER] Connexion réussie, stockage des données");
+                    
+                    // Stocker les infos utilisateur avec Preferences (plus simple que SecureStorage)
+                    Preferences.Set("user_id", response.User.IdUser.ToString());
+                    Preferences.Set("username", response.User.Username);
+                    Preferences.Set("email", response.User.Email);
+                    
+                    if (!string.IsNullOrEmpty(response.Token))
+                    {
+                        Preferences.Set("auth_token", response.Token);
+                    }
+
+                    // Mettre à jour l'état global
+                    AppState.CurrentUser = response.User;
+
+                    System.Diagnostics.Debug.WriteLine("[CONTROLLER] Navigation vers AppShell");
+                    
+                    // Naviguer vers l'application principale
+                    await page.NavigateToMainAppAsync();
                 }
-
-                // Mettre à jour l'état global
-                AppState.CurrentUser = response.User;
-
-                // Naviguer vers l'application principale
-                await page.NavigateToMainAppAsync();
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"[CONTROLLER] Échec connexion: {response.Message}");
+                    await page.ShowErrorAsync(response.Message ?? "Identifiants incorrects");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                await page.ShowErrorAsync(response.Message ?? "Identifiants incorrects");
+                System.Diagnostics.Debug.WriteLine($"[CONTROLLER] EXCEPTION: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[CONTROLLER] StackTrace: {ex.StackTrace}");
+                page.SetLoading(false);
+                await page.ShowErrorAsync($"Erreur: {ex.Message}");
             }
         };
 
@@ -134,7 +156,7 @@ public class AuthController
     {
         try
         {
-            var token = await SecureStorage.GetAsync("auth_token");
+            var token = Preferences.Get("auth_token", string.Empty);
             if (string.IsNullOrEmpty(token))
                 return false;
 
@@ -143,10 +165,10 @@ public class AuthController
             
             if (isValid)
             {
-                // Restaurer l'utilisateur depuis le stockage sécurisé
-                var userId = await SecureStorage.GetAsync("user_id");
-                var username = await SecureStorage.GetAsync("username");
-                var email = await SecureStorage.GetAsync("email");
+                // Restaurer l'utilisateur depuis Preferences
+                var userId = Preferences.Get("user_id", string.Empty);
+                var username = Preferences.Get("username", string.Empty);
+                var email = Preferences.Get("email", string.Empty);
 
                 if (!string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(username))
                 {
@@ -170,7 +192,8 @@ public class AuthController
 
     public async Task LogoutAsync()
     {
-        SecureStorage.RemoveAll();
+        Preferences.Clear();
         AppState.CurrentUser = null;
+        await Task.CompletedTask;
     }
 }

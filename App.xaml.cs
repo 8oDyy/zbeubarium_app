@@ -18,41 +18,11 @@ public partial class App : Application
         var authService = new AuthService();
         var authController = new AuthController(authService);
         
-        // Vérifier si une session existe déjà
-        Task.Run(async () =>
+        // Aller directement à la page de login (désactivation de la vérification de session)
+        MainPage = new NavigationPage(new LoginPage(authController))
         {
-            var hasSession = await authController.CheckExistingSessionAsync();
-            
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                if (hasSession)
-                {
-                    // Session valide, aller directement à l'app
-                    MainPage = new AppShell();
-                }
-                else
-                {
-                    // Pas de session, afficher le login avec NavigationPage pour permettre la navigation
-                    MainPage = new NavigationPage(new LoginPage(authController))
-                    {
-                        BarBackgroundColor = Color.FromArgb("#1A1A1A"),
-                        BarTextColor = Colors.White
-                    };
-                }
-            });
-        });
-
-        // Page temporaire pendant la vérification
-        MainPage = new ContentPage 
-        { 
-            Content = new ActivityIndicator 
-            { 
-                IsRunning = true, 
-                VerticalOptions = LayoutOptions.Center,
-                HorizontalOptions = LayoutOptions.Center,
-                Color = Colors.Green
-            },
-            BackgroundColor = Color.FromArgb("#1A1A1A")
+            BarBackgroundColor = Color.FromArgb("#1A1A1A"),
+            BarTextColor = Colors.White
         };
 
         return new Window(MainPage);
