@@ -4,8 +4,6 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-
-
     Title="Culture"
     Shell.NavBarIsVisible="True"
     NavigationPage.HasNavigationBar="True">
@@ -60,10 +58,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- Racine -->
     <Grid RowDefinitions="*,Auto">
-
-        <!-- Fond d’écran -->
         <Image Source="background.png" Aspect="AspectFill" Grid.RowSpan="2" InputTransparent="True"/>
         <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
 
@@ -71,6 +66,7 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="18" Padding="20,24">
 
+                <!-- Carte titre -->
                 <Border Style="{StaticResource CardBorder}">
                     <Label Text="Tout ce qui est présent dans ton terrarium !"
                            TextColor="{StaticResource Text}"
@@ -79,49 +75,22 @@
                            HorizontalTextAlignment="Center"/>
                 </Border>
 
-                <!-- BOUTONS RONDS AVEC ANIMATION -->
-                <Grid ColumnDefinitions="Auto,18,Auto,18,Auto,18,Auto"
-                      HorizontalOptions="Center"
-                      Padding="4,2">
-
-                    <!-- Bouton + -->
-                    <Border Style="{StaticResource RoundButton}" Grid.Column="0">
+                <!-- Bouton + animé -->
+                <Grid ColumnDefinitions="Auto" HorizontalOptions="Center" Padding="4,2">
+                    <Border x:Name="AddButton"
+                            Style="{StaticResource RoundButton}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnAddTapped"/>
+                            <TapGestureRecognizer Tapped="OnAddClicked"/>
                         </Border.GestureRecognizers>
                         <Grid InputTransparent="True">
-                            <Label Text="+" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Bouton − -->
-                    <Border Style="{StaticResource RoundButton}" Grid.Column="2">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRemoveTapped"/>
-                        </Border.GestureRecognizers>
-                        <Grid InputTransparent="True">
-                            <Label Text="−" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Bouton i -->
-                    <Border Style="{StaticResource RoundButton}" Grid.Column="4">
-                        <Grid InputTransparent="True">
-                            <Label Text="i" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Bouton ★ -->
-                    <Border Style="{StaticResource RoundButton}" Grid.Column="6">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnFavoriteTapped"/>
-                        </Border.GestureRecognizers>
-                        <Grid InputTransparent="True">
-                            <Label Text="★" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            <Label Text="+" FontSize="24"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
                         </Grid>
                     </Border>
                 </Grid>
 
+                <!-- Liste des éléments -->
                 <VerticalStackLayout x:Name="ItemsHost" Spacing="0"/>
             </VerticalStackLayout>
         </ScrollView>
