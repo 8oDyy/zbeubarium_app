@@ -7,6 +7,11 @@
     ios:Page.UseSafeArea="True"
     BackgroundColor="#F3EED8">
 
+    <!-- Icône de chat dans la barre d’outils -->
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="💬" Order="Primary" Priority="0" Clicked="OnOpenChatModal"/>
+    </ContentPage.ToolbarItems>
+
     <ContentPage.Resources>
         <ResourceDictionary>
             <!-- palette -->
@@ -201,7 +206,7 @@
                                        Margin="6,0,0,0" />
                             </Grid>
                             <Label x:Name="LightValue"
-                                   Text="— lx"
+                                   Text="— lux"
                                    FontSize="28"
                                    FontAttributes="Bold"
                                    TextColor="{StaticResource TitleText}"

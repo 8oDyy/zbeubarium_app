@@ -3,6 +3,7 @@ using System;
 using System.Globalization;
 using System.Text.Json;
 using zbeubarium_app.Services;
+using zbeubarium_app.Views;
 
 namespace zbeubarium_app.Views
 {
@@ -149,7 +150,7 @@ namespace zbeubarium_app.Views
                                 // température de l’air
                                 if (dto.ok != false && dto.temp.HasValue)
                                     TemperatureValue.Text = $"{dto.temp.Value.ToString("F2", CultureInfo.InvariantCulture)}°C";
-                                else if (TemperatureValue.Text is null or "" or "—°C")
+                                else if (string.IsNullOrEmpty(TemperatureValue.Text) || TemperatureValue.Text == "—°C")
                                     TemperatureValue.Text = "—°C";
                                 break;
                             }
@@ -177,6 +178,15 @@ namespace zbeubarium_app.Views
             {
                 Console.WriteLine($"❌ Erreur parsing MQTT: {ex.Message}");
             }
+        }
+
+        // -------- Toolbar : ouvrir la page de chat modale --------
+        private async void OnOpenChatModal(object? sender, EventArgs e)
+        {
+            // Instancie le service IA simplement (clé via env GITHUB_TOKEN)
+            var aiService = new GitHubAiService();
+            var page = new ChatPage(aiService);
+            await Navigation.PushModalAsync(new NavigationPage(page));
         }
 
         // -------- Navigation bottom bar --------
