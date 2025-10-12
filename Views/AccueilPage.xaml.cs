@@ -3,24 +3,23 @@ using System;
 using System.Globalization;
 using System.Text.Json;
 using zbeubarium_app.Services;
-using zbeubarium_app.Views;
+using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app.Views
 {
     public partial class AccueilPage : ContentPage
     {
         private readonly MqttService _mqtt;
+        private readonly GitHubAiService _ai;
 
-        public AccueilPage(MqttService mqtt)
+        public AccueilPage(MqttService mqtt, GitHubAiService ai)
         {
             InitializeComponent();
             _mqtt = mqtt;
+            _ai = ai;
 
             _mqtt.MessageReceived += OnMqttMessageReceived;
-            _mqtt.StatusChanged += (s, msg) =>
-            {
-                Console.WriteLine($"[MQTT Status] {msg}");
-            };
+            _mqtt.StatusChanged += (s, msg) => Console.WriteLine($"[MQTT Status] {msg}");
         }
 
         protected override async void OnAppearing()
@@ -31,11 +30,10 @@ namespace zbeubarium_app.Views
             if (!_mqtt.IsConnected)
             {
                 await _mqtt.ConnectAsync("20.199.83.120", 1883, "terrarium", "samy");
-
                 await _mqtt.SubscribeAsync("pico2w/state/soil");
                 await _mqtt.SubscribeAsync("pico2w/state/dht11");
-                await _mqtt.SubscribeAsync("pico2w/state/light");   // ✅ topic luminosité
-                await _mqtt.SubscribeAsync("pico2w/state/relais");  // optionnel
+                await _mqtt.SubscribeAsync("pico2w/state/light");
+                await _mqtt.SubscribeAsync("pico2w/state/relais");
             }
         }
 
@@ -63,7 +61,6 @@ namespace zbeubarium_app.Views
             }
             catch
             {
-                // fallback si pas JSON : essayer nombre brut pour l’humidité
                 if (TryParseLooseNumber(payload, out var n))
                     return new Dht11Dto(true, null, n);
                 return new Dht11Dto(null, null, null);
@@ -89,7 +86,6 @@ namespace zbeubarium_app.Views
 
         private static (bool ok, double? lux) ParseLight(string payload)
         {
-            // Accepte JSON { lux: 1.20 } ou simple nombre "1.2"
             if (TryParseLooseNumber(payload, out var n))
                 return (true, n);
 
@@ -101,7 +97,6 @@ namespace zbeubarium_app.Views
                 bool ok = !root.TryGetProperty("ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
                 double? lux = root.TryGetProperty("lux", out var lEl) && lEl.TryGetDouble(out var l) ? l : null;
 
-                // fallback si certaines versions envoient "value"
                 if (lux is null && root.TryGetProperty("value", out var vEl) && vEl.TryGetDouble(out var v)) lux = v;
 
                 return (ok, lux);
@@ -116,7 +111,6 @@ namespace zbeubarium_app.Views
         {
             try
             {
-                // message = "[topic] payload"
                 var splitIndex = message.IndexOf(']');
                 if (splitIndex == -1) return;
 
@@ -127,7 +121,6 @@ namespace zbeubarium_app.Views
                 {
                     switch (topic)
                     {
-                        // -------- humidité du sol --------
                         case "pico2w/state/soil":
                             {
                                 var (ok, percent) = ParseSoil(payload);
@@ -136,26 +129,20 @@ namespace zbeubarium_app.Views
                                     : "—%";
                                 break;
                             }
-
-                        // -------- DHT11 : hum + temp --------
                         case "pico2w/state/dht11":
                             {
                                 var dto = ParseDht11(payload);
 
-                                // humidité de l’air
                                 AirHumidityValue.Text = (dto.ok != false && dto.hum.HasValue)
                                     ? $"{dto.hum.Value.ToString("F2", CultureInfo.InvariantCulture)}%"
                                     : "—%";
 
-                                // température de l’air
                                 if (dto.ok != false && dto.temp.HasValue)
                                     TemperatureValue.Text = $"{dto.temp.Value.ToString("F2", CultureInfo.InvariantCulture)}°C";
                                 else if (string.IsNullOrEmpty(TemperatureValue.Text) || TemperatureValue.Text == "—°C")
                                     TemperatureValue.Text = "—°C";
                                 break;
                             }
-
-                        // -------- luminosité --------
                         case "pico2w/state/light":
                             {
                                 var (ok, lux) = ParseLight(payload);
@@ -164,11 +151,9 @@ namespace zbeubarium_app.Views
                                     : "— lux";
                                 break;
                             }
-
-                        // -------- relais (à afficher dans une tuile dédiée si besoin) --------
                         case "pico2w/state/relais":
                             {
-                                // rien ici pour ne pas écraser la température
+                                // À traiter si besoin
                                 break;
                             }
                     }
@@ -183,10 +168,7 @@ namespace zbeubarium_app.Views
         // -------- Toolbar : ouvrir la page de chat modale --------
         private async void OnOpenChatModal(object? sender, EventArgs e)
         {
-            // Instancie le service IA simplement (clé via env GITHUB_TOKEN)
-            var aiService = new GitHubAiService();
-            var page = new ChatPage(aiService);
-            await Navigation.PushModalAsync(new NavigationPage(page));
+            await Navigation.PushModalAsync(new NavigationPage(new ChatPage(_ai)));
         }
 
         // -------- Navigation bottom bar --------

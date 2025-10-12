@@ -1,75 +1,71 @@
-﻿using System.Net.Http.Headers;
+﻿using Microsoft.Extensions.Configuration;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using zbeubarium_app.Models;
 
-namespace zbeubarium_app.Services;
-
-public sealed class GitHubAiService
+namespace zbeubarium_app.Services
 {
-    private static readonly Uri BaseUri = new("https://models.inference.ai.azure.com");
-    private const string ChatCompletionsPath = "/chat/completions";
-    private const string DefaultModel = "Phi-3.5-mini-instruct";
-
-    private readonly HttpClient _http;
-
-    public GitHubAiService(HttpClient? httpClient = null)
+    public class GitHubAiService
     {
-        _http = httpClient ?? new HttpClient { BaseAddress = BaseUri };
-    }
+        private readonly HttpClient _http;
+        private readonly string _token;
+        private const string DefaultModel = "gpt-4o-mini";
 
-    public async Task<string> ChatAsync(
-        string userPrompt,
-        IEnumerable<ChatMessage>? history = null,
-        string? model = null,
-        CancellationToken ct = default)
-    {
-        var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
-        if (string.IsNullOrWhiteSpace(token))
-            throw new InvalidOperationException("Variable d’environnement GITHUB_TOKEN absente.");
-
-        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        _http.DefaultRequestHeaders.Accept.Clear();
-        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-        // Historique minimal + message courant
-        var messages = new List<object>
+        private static readonly JsonSerializerOptions _jsonOpts = new()
         {
-            new { role = "system", content = "Tu es un assistant jardinage pour un terrarium connecté (Zbeubarium). Réponds en français, clair et concis. Si on te donne des mesures (humidité, lux, température), adapte tes conseils." }
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = false
         };
 
-        if (history != null)
+        public GitHubAiService(HttpClient http, IConfiguration? cfg = null)
         {
-            foreach (var m in history)
-                messages.Add(new { role = m.Role, content = m.Text });
+            _http = http;
+
+            _token = Environment.GetEnvironmentVariable("GITHUB_TOKEN")
+                     ?? cfg?["GitHub:Token"]
+                     ?? throw new InvalidOperationException("GITHUB_TOKEN manquant.");
+
+            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("zbeubarium-app/1.0");
+            _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            if (_http.BaseAddress is null)
+                _http.BaseAddress = new Uri("https://models.inference.ai.azure.com/");
         }
 
-        messages.Add(new { role = "user", content = userPrompt });
-
-        var payload = new
+        public async Task<string> ChatAsync(string userMessage, string? model = null, CancellationToken ct = default)
         {
-            model = model ?? DefaultModel,
-            messages,
-            temperature = 0.7,
-            max_tokens = 400
-        };
+            var payload = new
+            {
+                model = model ?? DefaultModel,
+                messages = new[]
+                {
+                    new { role = "system", content = "Tu es un assistant d’horticulture pour un terrarium (radis, humidité, température, luminosité). Réponds en **Markdown** concis, avec listes et titres quand utile." },
+                    new { role = "user",   content = userMessage }
+                }
+            };
 
-        var json = JsonSerializer.Serialize(payload);
-        using var content = new StringContent(json, Encoding.UTF8, "application/json");
-        using var resp = await _http.PostAsync(ChatCompletionsPath, content, ct);
-        resp.EnsureSuccessStatusCode();
+            var json = JsonSerializer.Serialize(payload, _jsonOpts);
+            using var req = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
 
-        using var body = await resp.Content.ReadAsStreamAsync(ct);
+            using var res = await _http.SendAsync(req, ct);
+            var body = await res.Content.ReadAsStringAsync(ct);
 
-        // Réponse OpenAI-compatible: { choices: [ { message: { role, content } } ] }
-        using var doc = await JsonDocument.ParseAsync(body, cancellationToken: ct);
-        var root = doc.RootElement;
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"GitHub Models {(int)res.StatusCode} {res.ReasonPhrase}: {body}");
 
-        var choices = root.GetProperty("choices");
-        if (choices.GetArrayLength() == 0) return "…";
+            // ✅ On extrait uniquement le texte utile
+            using var doc = JsonDocument.Parse(body);
+            var content = doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString();
 
-        var message = choices[0].GetProperty("message");
-        var contentText = message.GetProperty("content").GetString();
-        return contentText ?? "…";
+            return content ?? string.Empty; // <- Markdown prêt à afficher
+        }
     }
 }

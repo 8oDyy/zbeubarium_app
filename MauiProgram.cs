@@ -1,7 +1,11 @@
 ﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Markdown; // ✅ ajoute ceci
 using Microsoft.Extensions.Logging;
-using zbeubarium_app.Services;   // ✅ ton service MQTT
-using zbeubarium_app.Views;      // ✅ tes pages
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using zbeubarium_app.Services;
+using zbeubarium_app.Views;
+using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app
 {
@@ -10,29 +14,50 @@ namespace zbeubarium_app
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
+            // --- Configuration (ordre: appsettings.json -> secrets -> env) ---
+            builder.Configuration
+                   .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                   .AddEnvironmentVariables();
+
+#if DEBUG
+            builder.Logging.AddDebug();
+            builder.Configuration.AddUserSecrets<App>();
+#endif
+
             builder
                 .UseMauiApp<App>()
                 .UseMauiCommunityToolkit()
+                .UseMauiCommunityToolkitMarkdown() // ✅ indispensable pour activer <MarkdownView/>
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            // ✅ Enregistrer ton service MQTT en singleton (1 instance partagée)
+            // --- Services applicatifs ---
             builder.Services.AddSingleton<MqttService>();
 
-            // ✅ Enregistrer tes pages
+            // IA GitHub via HttpClientFactory (timeout + base URL)
+            builder.Services.AddHttpClient<GitHubAiService>(c =>
+            {
+                c.BaseAddress = new Uri("https://models.inference.ai.azure.com/");
+                c.Timeout = TimeSpan.FromSeconds(60);
+            });
+
+            // --- Pages ---
             builder.Services.AddSingleton<AccueilPage>();
             builder.Services.AddSingleton<ActionsPage>();
             builder.Services.AddSingleton<CulturePage>();
             builder.Services.AddSingleton<InfoPage>();
+            builder.Services.AddSingleton<ChatPage>();
 
-#if DEBUG
-            builder.Logging.AddDebug();
-#endif
+            var app = builder.Build();
 
-            return builder.Build();
+            // ServiceProvider accessible partout
+            ServiceHelper.Init(app.Services);
+
+            return app;
         }
     }
 }

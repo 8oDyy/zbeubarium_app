@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
+using System.Text.Json;
 using Microsoft.Maui.Controls;
-using Microsoft.Extensions.AI;                 // ← on utilise le ChatMessage du SDK
 using zbeubarium_app.Services;
 
 namespace zbeubarium_app.Views
@@ -11,65 +9,107 @@ namespace zbeubarium_app.Views
     {
         private readonly GitHubAiService _ai;
 
-        public ObservableCollection<ChatVm> Chat { get; } = new();
+        // Références trouvées dynamiquement dans le XAML
+        private Entry _promptEntry = null!;
+        private Label? _outputLabel;        // optionnel si tu utilises MarkdownView
+        private object? _outputMd;          // MarkdownView (CommunityToolkit) si présent
 
-        // Appelée depuis AccueilPage (Navigation.PushModalAsync)
-        public ChatPage(GitHubAiService aiService)
+        public ChatPage(GitHubAiService ai)
         {
-            InitializeComponent();   // nécessite x:Class identique dans le XAML
-            _ai = aiService;
-            BindingContext = this;
+            InitializeComponent();
+            _ai = ai;
 
-            // Message d’accueil
-            Chat.Add(ChatVm.Assistant("Salut ! Je peux t’aider pour l’arrosage, l’ensoleillement ou le sol de ta culture."));
+            // Récupère les contrôles par leur x:Name (selon ton XAML actuel)
+            _promptEntry = this.FindByName<Entry>("PromptEntry")!;
+            _outputLabel = this.FindByName<Label>("OutputLabel");   // peut être null si tu as remplacé par MarkdownView
+            _outputMd = this.FindByName<object>("OutputMd");     // MarkdownView du Toolkit (si présent)
         }
 
-        private async void OnSend(object? sender, EventArgs e)
+        private async void OnSendClicked(object sender, EventArgs e)
         {
-            var prompt = (PromptEntry.Text ?? string.Empty).Trim();
-            if (string.IsNullOrEmpty(prompt)) return;
-
-            Chat.Add(ChatVm.User(prompt));
-            PromptEntry.Text = string.Empty;
+            var text = _promptEntry.Text?.Trim();
+            if (string.IsNullOrEmpty(text))
+                return;
 
             try
             {
-                // ⚠️ On fabrique l’historique avec le ChatMessage DU SDK (pas ton modèle)
-                var history = Chat
-                    .Select(vm => new Microsoft.Extensions.AI.ChatMessage(
-                        vm.IsUser ? ChatRole.User : ChatRole.Assistant,
-                        vm.Text
-                    ))
-                    .ToList();
+                SetOutput("⏳ Réflexion en cours…");
 
-                var reply = await _ai.ChatAsync(prompt, history);
+                // Appel IA (peut déjà renvoyer du Markdown si tu as mis à jour GitHubAiService)
+                var res = await _ai.ChatAsync(text);
 
-                Chat.Add(ChatVm.Assistant(reply));
-                ScrollToBottom();
+                // Sécurise : si jamais c'est encore le JSON brut, on extrait choices[0].message.content
+                var content = ExtractAssistantContent(res);
+
+                // Affiche (MarkdownView si dispo, sinon Label)
+                SetOutput(content);
+
+                _promptEntry.Text = string.Empty;
             }
             catch (Exception ex)
             {
-                Chat.Add(ChatVm.Assistant($"(Erreur appel IA) {ex.Message}"));
-                ScrollToBottom();
+                SetOutput($"**Erreur IA :** `{ex.Message}`");
             }
         }
 
-        private void ScrollToBottom()
+        /// <summary>
+        /// Si la chaîne ressemble à une réponse JSON de /chat/completions,
+        /// on extrait choices[0].message.content. Sinon on renvoie tel quel.
+        /// </summary>
+        private static string ExtractAssistantContent(string raw)
         {
-            if (Chat.Count == 0) return;
-            var last = Chat.Last();
-            ChatList.ScrollTo(last, position: ScrollToPosition.End, animate: true);
+            try
+            {
+                // Heuristique simple pour éviter de parser inutilement
+                if (string.IsNullOrWhiteSpace(raw) || raw.Length < 2 || raw[0] != '{')
+                    return raw;
+
+                using var doc = JsonDocument.Parse(raw);
+                var root = doc.RootElement;
+
+                if (!root.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+                    return raw;
+
+                var content = choices[0]
+                    .GetProperty("message")
+                    .GetProperty("content")
+                    .GetString();
+
+                return content ?? raw;
+            }
+            catch
+            {
+                // En cas d’échec du parse, on affiche la chaîne telle quelle
+                return raw;
+            }
         }
 
-        // Petit VM pour l’affichage
-        public sealed class ChatVm
+        /// <summary>
+        /// Affiche prioritairement dans un MarkdownView nommé "OutputMd" (Toolkit).
+        /// À défaut, tombe sur le Label "OutputLabel".
+        /// </summary>
+        private void SetOutput(string markdownOrText)
         {
-            public bool IsUser { get; set; }
-            public bool IsAssistant => !IsUser;
-            public string Text { get; set; } = string.Empty;
+            // 1) Si un MarkdownView (CommunityToolkit) nommé OutputMd est présent, on l’utilise.
+            if (_outputMd is not null)
+            {
+                // Réflexion légère pour ne pas dépendre du type exact du Toolkit
+                var prop = _outputMd.GetType().GetProperty("Markdown");
+                if (prop is not null && prop.CanWrite)
+                {
+                    prop.SetValue(_outputMd, markdownOrText);
+                    return;
+                }
+            }
 
-            public static ChatVm User(string t) => new() { IsUser = true, Text = t };
-            public static ChatVm Assistant(string t) => new() { IsUser = false, Text = t };
+            // 2) Sinon, fallback sur le Label classique
+            if (_outputLabel is not null)
+            {
+                _outputLabel.Text = markdownOrText;
+                return;
+            }
+
+            // 3) Si rien n’existe (cas extrême), on ne fait rien.
         }
     }
 }

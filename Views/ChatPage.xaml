@@ -3,66 +3,16 @@
     x:Class="zbeubarium_app.Views.ChatPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Chat IA"
-    BackgroundColor="#F3EED8">
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    Title="Conseils IA">
 
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <Color x:Key="Text">#1F2937</Color>
-            <Color x:Key="SubtleText">#4B5563</Color>
-            <Color x:Key="UserBg">#C7F5D8</Color>
-            <Color x:Key="AiBg">#E0D9FF</Color>
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Entry x:Name="PromptEntry" Placeholder="Pose ta question de culture…" />
+        <Button Text="Envoyer" Clicked="OnSendClicked"/>
 
-            <Style x:Key="Bubble" TargetType="Border">
-                <Setter Property="StrokeThickness" Value="0"/>
-                <Setter Property="Padding" Value="12,10"/>
-                <Setter Property="Margin" Value="8,6"/>
-                <Setter Property="StrokeShape">
-                    <Setter.Value>
-                        <RoundRectangle CornerRadius="16"/>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-        </ResourceDictionary>
-    </ContentPage.Resources>
-
-    <Grid RowDefinitions="*,Auto" Padding="16">
-        <!-- Historique -->
-        <CollectionView x:Name="ChatList"
-                        Grid.Row="0"
-                        ItemsLayout="VerticalList"
-                        ItemsSource="{Binding Chat}"
-                        SelectionMode="None">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnDefinitions="*,*">
-                        <!-- Assistant (gauche) -->
-                        <Border Grid.Column="0"
-                                Style="{StaticResource Bubble}"
-                                BackgroundColor="{StaticResource AiBg}"
-                                IsVisible="{Binding IsAssistant}">
-                            <Label Text="{Binding Text}" TextColor="{StaticResource Text}"/>
-                        </Border>
-
-                        <!-- Utilisateur (droite) -->
-                        <Border Grid.Column="1"
-                                Style="{StaticResource Bubble}"
-                                BackgroundColor="{StaticResource UserBg}"
-                                IsVisible="{Binding IsUser}">
-                            <Label Text="{Binding Text}" TextColor="{StaticResource Text}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-
-        <!-- Saisie -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,8,0,0">
-            <Entry x:Name="PromptEntry"
-                   Placeholder="Pose ta question (arrosage, lumière, sol...)"
-                   ReturnType="Send"
-                   Completed="OnSend"/>
-            <Button Grid.Column="1" Text="Envoyer" Clicked="OnSend"/>
-        </Grid>
-    </Grid>
+        <ScrollView>
+            <!-- ✅ Affichage Markdown -->
+            <toolkit:MarkdownView x:Name="OutputMd" />
+        </ScrollView>
+    </VerticalStackLayout>
 </ContentPage>
