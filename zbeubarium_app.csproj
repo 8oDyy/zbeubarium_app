@@ -67,7 +67,7 @@
 
 	<ItemGroup>
 		<!-- Dépendances NuGet -->
-		<PackageReference Include="CommunityToolkit.Maui" Version="12.2.0" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="11.2.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<PackageReference Include="Markdig" Version="0.42.0" />
 		<PackageReference Include="Microsoft.Extensions.AI" Version="9.9.1" />

@@ -3,16 +3,121 @@
     x:Class="zbeubarium_app.Views.ChatPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    Title="Conseils IA">
+    Title="Conseils IA"
+    BackgroundColor="#0E1A27">
 
-    <VerticalStackLayout Padding="16" Spacing="12">
-        <Entry x:Name="PromptEntry" Placeholder="Pose ta question de culture…" />
-        <Button Text="Envoyer" Clicked="OnSendClicked"/>
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Bg">#0E1A27</Color>
+            <Color x:Key="Bar">#142536</Color>
+            <Color x:Key="BubbleUser">#1F3C4F</Color>
+            <Color x:Key="BubbleAi">#263445</Color>
+            <Color x:Key="Accent">#19C37D</Color>
+            <Style TargetType="Button">
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="Padding" Value="14,10"/>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
-        <ScrollView>
-            <!-- ✅ Affichage Markdown -->
-            <toolkit:MarkdownView x:Name="OutputMd" />
-        </ScrollView>
-    </VerticalStackLayout>
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Bandeau -->
+        <Grid Grid.Row="0" BackgroundColor="{StaticResource Bar}" Padding="12,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Text="← Accueil"
+                    Clicked="OnBackHomeClicked"
+                    BackgroundColor="#2A3A4B"
+                    TextColor="White"
+                    Padding="12,6"
+                    CornerRadius="14"/>
+
+            <Label Grid.Column="1"
+                   Text="Conseils IA"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   TextColor="White"
+                   FontSize="18"
+                   FontAttributes="Bold"/>
+
+            <Button Grid.Column="2"
+                    Text="Historique"
+                    Clicked="OnHistoryClicked"
+                    BackgroundColor="#2A3A4B"
+                    TextColor="White"
+                    Padding="12,6"
+                    CornerRadius="14"/>
+        </Grid>
+
+        <!-- Liste des messages -->
+        <CollectionView
+            x:Name="MessagesView"
+            Grid.Row="1"
+            ItemsSource="{Binding Chat}"
+            BackgroundColor="{StaticResource Bg}"
+            SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="12,6">
+
+                        <!-- Assistant (gauche) -->
+                        <HorizontalStackLayout
+                            IsVisible="{Binding IsAssistant}"
+                            HorizontalOptions="Start">
+                            <Frame HasShadow="False"
+                                   CornerRadius="16"
+                                   Padding="12"
+                                   BackgroundColor="{StaticResource BubbleAi}"
+                                   MaximumWidthRequest="{OnIdiom Phone=360, Tablet=520, Desktop=680}">
+                                <Label Text="{Binding Text}"
+                                       TextColor="White"
+                                       LineBreakMode="WordWrap" />
+                            </Frame>
+                        </HorizontalStackLayout>
+
+                        <!-- Utilisateur (droite) -->
+                        <HorizontalStackLayout
+                            IsVisible="{Binding IsUser}"
+                            HorizontalOptions="End">
+                            <Frame HasShadow="False"
+                                   CornerRadius="16"
+                                   Padding="12"
+                                   BackgroundColor="{StaticResource BubbleUser}"
+                                   MaximumWidthRequest="{OnIdiom Phone=360, Tablet=520, Desktop=680}">
+                                <Label Text="{Binding Text}"
+                                       TextColor="White"
+                                       LineBreakMode="WordWrap" />
+                            </Frame>
+                        </HorizontalStackLayout>
+
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Zone de saisie -->
+        <Grid Grid.Row="2" Padding="10" ColumnDefinitions="*,Auto" BackgroundColor="{StaticResource Bar}">
+            <Entry x:Name="PromptEntry"
+                   Placeholder="Pose ta question de culture..."
+                   PlaceholderColor="#93A3B6"
+                   TextColor="White"
+                   BackgroundColor="#223142"
+                   HeightRequest="44"
+                   VerticalOptions="Center"
+                   Margin="0,0,8,0"
+                   ReturnType="Send"
+                   Completed="OnEntryCompleted" />
+            <Button Text="Envoyer"
+                    Clicked="OnSendClicked"
+                    BackgroundColor="{StaticResource Accent}"
+                    TextColor="White"
+                    Grid.Column="1"
+                    HeightRequest="44"/>
+        </Grid>
+    </Grid>
 </ContentPage>

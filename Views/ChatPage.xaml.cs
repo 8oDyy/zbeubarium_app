@@ -1,6 +1,15 @@
 ﻿using System;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
+using zbeubarium_app.Models;
 using zbeubarium_app.Services;
 
 namespace zbeubarium_app.Views
@@ -9,107 +18,280 @@ namespace zbeubarium_app.Views
     {
         private readonly GitHubAiService _ai;
 
-        // Références trouvées dynamiquement dans le XAML
-        private Entry _promptEntry = null!;
-        private Label? _outputLabel;        // optionnel si tu utilises MarkdownView
-        private object? _outputMd;          // MarkdownView (CommunityToolkit) si présent
+        // Fichier d'historique
+        private static readonly string HistoryPath =
+            Path.Combine(FileSystem.AppDataDirectory, "zbeubarium", "chat.json");
 
-        public ChatPage(GitHubAiService ai)
+        private static readonly JsonSerializerOptions _jsonOpts = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = false
+        };
+
+        public ObservableCollection<ChatVm> Chat { get; } = new();
+
+        // --- typing indicator ---
+        private CancellationTokenSource? _typingCts;
+        private ChatVm? _typingMsg;
+
+        // ✅ Constructeur unique (service optionnel)
+        public ChatPage(GitHubAiService? ai = null)
         {
             InitializeComponent();
-            _ai = ai;
 
-            // Récupère les contrôles par leur x:Name (selon ton XAML actuel)
-            _promptEntry = this.FindByName<Entry>("PromptEntry")!;
-            _outputLabel = this.FindByName<Label>("OutputLabel");   // peut être null si tu as remplacé par MarkdownView
-            _outputMd = this.FindByName<object>("OutputMd");     // MarkdownView du Toolkit (si présent)
+            _ai = ai
+                 ?? DependencyService.Get<GitHubAiService>()
+                 ?? new GitHubAiService(new HttpClient(), null);
+
+            BindingContext = this;
         }
 
-        private async void OnSendClicked(object sender, EventArgs e)
+        protected override async void OnAppearing()
         {
-            var text = _promptEntry.Text?.Trim();
-            if (string.IsNullOrEmpty(text))
-                return;
-
-            try
-            {
-                SetOutput("⏳ Réflexion en cours…");
-
-                // Appel IA (peut déjà renvoyer du Markdown si tu as mis à jour GitHubAiService)
-                var res = await _ai.ChatAsync(text);
-
-                // Sécurise : si jamais c'est encore le JSON brut, on extrait choices[0].message.content
-                var content = ExtractAssistantContent(res);
-
-                // Affiche (MarkdownView si dispo, sinon Label)
-                SetOutput(content);
-
-                _promptEntry.Text = string.Empty;
-            }
-            catch (Exception ex)
-            {
-                SetOutput($"**Erreur IA :** `{ex.Message}`");
-            }
+            base.OnAppearing();
+            await LoadHistoryAsync();
+            if (Chat.Count == 0)
+                Chat.Add(ChatVm.Assistant("Salut ! Comment puis-je t’aider avec ton terrarium ? 🪴"));
         }
 
-        /// <summary>
-        /// Si la chaîne ressemble à une réponse JSON de /chat/completions,
-        /// on extrait choices[0].message.content. Sinon on renvoie tel quel.
-        /// </summary>
-        private static string ExtractAssistantContent(string raw)
+        // Navigation Accueil
+        private async void OnBackHomeClicked(object sender, EventArgs e)
         {
+            try { await Shell.Current.GoToAsync("//accueil"); }
+            catch { await Navigation.PopModalAsync(); }
+        }
+
+        // Entrée -> envoyer
+        private void OnEntryCompleted(object? sender, EventArgs e)
+            => OnSendClicked(sender, e);
+
+        // === Envoi ===
+        private async void OnSendClicked(object? sender, EventArgs e)
+        {
+            var text = PromptEntry.Text?.Trim();
+            if (string.IsNullOrEmpty(text)) return;
+
+            Chat.Add(ChatVm.User(text));
+            PromptEntry.Text = string.Empty;
+            ScrollToEnd();
+
+            // Affiche "..."
+            StartTypingIndicator();
+
+            string rawAnswer;
             try
             {
-                // Heuristique simple pour éviter de parser inutilement
-                if (string.IsNullOrWhiteSpace(raw) || raw.Length < 2 || raw[0] != '{')
-                    return raw;
-
-                using var doc = JsonDocument.Parse(raw);
-                var root = doc.RootElement;
-
-                if (!root.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
-                    return raw;
-
-                var content = choices[0]
-                    .GetProperty("message")
-                    .GetProperty("content")
-                    .GetString();
-
-                return content ?? raw;
+                rawAnswer = await _ai.ChatAsync(text);
             }
             catch
             {
-                // En cas d’échec du parse, on affiche la chaîne telle quelle
-                return raw;
+                rawAnswer = "Désolé, le service IA est indisponible pour le moment.";
             }
+
+            // Retire "..."
+            StopTypingIndicator();
+
+            // Nettoyage Markdown -> joli texte à puces et titres
+            var pretty = PrettyMarkdown(rawAnswer);
+
+            Chat.Add(ChatVm.Assistant(pretty));
+            ScrollToEnd();
+            await SaveHistoryAsync();
         }
 
-        /// <summary>
-        /// Affiche prioritairement dans un MarkdownView nommé "OutputMd" (Toolkit).
-        /// À défaut, tombe sur le Label "OutputLabel".
-        /// </summary>
-        private void SetOutput(string markdownOrText)
+        private void ScrollToEnd()
         {
-            // 1) Si un MarkdownView (CommunityToolkit) nommé OutputMd est présent, on l’utilise.
-            if (_outputMd is not null)
-            {
-                // Réflexion légère pour ne pas dépendre du type exact du Toolkit
-                var prop = _outputMd.GetType().GetProperty("Markdown");
-                if (prop is not null && prop.CanWrite)
-                {
-                    prop.SetValue(_outputMd, markdownOrText);
-                    return;
-                }
-            }
-
-            // 2) Sinon, fallback sur le Label classique
-            if (_outputLabel is not null)
-            {
-                _outputLabel.Text = markdownOrText;
-                return;
-            }
-
-            // 3) Si rien n’existe (cas extrême), on ne fait rien.
+            if (Chat.Count > 0)
+                MessagesView.ScrollTo(Chat.Last(), position: ScrollToPosition.End, animate: true);
         }
+
+        // === Historique ===
+        private async Task SaveHistoryAsync()
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(Chat.Select(c => new ChatMessage
+                {
+                    Role = c.Role,
+                    Text = c.Text
+                }), _jsonOpts);
+
+                var dir = Path.GetDirectoryName(HistoryPath)!;
+                if (!Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+
+                await File.WriteAllTextAsync(HistoryPath, json);
+            }
+            catch { /* silencieux */ }
+        }
+
+        private async Task LoadHistoryAsync()
+        {
+            try
+            {
+                if (!File.Exists(HistoryPath)) return;
+
+                var json = await File.ReadAllTextAsync(HistoryPath);
+                var msgs = JsonSerializer.Deserialize<ChatMessage[]>(json, _jsonOpts) ?? Array.Empty<ChatMessage>();
+
+                Chat.Clear();
+                foreach (var m in msgs)
+                    Chat.Add(new ChatVm(m.Role, m.Text));
+
+                ScrollToEnd();
+            }
+            catch { /* silencieux */ }
+        }
+
+        private async Task ClearHistoryAsync()
+        {
+            try
+            {
+                if (File.Exists(HistoryPath))
+                    File.Delete(HistoryPath);
+            }
+            catch { /* ignore */ }
+
+            Chat.Clear();
+            Chat.Add(ChatVm.Assistant("Historique effacé. Pose-moi une question !"));
+            ScrollToEnd();
+        }
+
+        // === Menu Historique ===
+        private async void OnHistoryClicked(object? sender, EventArgs e)
+        {
+            var choice = await DisplayActionSheet("Historique", "Fermer", null,
+                "Recharger", "Vider");
+
+            switch (choice)
+            {
+                case "Recharger":
+                    await LoadHistoryAsync();
+                    break;
+                case "Vider":
+                    await ClearHistoryAsync();
+                    break;
+            }
+        }
+
+        // --- Typing indicator ("...") ---
+        private void StartTypingIndicator()
+        {
+            StopTypingIndicator();
+
+            _typingMsg = ChatVm.Assistant("…");
+            Chat.Add(_typingMsg);
+            ScrollToEnd();
+
+            _typingCts = new CancellationTokenSource();
+            var token = _typingCts.Token;
+
+            _ = Task.Run(async () =>
+            {
+                var frames = new[] { "·", "··", "···" };
+                int i = 0;
+                while (!token.IsCancellationRequested)
+                {
+                    var txt = frames[i++ % frames.Length];
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        if (_typingMsg != null) _typingMsg.Text = txt;
+                    });
+                    try { await Task.Delay(350, token); } catch { }
+                }
+            }, token);
+        }
+
+        private void StopTypingIndicator()
+        {
+            try { _typingCts?.Cancel(); } catch { }
+            _typingCts?.Dispose();
+            _typingCts = null;
+
+            if (_typingMsg != null && Chat.Contains(_typingMsg))
+                Chat.Remove(_typingMsg);
+
+            _typingMsg = null;
+        }
+
+        // --- Nettoyage léger Markdown -> texte lisible dans Label ---
+        private static string PrettyMarkdown(string md)
+        {
+            if (string.IsNullOrWhiteSpace(md)) return string.Empty;
+
+            md = md.Replace("\r", "");
+            var lines = md.Split('\n');
+
+            var sb = new StringBuilder();
+            foreach (var raw in lines)
+            {
+                var line = raw.TrimEnd();
+
+                // Titres
+                if (line.StartsWith("### "))
+                {
+                    sb.AppendLine("— " + RemoveBold(line[4..]));
+                    continue;
+                }
+                if (line.StartsWith("## "))
+                {
+                    sb.AppendLine(RemoveBold(line[3..]).ToUpperInvariant());
+                    continue;
+                }
+                if (line.StartsWith("# "))
+                {
+                    sb.AppendLine(RemoveBold(line[2..]).ToUpperInvariant());
+                    continue;
+                }
+
+                // Puces
+                if (line.StartsWith("- "))
+                {
+                    sb.AppendLine("• " + RemoveBold(line[2..]));
+                    continue;
+                }
+                if (line.StartsWith("* "))
+                {
+                    sb.AppendLine("• " + RemoveBold(line[2..]));
+                    continue;
+                }
+
+                // Lignes vides
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    sb.AppendLine();
+                    continue;
+                }
+
+                // texte normal
+                sb.AppendLine(RemoveBold(line));
+            }
+
+            // compactage léger
+            var result = Regex.Replace(sb.ToString(), @"\n{3,}", "\n\n").TrimEnd();
+            return result;
+
+            static string RemoveBold(string s)
+                => Regex.Replace(s, @"\*\*(.+?)\*\*", "$1");
+        }
+    }
+
+    // ViewModel léger pour l’affichage + INotify pour "..."
+    public sealed class ChatVm : BindableObject
+    {
+        private string _text;
+        public string Role { get; }
+        public string Text { get => _text; set { _text = value; OnPropertyChanged(); } }
+        public bool IsUser => Role == "user";
+        public bool IsAssistant => Role == "assistant";
+
+        public ChatVm(string role, string text)
+        {
+            Role = role;
+            _text = text;
+        }
+
+        public static ChatVm User(string t) => new("user", t);
+        public static ChatVm Assistant(string t) => new("assistant", t);
     }
 }

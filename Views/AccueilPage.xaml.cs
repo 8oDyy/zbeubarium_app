@@ -1,9 +1,11 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel; // MainThread
 using System;
 using System.Globalization;
+using System.Net.Http;
 using System.Text.Json;
+using MQTTnet;                          // OK même si non utilisé (warning possible)
 using zbeubarium_app.Services;
-using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app.Views
 {
@@ -12,6 +14,16 @@ namespace zbeubarium_app.Views
         private readonly MqttService _mqtt;
         private readonly GitHubAiService _ai;
 
+        private EventHandler<string>? _statusHandler;
+        private bool _isSubscribed;
+
+        private static readonly CultureInfo Ui = CultureInfo.GetCultureInfo("fr-FR");
+
+        public AccueilPage() : this(
+            DependencyService.Get<MqttService>() ?? new MqttService(),
+            DependencyService.Get<GitHubAiService>() ?? new GitHubAiService(new HttpClient(), null))
+        { }
+
         public AccueilPage(MqttService mqtt, GitHubAiService ai)
         {
             InitializeComponent();
@@ -19,7 +31,20 @@ namespace zbeubarium_app.Views
             _ai = ai;
 
             _mqtt.MessageReceived += OnMqttMessageReceived;
-            _mqtt.StatusChanged += (s, msg) => Console.WriteLine($"[MQTT Status] {msg}");
+            _statusHandler = OnMqttStatusChanged;
+            _mqtt.StatusChanged += _statusHandler;
+        }
+
+        private void OnMqttStatusChanged(object? sender, string msg)
+            => Console.WriteLine($"[MQTT Status] {msg}");
+
+        private void OnMqttMessageReceived(object? sender, string message)
+        {
+            // Exemple : log léger pour vérifier que ça arrive bien
+            System.Diagnostics.Debug.WriteLine($"[MQTT] {message}");
+
+            // (optionnel) si tu veux mettre à jour l’UI plus tard, fais-le via MainThread ici.
+            // MainThread.BeginInvokeOnMainThread(() => { /* maj labels */ });
         }
 
         protected override async void OnAppearing()
@@ -30,6 +55,11 @@ namespace zbeubarium_app.Views
             if (!_mqtt.IsConnected)
             {
                 await _mqtt.ConnectAsync("20.199.83.120", 1883, "terrarium", "samy");
+            }
+
+            if (!_isSubscribed)
+            {
+                _isSubscribed = true;
                 await _mqtt.SubscribeAsync("pico2w/state/soil");
                 await _mqtt.SubscribeAsync("pico2w/state/dht11");
                 await _mqtt.SubscribeAsync("pico2w/state/light");
@@ -37,141 +67,18 @@ namespace zbeubarium_app.Views
             }
         }
 
-        // -------- Helpers parsing --------
-        private static bool TryParseLooseNumber(string s, out double v)
+        protected override void OnDisappearing()
         {
-            var cleaned = (s ?? string.Empty).Replace("%", "").Trim();
-            return double.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+            base.OnDisappearing();
+            _mqtt.MessageReceived -= OnMqttMessageReceived;
+            if (_statusHandler is not null) _mqtt.StatusChanged -= _statusHandler;
         }
 
-        private sealed record Dht11Dto(bool? ok, double? temp, double? hum);
-
-        private static Dht11Dto ParseDht11(string payload)
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(payload);
-                var root = doc.RootElement;
-
-                bool? ok = root.TryGetProperty("ok", out var okEl) && okEl.ValueKind == JsonValueKind.False ? false : (bool?)true;
-                double? temp = root.TryGetProperty("temp", out var tEl) && tEl.TryGetDouble(out var t) ? t : null;
-                double? hum = root.TryGetProperty("hum", out var hEl) && hEl.TryGetDouble(out var h) ? h : null;
-
-                return new Dht11Dto(ok, temp, hum);
-            }
-            catch
-            {
-                if (TryParseLooseNumber(payload, out var n))
-                    return new Dht11Dto(true, null, n);
-                return new Dht11Dto(null, null, null);
-            }
-        }
-
-        private static (bool ok, double? percent) ParseSoil(string json)
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
-
-                bool ok = !root.TryGetProperty("ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
-                double? percent = root.TryGetProperty("percent", out var pEl) && pEl.TryGetDouble(out var p) ? p : null;
-                return (ok, percent);
-            }
-            catch
-            {
-                return (false, null);
-            }
-        }
-
-        private static (bool ok, double? lux) ParseLight(string payload)
-        {
-            if (TryParseLooseNumber(payload, out var n))
-                return (true, n);
-
-            try
-            {
-                using var doc = JsonDocument.Parse(payload);
-                var root = doc.RootElement;
-
-                bool ok = !root.TryGetProperty("ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
-                double? lux = root.TryGetProperty("lux", out var lEl) && lEl.TryGetDouble(out var l) ? l : null;
-
-                if (lux is null && root.TryGetProperty("value", out var vEl) && vEl.TryGetDouble(out var v)) lux = v;
-
-                return (ok, lux);
-            }
-            catch
-            {
-                return (false, null);
-            }
-        }
-
-        private void OnMqttMessageReceived(object? sender, string message)
-        {
-            try
-            {
-                var splitIndex = message.IndexOf(']');
-                if (splitIndex == -1) return;
-
-                var topic = message.Substring(1, splitIndex - 1);
-                var payload = message[(splitIndex + 1)..].Trim();
-
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    switch (topic)
-                    {
-                        case "pico2w/state/soil":
-                            {
-                                var (ok, percent) = ParseSoil(payload);
-                                SoilHumidityValue.Text = ok && percent.HasValue
-                                    ? $"{percent.Value.ToString("F2", CultureInfo.InvariantCulture)}%"
-                                    : "—%";
-                                break;
-                            }
-                        case "pico2w/state/dht11":
-                            {
-                                var dto = ParseDht11(payload);
-
-                                AirHumidityValue.Text = (dto.ok != false && dto.hum.HasValue)
-                                    ? $"{dto.hum.Value.ToString("F2", CultureInfo.InvariantCulture)}%"
-                                    : "—%";
-
-                                if (dto.ok != false && dto.temp.HasValue)
-                                    TemperatureValue.Text = $"{dto.temp.Value.ToString("F2", CultureInfo.InvariantCulture)}°C";
-                                else if (string.IsNullOrEmpty(TemperatureValue.Text) || TemperatureValue.Text == "—°C")
-                                    TemperatureValue.Text = "—°C";
-                                break;
-                            }
-                        case "pico2w/state/light":
-                            {
-                                var (ok, lux) = ParseLight(payload);
-                                LightValue.Text = ok && lux.HasValue
-                                    ? $"{lux.Value.ToString("F2", CultureInfo.InvariantCulture)} lux"
-                                    : "— lux";
-                                break;
-                            }
-                        case "pico2w/state/relais":
-                            {
-                                // À traiter si besoin
-                                break;
-                            }
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ Erreur parsing MQTT: {ex.Message}");
-            }
-        }
-
-        // -------- Toolbar : ouvrir la page de chat modale --------
         private async void OnOpenChatModal(object? sender, EventArgs e)
         {
             await Navigation.PushModalAsync(new NavigationPage(new ChatPage(_ai)));
         }
 
-        // -------- Navigation bottom bar --------
         async void OnNavTapped(object? sender, TappedEventArgs e)
         {
             if (e?.Parameter is not string route) return;

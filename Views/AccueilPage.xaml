@@ -79,18 +79,34 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- entête -->
+                <!-- ====== EN-TÊTE MODERNISÉ (icône au-dessus) ====== -->
                 <Border Grid.Row="0" Style="{StaticResource CardBorder}">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,16,Auto">
-                        <Label Grid.Row="0" Grid.ColumnSpan="2"
-                               x:Name="FavoriteCultureLabel"
+                    <VerticalStackLayout Spacing="14" HorizontalOptions="Center" VerticalOptions="Center">
+
+                        <!-- Icône (prend ton asset Resources/Images/un_radis.png) -->
+                        <Image Source="un_radis.png"
+                               HeightRequest="96"
+                               WidthRequest="96"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+
+                        <!-- Titre centré -->
+                        <Label x:Name="FavoriteCultureLabel"
                                Text="Ta culture favorite dans le terrarium est le radis !"
                                TextColor="{StaticResource TitleText}"
                                FontSize="28"
                                FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
                                LineBreakMode="WordWrap"/>
 
-                        <Grid Grid.Row="2" ColumnDefinitions="Auto,12,Auto" VerticalOptions="Center">
+                        <!-- Ligne Croissance + vignette à droite -->
+                        <Grid ColumnDefinitions="Auto,12,*,Auto"
+                              RowDefinitions="Auto"
+                              VerticalOptions="Center"
+                              Margin="0,6,0,0">
+
+                            <!-- Anneau de croissance -->
                             <Grid WidthRequest="112" HeightRequest="112"
                                   VerticalOptions="Center" HorizontalOptions="Start">
                                 <Border BackgroundColor="Transparent"
@@ -106,26 +122,30 @@
                                    TextColor="{StaticResource SubtleText}"
                                    FontSize="24"
                                    VerticalTextAlignment="Center"/>
-                        </Grid>
 
-                        <Grid Grid.Row="2" Grid.Column="1"
-                              WidthRequest="160" HeightRequest="160"
-                              HorizontalOptions="End" VerticalOptions="Center">
-                            <Border BackgroundColor="#FFFFFF33" StrokeThickness="0">
-                                <VerticalStackLayout Spacing="6" Padding="10"
-                                                     HorizontalOptions="Center" VerticalOptions="Center">
-                                    <Label Text="(Image)" FontSize="12"
-                                           TextColor="{StaticResource SubtleText}"
-                                           HorizontalOptions="Center"/>
-                                    <BoxView WidthRequest="120" HeightRequest="120"
-                                             CornerRadius="24" BackgroundColor="#FFFFFF55"/>
-                                </VerticalStackLayout>
-                            </Border>
+                            <!-- Vignette image de la culture -->
+                            <Grid Grid.Column="3"
+                                  WidthRequest="160" HeightRequest="160"
+                                  HorizontalOptions="End" VerticalOptions="Center">
+
+                                <Border BackgroundColor="#FFFFFF33"
+                                        StrokeThickness="0"
+                                        Padding="10">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="24"/>
+                                    </Border.StrokeShape>
+
+                                    <Image Source="un_radis.png"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"/>
+                                </Border>
+                            </Grid>
                         </Grid>
-                    </Grid>
+                    </VerticalStackLayout>
                 </Border>
 
-                <!-- capteurs -->
+                <!-- ====== CARTES CAPTEURS ====== -->
                 <Grid Grid.Row="2"
                       ColumnDefinitions="*,*"
                       RowDefinitions="Auto,12,Auto"
