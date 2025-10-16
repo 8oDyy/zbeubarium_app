@@ -2,15 +2,14 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.ApplicationModel; // MainThread
 using System;
 using System.Globalization;
-using System.Net.Http;
-using System.Text.Json;
-using MQTTnet;                          // OK même si non utilisé (warning possible)
 using zbeubarium_app.Services;
+using zbeubarium_app.Helpers; // ServiceHelper
 
 namespace zbeubarium_app.Views
 {
     public partial class AccueilPage : ContentPage
     {
+        // Même instance (DI) pour toute l'app
         private readonly MqttService _mqtt;
         private readonly GitHubAiService _ai;
 
@@ -19,18 +18,13 @@ namespace zbeubarium_app.Views
 
         private static readonly CultureInfo Ui = CultureInfo.GetCultureInfo("fr-FR");
 
-        public AccueilPage() : this(
-            DependencyService.Get<MqttService>() ?? new MqttService(),
-            DependencyService.Get<GitHubAiService>() ?? new GitHubAiService(new HttpClient()))
-
-        { 
-        }
-
-        public AccueilPage(MqttService mqtt, GitHubAiService ai)
+        public AccueilPage()
         {
             InitializeComponent();
-            _mqtt = mqtt;
-            _ai = ai;
+
+            // ⚠️ Ne plus utiliser DependencyService ici
+            _mqtt = ServiceHelper.GetService<MqttService>();
+            _ai = ServiceHelper.GetService<GitHubAiService>();
 
             _mqtt.MessageReceived += OnMqttMessageReceived;
             _statusHandler = OnMqttStatusChanged;
@@ -38,15 +32,13 @@ namespace zbeubarium_app.Views
         }
 
         private void OnMqttStatusChanged(object? sender, string msg)
-            => Console.WriteLine($"[MQTT Status] {msg}");
+            => System.Diagnostics.Debug.WriteLine($"[MQTT Status] {msg}");
 
         private void OnMqttMessageReceived(object? sender, string message)
         {
-            // Exemple : log léger pour vérifier que ça arrive bien
+            // Ex: [pico2w/state/soil] {...}
             System.Diagnostics.Debug.WriteLine($"[MQTT] {message}");
-
-            // (optionnel) si tu veux mettre à jour l’UI plus tard, fais-le via MainThread ici.
-            // MainThread.BeginInvokeOnMainThread(() => { /* maj labels */ });
+            // MainThread.BeginInvokeOnMainThread(() => { /* MAJ UI plus tard */ });
         }
 
         protected override async void OnAppearing()
@@ -54,18 +46,21 @@ namespace zbeubarium_app.Views
             base.OnAppearing();
             SetSelected("accueil");
 
-            if (!_mqtt.IsConnected)
-            {
-                await _mqtt.ConnectAsync("20.199.83.120", 1883, "terrarium", "samy");
-            }
+            // Toujours les mêmes paramètres (un seul broker)
+            await _mqtt.EnsureConnectedAsync(
+                Secrets.MqttHost, Secrets.MqttPort, Secrets.MqttUser, Secrets.MqttPass);
 
             if (!_isSubscribed)
             {
                 _isSubscribed = true;
+
                 await _mqtt.SubscribeAsync("pico2w/state/soil");
                 await _mqtt.SubscribeAsync("pico2w/state/dht11");
                 await _mqtt.SubscribeAsync("pico2w/state/light");
-                await _mqtt.SubscribeAsync("pico2w/state/relais");
+                await _mqtt.SubscribeAsync("pico2w/state/relay");
+
+                // Débug puissant : décommente 10s pour tout voir passer
+                // await _mqtt.SubscribeAsync("#");
             }
         }
 
