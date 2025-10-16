@@ -3,9 +3,11 @@
     x:Class="zbeubarium_app.Views.CulturePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Mes Cultures"
-    Shell.NavBarIsVisible="True"
-    NavigationPage.HasNavigationBar="True">
+    xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+    ios:Page.UseSafeArea="True"
+    BackgroundColor="#F5F5F5"
+    Shell.NavBarIsVisible="False"
+    NavigationPage.HasNavigationBar="False">
 
     <!-- ================== RESSOURCES ================== -->
     <ContentPage.Resources>
@@ -69,10 +71,52 @@
     </ContentPage.Resources>
 
     <!-- ================== LAYOUT ================== -->
-    <Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource Background}">
+    <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="{StaticResource Background}">
+
+        <!-- Header avec logo et chat -->
+        <Grid Grid.Row="0" 
+              BackgroundColor="{StaticResource Surface}"
+              Padding="16,12"
+              ColumnDefinitions="48,*,48">
+            <Grid.Shadow>
+                <Shadow Brush="Black" Opacity="0.08" Radius="8" Offset="0,2"/>
+            </Grid.Shadow>
+            
+            <!-- Espace vide à gauche pour centrer le logo -->
+            <BoxView Grid.Column="0" IsVisible="False"/>
+            
+            <!-- Logo centré -->
+            <Image Grid.Column="1"
+                   Source="logo_fonce.png"
+                   HeightRequest="40"
+                   Aspect="AspectFit"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
+            
+            <!-- Bouton chat à droite -->
+            <Border Grid.Column="2"
+                    BackgroundColor="{StaticResource Primary}"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    VerticalOptions="Center"
+                    HorizontalOptions="End">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24"/>
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenChatModal"/>
+                </Border.GestureRecognizers>
+                <Path Data="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"
+                      Fill="White"
+                      WidthRequest="24"
+                      HeightRequest="24"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"/>
+            </Border>
+        </Grid>
 
         <!-- ======= CONTENU ======= -->
-        <ScrollView Grid.Row="0">
+        <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
 
                 <!-- Header avec bouton Modifier -->
@@ -253,50 +297,68 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- ======= BOTTOM NAVIGATION ======= -->
-        <Border Grid.Row="1" 
-                BackgroundColor="{StaticResource Surface}" 
-                StrokeThickness="0"
-                Padding="0,8,0,16">
-            <Border.Shadow>
-                <Shadow Brush="Black" Opacity="0.1" Radius="8" Offset="0,-2"/>
-            </Border.Shadow>
+        <!-- Barre de navigation moderne -->
+        <Grid Grid.Row="2" BackgroundColor="{StaticResource Surface}">
+            <Border BackgroundColor="{StaticResource Surface}"
+                    Padding="8,12"
+                    Stroke="Transparent">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.1" Radius="16" Offset="0,-4"/>
+                </Border.Shadow>
             
-            <Grid ColumnDefinitions="*,*">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <!-- Accueil -->
-                <Border x:Name="TabAccueil" Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                <Border x:Name="TabAccueil" 
+                        Grid.Column="0"
+                        BackgroundColor="Transparent"
+                        Padding="12,8"
+                        Stroke="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="🏠" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Path Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"
+                              Fill="{StaticResource TextSecondary}"
+                              WidthRequest="20"
+                              HeightRequest="20"
+                              HorizontalOptions="Center"/>
                         <Label Text="Accueil" 
-                               FontSize="12" 
+                               FontSize="12"
                                TextColor="{StaticResource TextSecondary}"
-                               HorizontalTextAlignment="Center"/>
+                               HorizontalOptions="Center"/>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Culture (actif) -->
-                <Border x:Name="TabCulture" Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                <!-- Culture -->
+                <Border x:Name="TabCulture" 
+                        Grid.Column="1"
+                        BackgroundColor="{StaticResource Primary}"
+                        Padding="12,8"
+                        Stroke="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="🌱" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Path Data="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"
+                              Fill="White"
+                              WidthRequest="20"
+                              HeightRequest="20"
+                              HorizontalOptions="Center"/>
                         <Label Text="Culture" 
-                               FontSize="12" 
+                               FontSize="12"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}"
-                               HorizontalTextAlignment="Center"/>
-                        <BoxView HeightRequest="3" 
-                                 BackgroundColor="{StaticResource Primary}" 
-                                 WidthRequest="40"
-                                 CornerRadius="1.5"
-                                 HorizontalOptions="Center"/>
+                               TextColor="White"
+                               HorizontalOptions="Center"/>
                     </VerticalStackLayout>
                 </Border>
             </Grid>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

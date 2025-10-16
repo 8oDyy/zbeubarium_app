@@ -496,11 +496,14 @@ namespace zbeubarium_app.Views
         {
             var route = e?.Parameter?.ToString();
             if (string.IsNullOrWhiteSpace(route)) return;
-            if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return;
-            await Shell.Current.GoToAsync($"///{route}");
+            await Shell.Current.GoToAsync($"//{route}");
         }
 
-        // ======================= Cycle de vie Vue =======================
+        private async void OnOpenChatModal(object? sender, EventArgs e)
+        {
+            var aiService = ServiceHelper.GetService<GitHubAiService>();
+            await Navigation.PushModalAsync(new NavigationPage(new ChatPage(aiService)));
+        }
 
         protected override void OnAppearing()
         {

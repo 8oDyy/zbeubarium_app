@@ -72,12 +72,10 @@
             </Border>
         </Grid>
 
-        <!-- Contenu scrollable -->
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="24" Padding="16">
-                
-                <!-- Grand cercle de croissance -->
-                <VerticalStackLayout Spacing="20" Padding="0,20">
+        <!-- Zone de contenu avec superposition -->
+        <Grid Grid.Row="1">
+            <!-- Fond fixe avec le cercle (ne bouge pas) -->
+            <VerticalStackLayout Spacing="20" Padding="16,20,16,20" VerticalOptions="Start">
                     
                     <!-- Cercle de progression -->
                     <Grid WidthRequest="240" 
@@ -133,8 +131,26 @@
                                    HorizontalOptions="Center"/>
                         </VerticalStackLayout>
                     </Grid>
+            </VerticalStackLayout>
+
+            <!-- ScrollView qui passe par-dessus -->
+            <ScrollView VerticalOptions="FillAndExpand">
+                <VerticalStackLayout>
+                    <!-- Espace transparent pour voir le cercle -->
+                    <BoxView HeightRequest="280" Color="Transparent"/>
                     
-                </VerticalStackLayout>
+                    <!-- Carte avec fond vert et coins arrondis (remonte quand on scroll) -->
+                    <Border BackgroundColor="#E8F5E9"
+                            Padding="20,24,20,24"
+                            Stroke="Transparent">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="32,32,0,0"/>
+                        </Border.StrokeShape>
+                        <Border.Shadow>
+                            <Shadow Brush="Black" Opacity="0.15" Radius="20" Offset="0,-4"/>
+                        </Border.Shadow>
+                        
+                        <VerticalStackLayout Spacing="24">
 
                 <!-- Section capteurs -->
                 <HorizontalStackLayout Spacing="8" Margin="4,8,0,0">
@@ -390,17 +406,20 @@
                 <!-- Espace pour la navigation -->
                 <BoxView HeightRequest="20"/>
                 
-            </VerticalStackLayout>
-        </ScrollView>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
 
         <!-- Barre de navigation moderne -->
-        <Border Grid.Row="2"
-                BackgroundColor="{StaticResource Surface}"
-                Padding="8,12"
-                Stroke="Transparent">
-            <Border.Shadow>
-                <Shadow Brush="Black" Opacity="0.1" Radius="16" Offset="0,-4"/>
-            </Border.Shadow>
+        <Grid Grid.Row="2" BackgroundColor="{StaticResource Surface}">
+            <Border BackgroundColor="{StaticResource Surface}"
+                    Padding="8,12"
+                    Stroke="Transparent">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.1" Radius="16" Offset="0,-4"/>
+                </Border.Shadow>
             
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <!-- Accueil -->
@@ -454,6 +473,7 @@
                     </VerticalStackLayout>
                 </Border>
             </Grid>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
