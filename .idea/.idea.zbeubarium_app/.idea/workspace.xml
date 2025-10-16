@@ -10,12 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Resources/AppIcon/bruticon.svg" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Resources/AppIcon/appicon.svg" beforeDir="false" afterPath="$PROJECT_DIR$/Resources/AppIcon/appicon.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Resources/AppIcon/appiconfg.svg" beforeDir="false" afterPath="$PROJECT_DIR$/Resources/AppIcon/appiconfg.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Platforms/iOS/Info.plist" beforeDir="false" afterPath="$PROJECT_DIR$/Platforms/iOS/Info.plist" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/zbeubarium_app.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/zbeubarium_app.csproj" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,9 +61,12 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Device#class com.jetbrains.rider.run.multiPlatform.ios.devices.IOSConnectedDeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider#iOS: IOS - IPhone": "iPhornique (2)",
+    "DeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider": "Device",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "dev",
+    "iOS.IOS - IPhone.executor": "Run",
     "macOS.MacOs.executor": "Debug",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -77,7 +77,14 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager">
+  <component name="RunManager" selected="iOS.IOS - IPhone">
+    <configuration name="IOS - IPhone" type="XamarinIOSProject" factoryName="Xamarin.iOS">
+      <option name="PROJECT_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
+      <option name="PROGRAM_PARAMETERS" value="" />
+      <option name="IS_PASS_PARENT_ENVS" value="false" />
+      <option name="EXTRA_MLAUNCH_PARAMETERS" value="--device=ios --devname=&quot;iPhornique (2)&quot;" />
+      <method v="2" />
+    </configuration>
     <configuration name="MacOs" type="XamarinMacProject" factoryName="Xamarin.Mac">
       <option name="PROJECT_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
       <option name="PROGRAM_PARAMETERS" value="" />
@@ -87,6 +94,10 @@
         <option name="Build" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue="iOS.IOS - IPhone" />
+      <item itemvalue="macOS.MacOs" />
+    </list>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -97,7 +108,7 @@
       <option name="presentableId" value="Default" />
       <updated>1760645466331</updated>
       <workItem from="1760645467532" duration="2141000" />
-      <workItem from="1760651753225" duration="3948000" />
+      <workItem from="1760651753225" duration="6092000" />
     </task>
     <servers />
   </component>

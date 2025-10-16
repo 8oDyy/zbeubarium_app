@@ -34,6 +34,12 @@
 
 	<PropertyGroup Condition="'$(TargetFramework)'=='net9.0-ios'">
 		<SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+		<!-- Signature automatique iOS -->
+		<RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
+		<MtouchUseLlvm>true</MtouchUseLlvm>
+		<IpaPackageName>ZbeuBarium</IpaPackageName>
+		<CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+		<EnableCodeSigning>true</EnableCodeSigning>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(TargetFramework)'=='net9.0-maccatalyst'">
