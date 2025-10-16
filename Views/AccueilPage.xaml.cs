@@ -48,6 +48,37 @@ namespace zbeubarium_app.Views
             System.Diagnostics.Debug.WriteLine("[AccueilPage] ✅ Handlers MQTT enregistrés");
         }
 
+        /// <summary>
+        /// Met à jour la barre de progression circulaire et le label de pourcentage
+        /// </summary>
+        public void UpdateGrowthProgress(double percentage)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                // Limiter entre 0 et 100
+                percentage = Math.Max(0, Math.Min(100, percentage));
+                
+                // Mettre à jour la barre de progression
+                GrowthProgressBar.Progress = percentage;
+                
+                // Mettre à jour le label
+                GrowthPercentLabel.Text = $"{percentage:F0}%";
+                
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Progression mise à jour: {percentage}%");
+            });
+        }
+
+        /// <summary>
+        /// Met à jour le nom de la plante favorite affichée
+        /// </summary>
+        public void UpdateFavoritePlant(string plantName)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                FavoriteCultureLabel.Text = string.IsNullOrWhiteSpace(plantName) ? "Aucune plante" : plantName;
+            });
+        }
+
         private void OnMqttStatusChanged(object? sender, string msg)
             => System.Diagnostics.Debug.WriteLine($"[MQTT Status] {msg}");
 
@@ -210,6 +241,10 @@ namespace zbeubarium_app.Views
                 // Débug puissant : décommente 10s pour tout voir passer
                 // await _mqtt.SubscribeAsync("#");
             }
+            
+            // Exemple : Mettre à jour la progression (tu peux calculer ce pourcentage selon tes besoins)
+            // Par exemple, basé sur les conditions de croissance, l'âge de la plante, etc.
+            UpdateGrowthProgress(75); // Exemple : 75%
         }
 
         protected override void OnDisappearing()

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
-    x:Class="zbeubarium_app.Views.AccueilPage"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
-    ios:Page.UseSafeArea="True"
-    BackgroundColor="#F5F5F5"
-    Shell.NavBarIsVisible="False"
-    NavigationPage.HasNavigationBar="False">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             xmlns:controls="clr-namespace:zbeubarium_app.Controls"
+             x:Class="zbeubarium_app.Views.AccueilPage"
+             ios:Page.UseSafeArea="True"
+             BackgroundColor="#F5F5F5"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -100,23 +100,15 @@
                           HeightRequest="240"
                           HorizontalOptions="Center">
                         
-                        <!-- Cercle de fond (gris clair) -->
-                        <Border BackgroundColor="Transparent"
-                                Stroke="#E0E0E0"
-                                StrokeThickness="16"
-                                WidthRequest="240" 
-                                HeightRequest="240"
-                                StrokeShape="Ellipse"/>
-                        
-                        <!-- Cercle de progression (vert) -->
-                        <Border x:Name="GrowthRing"
-                                BackgroundColor="Transparent"
-                                Stroke="{StaticResource Primary}"
-                                StrokeThickness="16"
-                                WidthRequest="240" 
-                                HeightRequest="240"
-                                StrokeShape="Ellipse"
-                                Rotation="-90"/>
+                        <!-- Barre de progression circulaire -->
+                        <controls:CircularProgressBar x:Name="GrowthProgressBar"
+                                                      Progress="75"
+                                                      StrokeWidth="16"
+                                                      ProgressColor="{StaticResource Primary}"
+                                                      TrackColor="#E0E0E0"
+                                                      WidthRequest="240"
+                                                      HeightRequest="240"
+                                                      BackgroundColor="Transparent"/>
                         
                         <!-- Contenu au centre du cercle -->
                         <VerticalStackLayout Spacing="8" 
