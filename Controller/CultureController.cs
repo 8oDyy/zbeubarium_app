@@ -49,8 +49,6 @@ namespace zbeubarium_app.Controllers
 
             // événements existants de ta page
             view.AddRequested += OnAdd;
-            view.RemoveRequested += OnRemove;
-            view.FavoriteRequested += OnFavorite;
             view.ItemFavoriteRequested += OnItemFavorite;
             view.ItemDeleteRequested += OnItemDelete;
 
@@ -60,14 +58,11 @@ namespace zbeubarium_app.Controllers
 
             _wired = true;
 
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view.ShowItems(_items);
-            _view.ShowSelection(null);
+            // Charger les favoris depuis l'API
+            _ = LoadFavoritesFromApiAsync();
 
             // --- Synchronisation avec le favori global ---
             AppState.FavoriteChanged += OnGlobalFavoriteChanged;
-            UpdateStarsFromAppState();
         }
 
         private void OnGlobalFavoriteChanged(string? _)
@@ -75,14 +70,54 @@ namespace zbeubarium_app.Controllers
             UpdateStarsFromAppState();
         }
 
+        /// <summary>
+        /// Charge les favoris depuis l'API au démarrage
+        /// </summary>
+        private async Task LoadFavoritesFromApiAsync()
+        {
+            try
+            {
+                _view?.ShowLoading(true);
+
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("[Culture] Utilisateur non connecté, pas de chargement API");
+                    _items.Clear();
+                    _view?.ShowItems(_items);
+                    return;
+                }
+
+                // Récupérer les favoris depuis l'API
+                var favorites = await _azureService.GetFavoritesAsync(userId);
+                
+                _items.Clear();
+                foreach (var fav in favorites)
+                {
+                    _items.Add(fav.Nom_Plante);
+                }
+
+                _view?.ShowItems(_items);
+                _view?.ShowSelection(null);
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] {_items.Count} favoris chargés depuis l'API");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur chargement favoris: {ex.Message}");
+                _view?.ShowBanner(true, "Impossible de charger les favoris depuis le serveur");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
+        }
 
         public void Detach(CulturePage view)
         {
             if (!_wired) return;
 
             view.AddRequested -= OnAdd;
-            view.RemoveRequested -= OnRemove;
-            view.FavoriteRequested -= OnFavorite;
             view.ItemFavoriteRequested -= OnItemFavorite;
             view.ItemDeleteRequested -= OnItemDelete;
 
@@ -96,39 +131,58 @@ namespace zbeubarium_app.Controllers
         }
 
         // =======================
-        // UI locales (0 token)
+        // UI locales + API
         // =======================
-        private void OnAdd(string name)
+        private async void OnAdd(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             var clean = name.Trim().TrimStart('★', ' ');
 
-            AppState.AddCulture(clean);
+            try
+            {
+                _view?.ShowLoading(true);
 
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view?.ShowItems(_items);
-            _view?.ShowSelection(clean);
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    _view?.ShowBanner(true, "Utilisateur non connecté");
+                    return;
+                }
+
+                // Ajouter dans l'API
+                bool success = await _azureService.AddFavoriteAsync(
+                    userId,
+                    clean,
+                    $"Culture ajoutée le {DateTime.Now:dd/MM/yyyy}",
+                    "https://example.com/plante.jpg"
+                );
+
+                if (!success)
+                {
+                    _view?.ShowBanner(true, "Erreur lors de l'ajout de la plante");
+                    return;
+                }
+
+                // Ajouter localement
+                _items.Add(clean);
+                _view?.ShowItems(_items);
+                _view?.ShowSelection(clean);
+                _view?.ShowBanner(false, $"« {clean} » ajouté avec succès !");
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{clean}' ajoutée");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur ajout: {ex.Message}");
+                _view?.ShowBanner(true, $"Erreur: {ex.Message}");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
         }
 
 
-        private void OnRemove()
-        {
-            if (AppState.Cultures.Count == 0) return;
-            var last = AppState.Cultures.Last();
-            AppState.RemoveCulture(last);
-
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view?.ShowItems(_items);
-        }
-
-
-        private void OnFavorite()
-        {
-            if (_items.Count == 0) return;
-            AppState.FavoriteCulture = _items[0].TrimStart('★', ' ');
-        }
 
         private async void OnItemFavorite(string title)
         {
@@ -205,7 +259,7 @@ namespace zbeubarium_app.Controllers
             _view?.ShowItems(_items);
         }
 
-        private void OnItemDelete(string title)
+        private async void OnItemDelete(string title)
         {
             var normalized = title.TrimStart('★', ' ');
             var idx = _items.FindIndex(x =>
@@ -213,13 +267,58 @@ namespace zbeubarium_app.Controllers
 
             if (idx < 0) return;
 
-            _items.RemoveAt(idx);
+            try
+            {
+                _view?.ShowLoading(true);
 
-            if (AppState.FavoriteCulture != null &&
-                string.Equals(AppState.FavoriteCulture, normalized, StringComparison.OrdinalIgnoreCase))
-                AppState.FavoriteCulture = null;
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    _view?.ShowBanner(true, "Utilisateur non connecté");
+                    return;
+                }
 
-            _view?.ShowItems(_items);               // ← remplace Render(...)
+                // Récupérer tous les favoris pour trouver l'ID
+                var favorites = await _azureService.GetFavoritesAsync(userId);
+                var favoriteToDelete = favorites.FirstOrDefault(f => 
+                    f.Nom_Plante.Equals(normalized, StringComparison.OrdinalIgnoreCase));
+
+                if (favoriteToDelete == null)
+                {
+                    _view?.ShowBanner(true, "Favori introuvable sur le serveur");
+                    return;
+                }
+
+                // Supprimer de l'API
+                bool success = await _azureService.DeleteFavoriteAsync(favoriteToDelete.Id_Favori);
+
+                if (!success)
+                {
+                    _view?.ShowBanner(true, "Erreur lors de la suppression");
+                    return;
+                }
+
+                // Supprimer localement
+                _items.RemoveAt(idx);
+
+                if (AppState.FavoriteCulture != null &&
+                    string.Equals(AppState.FavoriteCulture, normalized, StringComparison.OrdinalIgnoreCase))
+                    AppState.FavoriteCulture = null;
+
+                _view?.ShowItems(_items);
+                _view?.ShowBanner(false, $"« {normalized} » supprimé avec succès !");
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{normalized}' supprimée");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur suppression: {ex.Message}");
+                _view?.ShowBanner(true, $"Erreur: {ex.Message}");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
         }
 
         // =======================

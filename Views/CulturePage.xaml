@@ -75,40 +75,50 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
 
-                <!-- Header avec titre et bouton add -->
-                <Grid Margin="16,0,16,16" ColumnDefinitions="*,Auto">
+                <!-- Header -->
+                <Grid Margin="16,0,16,16">
                     <VerticalStackLayout>
                         <Label Text="Mes Cultures" Style="{StaticResource Title}"/>
                         <Label Text="Gérez vos plantes du terrarium" Style="{StaticResource Subtitle}"/>
                     </VerticalStackLayout>
-                    
-                    <!-- Bouton Ajouter (FAB style) -->
-                    <Border x:Name="AddButton" Grid.Column="1"
-                            BackgroundColor="{StaticResource Primary}"
-                            WidthRequest="56" HeightRequest="56"
-                            HorizontalOptions="End" VerticalOptions="Center">
-                        <Border.StrokeShape>
-                            <Ellipse/>
-                        </Border.StrokeShape>
-                        <Border.Shadow>
-                            <Shadow Brush="Black" Opacity="0.2" Radius="8" Offset="0,4"/>
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnAddClicked"/>
-                        </Border.GestureRecognizers>
-                        <Label Text="+" FontSize="32" TextColor="White" FontAttributes="Bold"
-                               HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True"/>
-                    </Border>
                 </Grid>
 
-                <!-- Recherche -->
-                <Border Style="{StaticResource Card}">
-                    <SearchBar x:Name="SearchBar"
-                               Placeholder="Rechercher une plante..."
-                               BackgroundColor="Transparent"
+                <!-- Barre d'ajout avec autocomplétion -->
+                <Border Style="{StaticResource Card}" BackgroundColor="#E8F5E9">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="➕ Ajouter une plante" 
+                               FontSize="14" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+                        
+                        <Entry x:Name="SearchBar"
+                               Placeholder="Tapez pour rechercher (ex: Tomato, Basil...)"
+                               BackgroundColor="White"
                                TextColor="{StaticResource TextPrimary}"
                                PlaceholderColor="{StaticResource TextSecondary}"
-                               SearchButtonPressed="OnSearchClicked"/>
+                               TextChanged="OnSearchTextChanged"
+                               Completed="OnSearchCompleted"/>
+                        
+                        <!-- Liste de suggestions (autocomplétion) -->
+                        <CollectionView x:Name="SuggestionsView" 
+                                        IsVisible="False"
+                                        MaximumHeightRequest="200"
+                                        SelectionMode="Single"
+                                        SelectionChanged="OnSuggestionSelected">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="White" Padding="12,8" Margin="0,2">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="6"/>
+                                        </Border.StrokeShape>
+                                        <Label Text="{Binding .}" 
+                                               TextColor="{StaticResource TextPrimary}"
+                                               FontSize="14"/>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
                 </Border>
 
                 <!-- Liste des cultures -->
