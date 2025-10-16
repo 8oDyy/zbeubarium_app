@@ -317,5 +317,22 @@ namespace zbeubarium_app.Views
                 System.Diagnostics.Debug.WriteLine($"[UpdateRelayState ERROR] {ex.Message}");
             }
         }
+
+        // ==================== SCROLL OPACITY ====================
+
+        private void OnScrolled(object? sender, ScrolledEventArgs e)
+        {
+            if (CircleContainer == null) return;
+
+            // Calculer l'opacité basée sur la position de scroll
+            // Le cercle disparaît progressivement entre 0 et 280px de scroll
+            var scrollY = e.ScrollY;
+            var maxScroll = 280.0; // Hauteur du BoxView transparent
+            
+            // Opacité de 1 à 0 quand on scroll de 0 à 280
+            var opacity = Math.Max(0, 1 - (scrollY / maxScroll));
+            
+            CircleContainer.Opacity = opacity;
+        }
     }
 }

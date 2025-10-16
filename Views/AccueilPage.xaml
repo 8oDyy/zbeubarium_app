@@ -75,7 +75,7 @@
         <!-- Zone de contenu avec superposition -->
         <Grid Grid.Row="1">
             <!-- Fond fixe avec le cercle (ne bouge pas) -->
-            <VerticalStackLayout Spacing="20" Padding="16,20,16,20" VerticalOptions="Start">
+            <VerticalStackLayout x:Name="CircleContainer" Spacing="20" Padding="16,20,16,20" VerticalOptions="Start">
                     
                     <!-- Cercle de progression -->
                     <Grid WidthRequest="240" 
@@ -134,7 +134,7 @@
             </VerticalStackLayout>
 
             <!-- ScrollView qui passe par-dessus -->
-            <ScrollView VerticalOptions="FillAndExpand">
+            <ScrollView x:Name="MainScrollView" VerticalOptions="FillAndExpand" Scrolled="OnScrolled">
                 <VerticalStackLayout>
                     <!-- Espace transparent pour voir le cercle -->
                     <BoxView HeightRequest="280" Color="Transparent"/>

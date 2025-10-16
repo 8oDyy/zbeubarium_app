@@ -509,8 +509,8 @@ namespace zbeubarium_app.Views
         {
             base.OnAppearing();
 
-            Shell.SetNavBarIsVisible(this, true);
-            NavigationPage.SetHasNavigationBar(this, true);
+            Shell.SetNavBarIsVisible(this, false);
+            NavigationPage.SetHasNavigationBar(this, false);
             Shell.SetTabBarIsVisible(this, false);
 
             _controller ??= ServiceHelper.GetService<CultureController>();
