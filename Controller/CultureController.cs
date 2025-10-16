@@ -37,7 +37,7 @@ namespace zbeubarium_app.Controllers
         public CultureController()
         {
             _http = new HttpClient { BaseAddress = new Uri("https://perenual.com/api/") };
-            _apiKey = Secrets.PerenualKey; // ← ta clé déjà utilisée ailleurs
+            _apiKey = Secret.PerenualKey; // ← ta clé déjà utilisée ailleurs
         }
 
         public void Attach(CulturePage view)
@@ -302,7 +302,7 @@ namespace zbeubarium_app.Controllers
             if (string.IsNullOrWhiteSpace(_apiKey))
             {
                 await _view.DisplayAlert("Clé manquante",
-                    "Secrets.PerenualKey est vide. Renseigne ta clé Perenual.", "OK");
+                    "Secret.PerenualKey est vide. Renseigne ta clé Perenual.", "OK");
                 return;
             }
 

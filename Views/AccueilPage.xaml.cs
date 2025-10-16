@@ -178,7 +178,7 @@ namespace zbeubarium_app.Views
 
             // Toujours les mêmes paramètres (un seul broker)
             await _mqtt.EnsureConnectedAsync(
-                Secrets.MqttHost, Secrets.MqttPort, Secrets.MqttUser, Secrets.MqttPass);
+                Secret.MqttHost, Secret.MqttPort, Secret.MqttUser, Secret.MqttPass);
 
             if (!_isSubscribed)
             {

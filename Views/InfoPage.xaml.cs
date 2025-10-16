@@ -15,7 +15,7 @@ namespace zbeubarium_app.Views
     {
         private readonly int _id;
         private static readonly HttpClient _http = new() { BaseAddress = new Uri("https://perenual.com/api/") };
-        private readonly string _apiKey = Secrets.PerenualKey; // ← ta clé (déjà utilisée côté contrôleur)
+        private readonly string _apiKey = Secret.PerenualKey; // ← ta clé (déjà utilisée côté contrôleur)
         private bool _loaded;
         private CancellationTokenSource? _cts;
 
