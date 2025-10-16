@@ -139,7 +139,13 @@
 
         <!-- ======= CONTENU ======= -->
         <ScrollView Grid.Row="1">
+            <ScrollView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackgroundTapped"/>
+            </ScrollView.GestureRecognizers>
             <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackgroundTapped"/>
+                </VerticalStackLayout.GestureRecognizers>
 
                 <!-- Header -->
                 <VerticalStackLayout Margin="16,0,16,16">
@@ -148,7 +154,7 @@
                 </VerticalStackLayout>
 
                 <!-- Barre d'ajout avec autocomplétion -->
-                <Border Style="{StaticResource Card}" BackgroundColor="#E8F5E9">
+                <Border Style="{StaticResource Card}" BackgroundColor="#E8F5E9" InputTransparent="False">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="➕ Ajouter une plante" 
                                FontSize="14" 
@@ -239,7 +245,7 @@
 
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Card}" x:Name="ItemBorder" Loaded="OnItemCardLoaded">
+                            <Border Style="{StaticResource Card}" x:Name="ItemBorder" Loaded="OnItemCardLoaded" InputTransparent="False">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding Name}"/>
                                 </Border.GestureRecognizers>

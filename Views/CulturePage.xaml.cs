@@ -203,6 +203,25 @@ namespace zbeubarium_app.Views
             RefreshItemsVisibility();
         }
         
+        // Quitter le mode édition en cliquant sur le fond
+        private void OnBackgroundTapped(object? sender, EventArgs e)
+        {
+            if (_isEditMode)
+            {
+                System.Diagnostics.Debug.WriteLine("[CulturePage] Clic sur le fond - Sortie du mode édition");
+                _isEditMode = false;
+                
+                // Mettre à jour l'apparence du FAB
+                if (EditButton != null)
+                {
+                    EditButton.BackgroundColor = Color.FromArgb("#4CAF50"); // Vert
+                }
+                
+                // Forcer le rechargement visuel des items
+                RefreshItemsVisibility();
+            }
+        }
+        
         private void RefreshItemsVisibility()
         {
             // Recharger la collection pour mettre à jour la visibilité
