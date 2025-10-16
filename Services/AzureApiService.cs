@@ -171,6 +171,180 @@ namespace zbeubarium_app.Services
                 return null;
             }
         }
+
+        // ===================== GESTION DU PROFIL =====================
+
+        public async Task<bool> UpdateUsernameAsync(int userId, string newUsername)
+        {
+            await AddAuthHeaderAsync();
+            var url = "/modifierlogin";
+
+            // Récupérer d'abord les infos actuelles pour garder password et email
+            var currentPassword = Preferences.Get("password", "");
+            var currentEmail = Preferences.Get("email", "");
+
+            var body = new
+            {
+                id_user = userId,
+                username = newUsername,
+                password = currentPassword,
+                email = currentEmail
+            };
+
+            var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+            Log($"PUT {url}");
+            Log($"Body: {JsonSerializer.Serialize(body)}");
+
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Put, url) { Content = json };
+                var resp = await _http.SendAsync(req);
+                var txt = await resp.Content.ReadAsStringAsync();
+
+                Log($"Response {(int)resp.StatusCode} {resp.ReasonPhrase}");
+                Log($"Body: {txt}");
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    // Mettre à jour le username stocké
+                    Preferences.Set("username", newUsername);
+                }
+
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Log($"❌ Exception: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<bool> UpdateEmailAsync(int userId, string newEmail)
+        {
+            await AddAuthHeaderAsync();
+            var url = "/modifierlogin";
+
+            // Récupérer d'abord les infos actuelles pour garder password et username
+            var currentPassword = Preferences.Get("password", "");
+            var currentUsername = Preferences.Get("username", "");
+
+            var body = new
+            {
+                id_user = userId,
+                username = currentUsername,
+                password = currentPassword,
+                email = newEmail
+            };
+
+            var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+            Log($"PUT {url}");
+            Log($"Body: {JsonSerializer.Serialize(body)}");
+
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Put, url) { Content = json };
+                var resp = await _http.SendAsync(req);
+                var txt = await resp.Content.ReadAsStringAsync();
+
+                Log($"Response {(int)resp.StatusCode} {resp.ReasonPhrase}");
+                Log($"Body: {txt}");
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    // Mettre à jour l'email stocké
+                    Preferences.Set("email", newEmail);
+                    Preferences.Set("user_email", newEmail);
+                }
+
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Log($"❌ Exception: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<bool> UpdatePasswordAsync(int userId, string currentPassword, string newPassword)
+        {
+            await AddAuthHeaderAsync();
+            var url = "/modifierlogin";
+
+            // Récupérer d'abord les infos actuelles pour garder username et email
+            var currentUsername = Preferences.Get("username", "");
+            var currentEmail = Preferences.Get("email", "");
+
+            var body = new
+            {
+                id_user = userId,
+                username = currentUsername,
+                password = newPassword,
+                email = currentEmail
+            };
+
+            var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+            Log($"PUT {url}");
+            Log($"Body: {JsonSerializer.Serialize(body)}");
+
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Put, url) { Content = json };
+                var resp = await _http.SendAsync(req);
+                var txt = await resp.Content.ReadAsStringAsync();
+
+                Log($"Response {(int)resp.StatusCode} {resp.ReasonPhrase}");
+                Log($"Body: {txt}");
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    // Mettre à jour le mot de passe stocké
+                    Preferences.Set("password", newPassword);
+                }
+
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Log($"❌ Exception: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<bool> DeleteAccountAsync(int userId, string password)
+        {
+            await AddAuthHeaderAsync();
+            var url = "/deletelogin";
+
+            var body = new
+            {
+                id_user = userId
+            };
+
+            var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+            Log($"DELETE {url}");
+            Log($"Body: {JsonSerializer.Serialize(body)}");
+
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Delete, url) { Content = json };
+                var resp = await _http.SendAsync(req);
+                var txt = await resp.Content.ReadAsStringAsync();
+
+                Log($"Response {(int)resp.StatusCode} {resp.ReasonPhrase}");
+                Log($"Body: {txt}");
+
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Log($"❌ Exception: {ex.Message}");
+                return false;
+            }
+        }
     }
 
     // Modèle pour les favoris renvoyés par l'API

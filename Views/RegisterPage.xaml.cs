@@ -225,6 +225,7 @@ public partial class RegisterPage : ContentPage
         LoadingIndicator.IsRunning = isLoading;
         LoadingIndicator.IsVisible = isLoading;
         RegisterButton.IsEnabled = !isLoading;
+        RegisterButton.Opacity = isLoading ? 0.5 : 1.0;
         UsernameEntry.IsEnabled = !isLoading;
         EmailEntry.IsEnabled = !isLoading;
         PasswordEntry.IsEnabled = !isLoading;
@@ -235,7 +236,6 @@ public partial class RegisterPage : ContentPage
 
     public async Task ShowErrorAsync(string message)
     {
-        ErrorLabel.Text = message;
         ErrorLabel.IsVisible = true;
         SuccessLabel.IsVisible = false;
         

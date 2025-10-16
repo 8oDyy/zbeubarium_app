@@ -39,8 +39,26 @@
                 <Shadow Brush="Black" Opacity="0.08" Radius="8" Offset="0,2"/>
             </Grid.Shadow>
             
-            <!-- Espace vide à gauche pour centrer le logo -->
-            <BoxView Grid.Column="0" IsVisible="False"/>
+            <!-- Bouton profil à gauche -->
+            <Border Grid.Column="0"
+                    BackgroundColor="{StaticResource Primary}"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24"/>
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenProfileModal"/>
+                </Border.GestureRecognizers>
+                <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
+                      Fill="White"
+                      WidthRequest="24"
+                      HeightRequest="24"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"/>
+            </Border>
             
             <!-- Logo centré -->
             <Image Grid.Column="1"

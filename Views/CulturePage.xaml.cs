@@ -511,6 +511,17 @@ namespace zbeubarium_app.Views
             await Navigation.PushModalAsync(navPage);
         }
 
+        private async void OnOpenProfileModal(object? sender, EventArgs e)
+        {
+            var navPage = new NavigationPage(new ProfilePage())
+            {
+                BarBackgroundColor = Colors.Transparent,
+                BarTextColor = Colors.Transparent
+            };
+            NavigationPage.SetHasNavigationBar(navPage, false);
+            await Navigation.PushModalAsync(navPage);
+        }
+
         protected override void OnAppearing()
         {
             base.OnAppearing();

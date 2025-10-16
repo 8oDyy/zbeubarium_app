@@ -10,13 +10,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_06_10_2025,_08_27_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_06_10_2025__08_27__Changes_.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_16_10_2025__15_51__Changes_.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Update_at_06_10_2025,_09_24_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Update_at_06_10_2025__09_24__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AppShell.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/AppShell.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Services/GitHubAiService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/GitHubAiService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/AzureApiService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AzureApiService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/RegisterPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/RegisterPage.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/RegisterPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/RegisterPage.xaml.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,6 +41,18 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "8oDyy"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/alexdhh/zbeubarium_app.git",
+    "accountId": "cdd4673e-e769-4b0b-b1d1-6aafc07980b8"
+  }
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/3751f63369d883c5ea470ed57be8df2515b62dde23c49b86e1bbaf8c27b/CallSiteRuntimeResolver.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Platforms/MacCatalyst/Program.cs" root0="FORCE_HIGHLIGHTING" />
@@ -42,14 +61,26 @@
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="SWEA" />
   </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 1
+}]]></component>
+  <component name="ProjectId" id="34A9NBedinkX02ss43Yu1Fv89Wb" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "refactor/Accueilpage",
     "macOS.MacOs.executor": "Debug",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)"
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
   <component name="RunManager">
@@ -63,8 +94,20 @@
       </method>
     </configuration>
   </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="" />
+      <created>1760645466331</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1760645466331</updated>
+      <workItem from="1760645467532" duration="802000" />
+    </task>
     <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
   </component>
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
 </project>
