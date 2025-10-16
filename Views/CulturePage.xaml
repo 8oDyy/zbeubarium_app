@@ -212,39 +212,14 @@
 
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Card}" x:Name="ItemBorder">
+                            <Border Style="{StaticResource Card}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding Name}"/>
-                                    <DragGestureRecognizer x:Name="DragGesture" DragStarting="OnDragStarting"/>
-                                    <DropGestureRecognizer x:Name="DropGesture" Drop="OnDrop" DragOver="OnDragOver"/>
                                 </Border.GestureRecognizers>
                                 
-                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
-                                    <!-- Poignée de drag (visible en mode édition) -->
-                                    <Label Grid.Column="0"
-                                           Text="☰" 
-                                           FontSize="24"
-                                           TextColor="{StaticResource TextSecondary}"
-                                           VerticalOptions="Center"
-                                           IsVisible="{Binding ShowDragHandle}"/>
-                                    
-                                    <!-- Badge position (1er = favori) -->
-                                    <Border Grid.Column="1" 
-                                            BackgroundColor="{StaticResource Primary}"
-                                            WidthRequest="32" HeightRequest="32"
-                                            VerticalOptions="Center"
-                                            IsVisible="{Binding ShowFavoriteBadge}">
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="16"/>
-                                        </Border.StrokeShape>
-                                        <Label Text="⭐" FontSize="16" 
-                                               TextColor="White"
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center"/>
-                                    </Border>
-
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                     <!-- Nom de la plante -->
-                                    <Label Grid.Column="2" 
+                                    <Label Grid.Column="0" 
                                            Text="{Binding Name}" 
                                            FontSize="16"
                                            FontAttributes="Bold"
@@ -252,7 +227,7 @@
                                            VerticalOptions="Center"/>
 
                                     <!-- Boutons d'action -->
-                                    <HorizontalStackLayout Grid.Column="3" Spacing="4">
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="4">
                                         <!-- Boutons de réorganisation (visibles en mode édition) -->
                                         <Button Text="↑"
                                                 Style="{StaticResource ActionButton}"

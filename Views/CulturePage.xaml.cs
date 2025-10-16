@@ -124,8 +124,7 @@ namespace zbeubarium_app.Views
                         _plantItems.Add(new PlantItem
                         {
                             Name = itemsList[i],
-                            IsEditMode = _isEditMode,
-                            IsFavorite = i == 0
+                            IsEditMode = _isEditMode
                         });
                     }
                     
@@ -157,8 +156,7 @@ namespace zbeubarium_app.Views
                             _plantItems.Add(new PlantItem
                             {
                                 Name = name,
-                                IsEditMode = _isEditMode,
-                                IsFavorite = false
+                                IsEditMode = _isEditMode
                             });
                         }
                     }
@@ -173,12 +171,6 @@ namespace zbeubarium_app.Views
                             _plantItems.RemoveAt(targetIndex);
                             _plantItems.Insert(i, item);
                         }
-                    }
-                    
-                    // Mettre à jour le favori
-                    for (int i = 0; i < _plantItems.Count; i++)
-                    {
-                        _plantItems[i].IsFavorite = i == 0;
                     }
                 }
                 
@@ -256,17 +248,11 @@ namespace zbeubarium_app.Views
                     _plantItems.RemoveAt(index);
                     _plantItems.Insert(index - 1, item);
                     
-                    // Mettre à jour les favoris
-                    for (int i = 0; i < _plantItems.Count; i++)
-                    {
-                        _plantItems[i].IsFavorite = i == 0;
-                    }
-                    
                     // Notifier le contrôleur
                     var orderedNames = _plantItems.Select(p => p.Name).ToList();
                     ItemReordered?.Invoke(orderedNames);
                     
-                    ShowBanner(false, $"« {plantName} » monté. {_plantItems[0].Name} est le favori.");
+                    ShowBanner(false, $"« {plantName} » monté.");
                 }
             }
         }
@@ -285,108 +271,15 @@ namespace zbeubarium_app.Views
                     _plantItems.RemoveAt(index);
                     _plantItems.Insert(index + 1, item);
                     
-                    // Mettre à jour les favoris
-                    for (int i = 0; i < _plantItems.Count; i++)
-                    {
-                        _plantItems[i].IsFavorite = i == 0;
-                    }
-                    
                     // Notifier le contrôleur
                     var orderedNames = _plantItems.Select(p => p.Name).ToList();
                     ItemReordered?.Invoke(orderedNames);
                     
-                    ShowBanner(false, $"« {plantName} » descendu. {_plantItems[0].Name} est le favori.");
+                    ShowBanner(false, $"« {plantName} » descendu.");
                 }
             }
         }
 
-        // Drag & Drop handlers
-        private void OnDragStarting(object? sender, DragStartingEventArgs e)
-        {
-            // Autoriser le drag uniquement en mode édition
-            if (!_isEditMode)
-            {
-                e.Cancel = true;
-                return;
-            }
-
-            if (sender is Border border && border.BindingContext is PlantItem item)
-            {
-                e.Data.Properties["Item"] = item;
-                System.Diagnostics.Debug.WriteLine($"[Drag] Start: {item.Name}");
-            }
-        }
-
-        private void OnDragOver(object? sender, DragEventArgs e)
-        {
-            // Accepter le drop uniquement en mode édition
-            if (_isEditMode)
-            {
-                e.AcceptedOperation = DataPackageOperation.Copy;
-            }
-            else
-            {
-                e.AcceptedOperation = DataPackageOperation.None;
-            }
-        }
-
-        private void OnDrop(object? sender, DropEventArgs e)
-        {
-            if (!_isEditMode) return;
-
-            if (e.Data.Properties.TryGetValue("Item", out var draggedObj) && draggedObj is PlantItem draggedItem)
-            {
-                if (sender is Border border && border.BindingContext is PlantItem targetItem)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[Drop] {draggedItem.Name} → {targetItem.Name}");
-                    
-                    var draggedIndex = _plantItems.IndexOf(draggedItem);
-                    var targetIndex = _plantItems.IndexOf(targetItem);
-
-                    if (draggedIndex != -1 && targetIndex != -1 && draggedIndex != targetIndex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[Drop] Swap index {draggedIndex} ↔ {targetIndex}");
-                        
-                        // Méthode 1: Retirer et réinsérer pour forcer la mise à jour visuelle
-                        var draggedItem_copy = _plantItems[draggedIndex];
-                        var targetItem_copy = _plantItems[targetIndex];
-                        
-                        // Retirer les deux items (en commençant par le plus grand index)
-                        if (draggedIndex > targetIndex)
-                        {
-                            _plantItems.RemoveAt(draggedIndex);
-                            _plantItems.RemoveAt(targetIndex);
-                            
-                            // Réinsérer dans l'ordre inverse
-                            _plantItems.Insert(targetIndex, draggedItem_copy);
-                            _plantItems.Insert(draggedIndex, targetItem_copy);
-                        }
-                        else
-                        {
-                            _plantItems.RemoveAt(targetIndex);
-                            _plantItems.RemoveAt(draggedIndex);
-                            
-                            // Réinsérer dans l'ordre inverse
-                            _plantItems.Insert(draggedIndex, targetItem_copy);
-                            _plantItems.Insert(targetIndex, draggedItem_copy);
-                        }
-                        
-                        // Mettre à jour les favoris (le premier est toujours le favori)
-                        for (int i = 0; i < _plantItems.Count; i++)
-                        {
-                            _plantItems[i].IsFavorite = i == 0;
-                        }
-                        
-                        // Notifier le contrôleur du changement d'ordre
-                        var orderedNames = _plantItems.Select(p => p.Name).ToList();
-                        ItemReordered?.Invoke(orderedNames);
-                        
-                        System.Diagnostics.Debug.WriteLine($"[Drop] Nouvel ordre: {string.Join(", ", orderedNames)}");
-                        ShowBanner(false, $"« {draggedItem_copy.Name} » ↔ « {targetItem_copy.Name} ». {_plantItems[0].Name} est le favori.");
-                    }
-                }
-            }
-        }
 
         // Autocomplétion - Changement de texte
         private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)

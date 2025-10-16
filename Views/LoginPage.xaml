@@ -26,7 +26,7 @@
                    HeightRequest="160"
                    Aspect="AspectFit"
                    HorizontalOptions="Center"
-                   Margin="0,-60,0,0"/>
+                   Margin="0,-120,0,0"/>
 
             <!-- Carte de login -->
             <Border BackgroundColor="{StaticResource Surface}"
