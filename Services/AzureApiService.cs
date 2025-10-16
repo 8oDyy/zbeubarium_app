@@ -28,10 +28,20 @@ namespace zbeubarium_app.Services
 
         private void AddAuthHeader()
         {
-            var token = Preferences.Get("auth_token", string.Empty);
-            _http.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
+            _http.DefaultRequestHeaders.Remove("Authorization");
+            var token = Preferences.Get("user_jwt", string.Empty);
+            if (!string.IsNullOrEmpty(token))
+            {
+                _http.DefaultRequestHeaders.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                System.Diagnostics.Debug.WriteLine($"[AzureAPI] Authorization: Bearer {token.Split('.').Length} segments");
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("[AzureAPI] ⚠️ Aucun user_jwt en Preferences");
+            }
         }
+
 
         private void Log(string message)
         {

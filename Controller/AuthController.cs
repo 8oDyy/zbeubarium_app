@@ -56,7 +56,8 @@ public class AuthController
                     
                     if (!string.IsNullOrEmpty(response.Token))
                     {
-                        Preferences.Set("auth_token", response.Token);
+                        Preferences.Set("user_jwt", response.Token);
+
                     }
 
                     // Mettre à jour l'état global
