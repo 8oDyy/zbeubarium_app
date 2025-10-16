@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using zbeubarium_app.Controllers;
 using zbeubarium_app.Services;
 using zbeubarium_app.Helpers;
@@ -16,63 +17,46 @@ namespace zbeubarium_app.Views
         public event Action<string>? AddRequested;
         public event Action<string>? ItemDeleteRequested;
         public event Action<string>? ItemInfoRequested;
-
         private CultureController? _controller;
         private bool _isAttached;
         
         // Collection des plantes
         private ObservableCollection<PlantItem> _plantItems = new();
-
-        // Liste complète des plantes disponibles
-        private static readonly string[] ALL_PLANTS = {
-            "Tomato", "Cherry Tomato", "Roma Tomato", "Bell Pepper", "Chili Pepper", "Jalapeño", "Habanero", 
-            "Cayenne Pepper", "Eggplant", "Zucchini", "Cucumber", "Pumpkin", "Butternut Squash", "Acorn Squash", 
-            "Spaghetti Squash", "Lettuce", "Romaine Lettuce", "Iceberg Lettuce", "Spinach", "Kale", "Swiss Chard", 
-            "Arugula", "Cabbage", "Red Cabbage", "Savoy Cabbage", "Broccoli", "Cauliflower", "Brussels Sprouts", 
-            "Collard Greens", "Bok Choy", "Napa Cabbage", "Carrot", "Beet", "Radish", "Daikon", "Turnip", "Parsnip", 
-            "Potato", "Sweet Potato", "Yam", "Onion", "Red Onion", "White Onion", "Yellow Onion", "Green Onion", 
-            "Leek", "Shallot", "Garlic", "Ginger", "Turmeric", "Celery", "Fennel", "Asparagus", "Artichoke", "Pea", 
-            "Snow Pea", "Sugar Snap Pea", "Green Bean", "Yellow Wax Bean", "Lima Bean", "Edamame", "Corn", "Okra", 
-            "Rhubarb", "Apple", "Pear", "Quince", "Peach", "Nectarine", "Plum", "Apricot", "Cherry", "Sour Cherry", 
-            "Strawberry", "Raspberry", "Blackberry", "Blueberry", "Cranberry", "Gooseberry", "Red Currant", 
-            "Blackcurrant", "Grape", "Wine Grape", "Kiwi", "Passion Fruit", "Pomegranate", "Fig", "Persimmon", 
-            "Mulberry", "Olive", "Orange", "Mandarin", "Clementine", "Tangerine", "Lemon", "Lime", "Grapefruit", 
-            "Pomelo", "Banana", "Plantain", "Mango", "Papaya", "Pineapple", "Guava", "Lychee", "Longan", "Starfruit", 
-            "Dragon Fruit", "Avocado", "Coconut", "Date Palm", "Basil", "Genovese Basil", "Thai Basil", "Holy Basil", 
-            "Spearmint", "Peppermint", "Lemon Balm", "Oregano", "Marjoram", "Thyme", "Lemon Thyme", "Rosemary", 
-            "Sage", "Tarragon", "Chives", "Cilantro", "Coriander", "Parsley", "Curly Parsley", "Dill", "Fennel Herb", 
-            "Bay Laurel", "Lovage", "Summer Savory", "Winter Savory", "Sorrel", "Stevia", "German Chamomile", 
-            "Roman Chamomile", "Calendula", "Nasturtium", "Catnip", "Lemon Verbena", "Sunflower", "Lavender", 
-            "Echinacea", "Yarrow", "Zinnia", "French Marigold", "African Marigold", "Petunia", "Begonia", "Dahlia", 
-            "Geranium", "Impatiens", "Pansy", "Viola", "Iris", "Tulip", "Daffodil", "Hyacinth", "Crocus", "Peony", 
-            "Rose", "Hydrangea", "Azalea", "Rhododendron", "Camellia", "Gardenia", "Tropical Hibiscus", "Hardy Hibiscus", 
-            "Bougainvillea", "Wisteria", "Clematis", "Jasmine", "Magnolia", "Japanese Maple", "English Oak", 
-            "Silver Birch", "Weeping Willow", "Boxwood", "Juniper", "Leyland Cypress", "Scots Pine", "Blue Spruce", 
-            "Atlas Cedar", "Aloe Vera", "Snake Plant", "Spider Plant", "Golden Pothos", "Monstera Deliciosa", 
-            "Heartleaf Philodendron", "Fiddle-Leaf Fig", "Peace Lily", "ZZ Plant", "Rubber Plant", "Dracaena Marginata", 
-            "Areca Palm", "Parlor Palm", "Ponytail Palm", "Boston Fern", "Maidenhair Fern", "Asparagus Fern", "Agave", 
-            "Yucca", "Hosta", "Heuchera", "Coleus", "Caladium", "Canna", "Croton", "Anthurium", "Hellebore", "Foxglove", 
-            "Lupine", "Delphinium", "Coneflower", "Black-Eyed Susan", "Coreopsis", "Gaillardia", "Shasta Daisy", "Phlox", 
-            "Salvia", "Verbena", "Gaura", "Sedum", "Stonecrop", "Sempervivum", "Euphorbia", "Artemisia", "Russian Sage", 
-            "Bamboo", "Banana Musa Basjoo", "Coriander Leaf", "Spring Onion", "Mizuna", "Mustard Greens", "Watercress", 
-            "Endive", "Radicchio", "Chicory", "Kohlrabi", "Jerusalem Artichoke", "Salsify", "Scorzonera", "Tatsoi", 
-            "Pak Choi", "Mache", "Purslane", "Okra Clemson Spineless", "Chayote", "Tamarillo", "Jujube", "Sea Buckthorn", 
-            "Medlar", "Loquat", "Ugli Fruit", "Buddha's Hand", "Kaffir Lime", "Finger Lime", "Feijoa", "Salak", 
-            "Breadfruit", "Soursop", "Sapodilla", "Star Apple", "Jackfruit", "Rambutan", "Mangosteen", "Moringa", 
-            "Amaranth Greens", "Malabar Spinach", "New Zealand Spinach", "Nopal Cactus", "Prickly Pear", "Watermelon", 
-            "Cantaloupe", "Honeydew", "Casaba Melon", "Galia Melon", "Canary Melon", "Bitter Melon", "Bottle Gourd", 
-            "Luffa", "Ash Gourd", "Tinda", "Snake Gourd", "Winged Bean", "Hyacinth Bean", "Yardlong Bean", "Pigeon Pea", 
-            "Black Gram", "Mung Bean"
-        };
+        
+        // Service de bibliothèque de plantes
+        private readonly PlantLibraryService _plantLibrary;
+        
+        // Cache des noms de plantes pour l'autocomplétion
+        private List<string> _allPlantNames = new();
 
         public CulturePage()
         {
             InitializeComponent();
 
-            // Préfs d’UI
+            // Récupérer le service de bibliothèque
+            _plantLibrary = ServiceHelper.GetService<PlantLibraryService>();
+
+            // Préfs d'UI
             Shell.SetNavBarIsVisible(this, true);
             NavigationPage.SetHasNavigationBar(this, true);
             Shell.SetTabBarIsVisible(this, false);
+            
+            // Charger les plantes de manière asynchrone
+            _ = LoadPlantNamesAsync();
+        }
+        
+        private async Task LoadPlantNamesAsync()
+        {
+            try
+            {
+                var plants = await _plantLibrary.LoadPlantsAsync();
+                _allPlantNames = plants.Select(p => p.Name).ToList();
+                System.Diagnostics.Debug.WriteLine($"[CulturePage] {_allPlantNames.Count} noms de plantes chargés");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[CulturePage] Erreur chargement plantes: {ex.Message}");
+            }
         }
 
         // ======================= API depuis le contrôleur (callbacks Vue) =======================
@@ -143,7 +127,7 @@ namespace zbeubarium_app.Views
             }
 
             // Filtrer les plantes qui correspondent
-            var suggestions = ALL_PLANTS
+            var suggestions = _allPlantNames
                 .Where(p => p.Contains(searchText, StringComparison.OrdinalIgnoreCase))
                 .Take(10)
                 .ToList();
@@ -183,7 +167,7 @@ namespace zbeubarium_app.Views
             if (string.IsNullOrWhiteSpace(text)) return;
 
             // Chercher une correspondance exacte
-            var exactMatch = ALL_PLANTS.FirstOrDefault(p => 
+            var exactMatch = _allPlantNames.FirstOrDefault(p => 
                 p.Equals(text, StringComparison.OrdinalIgnoreCase));
 
             if (exactMatch != null)

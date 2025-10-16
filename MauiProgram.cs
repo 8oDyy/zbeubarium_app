@@ -36,6 +36,7 @@ namespace zbeubarium_app
 
             // --- Services applicatifs ---
             builder.Services.AddSingleton<MqttService>();
+            builder.Services.AddSingleton<PlantLibraryService>();
             
             // Helper pour construire l'URL de base
             string GetBaseUrl(string host)

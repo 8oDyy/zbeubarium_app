@@ -19,26 +19,22 @@ namespace zbeubarium_app.Controllers
         // Services injectés
         private readonly PerenualApiService _perenualService;
         private readonly AzureApiService _azureService;
+        private readonly PlantLibraryService _plantLibrary;
         private readonly string _apiKey;
 
         // État d'affichage (juste des titres)
         private readonly List<string> _items = new();
-
-        // Suggestions locales (0 token)
-        private static readonly string[] Suggestions =
-        {
-            "Radish", "Tomato", "Cucumber", "Lettuce", "Strawberry", "Basil"
-        };
 
         // Contrôle de concurrence: 1 seul appel à la fois
         private readonly SemaphoreSlim _gate = new(1, 1);
         private CancellationTokenSource? _cts;
         private bool _busy;
 
-        public CultureController(PerenualApiService perenualService, AzureApiService azureService)
+        public CultureController(PerenualApiService perenualService, AzureApiService azureService, PlantLibraryService plantLibrary)
         {
             _perenualService = perenualService;
             _azureService = azureService;
+            _plantLibrary = plantLibrary;
             _apiKey = Secret.PerenualKey; // ← ta clé déjà utilisée ailleurs
         }
 
@@ -101,10 +97,29 @@ namespace zbeubarium_app.Controllers
                 }
 
                 // Le premier élément (le plus ancien) est affiché sur la page d'accueil
-                if (_items.Count > 0)
+                if (sortedFavorites.Count > 0)
                 {
-                    AppState.FavoriteCulture = _items[0];
-                    System.Diagnostics.Debug.WriteLine($"[Culture] Plante la plus ancienne affichée: {_items[0]}");
+                    var oldestFavorite = sortedFavorites[0];
+                    
+                    // Calculer le pourcentage de croissance
+                    if (int.TryParse(oldestFavorite.Description, out int daysToMaturity) && 
+                        DateTime.TryParse(oldestFavorite.Date_Ajout, out DateTime dateAjout))
+                    {
+                        var growthPercentage = PlantLibraryService.CalculateGrowthPercentage(dateAjout, daysToMaturity);
+                        
+                        // Mettre à jour via AppState (déclenche les événements)
+                        AppState.FavoriteCulture = _items[0];
+                        AppState.GrowthPercentage = growthPercentage;
+                        
+                        System.Diagnostics.Debug.WriteLine($"[Culture] Plante: {_items[0]}, Progression: {growthPercentage:F1}%, Jours: {daysToMaturity}, Date: {dateAjout:dd/MM/yyyy}");
+                    }
+                    else
+                    {
+                        // Valeurs par défaut si parsing échoue
+                        AppState.FavoriteCulture = _items[0];
+                        AppState.GrowthPercentage = 0;
+                        System.Diagnostics.Debug.WriteLine($"[Culture] Impossible de parser Description='{oldestFavorite.Description}' ou Date='{oldestFavorite.Date_Ajout}'");
+                    }
                 }
 
                 _view?.ShowItems(_items);
@@ -156,12 +171,29 @@ namespace zbeubarium_app.Controllers
                     return;
                 }
 
-                // Ajouter dans l'API
+                // Rechercher la plante dans la bibliothèque locale
+                var plantData = await _plantLibrary.GetPlantByNameAsync(clean);
+                
+                string description;
+                if (plantData != null)
+                {
+                    // Stocker days_to_maturity dans description (en string)
+                    description = plantData.DaysToMaturity.ToString();
+                    System.Diagnostics.Debug.WriteLine($"[Culture] Plante trouvée: {plantData.Name}, Jours: {plantData.DaysToMaturity}");
+                }
+                else
+                {
+                    // Plante non trouvée dans la bibliothèque, valeur par défaut
+                    description = "60"; // 60 jours par défaut
+                    System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{clean}' non trouvée dans la bibliothèque, utilisation de 60 jours par défaut");
+                }
+
+                // Ajouter dans l'API avec name dans Nom_Plante et days_to_maturity dans Description
                 bool success = await _azureService.AddFavoriteAsync(
                     userId,
-                    clean,
-                    $"Culture ajoutée le {DateTime.Now:dd/MM/yyyy}",
-                    "https://example.com/plante.jpg"
+                    clean, // name -> Nom_Plante
+                    description, // days_to_maturity -> Description
+                    plantData?.ImageUrl ?? "https://example.com/plante.jpg"
                 );
 
                 if (!success)
@@ -176,7 +208,7 @@ namespace zbeubarium_app.Controllers
                 _view?.ShowSelection(clean);
                 _view?.ShowBanner(false, $"« {clean} » ajouté avec succès !");
 
-                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{clean}' ajoutée");
+                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{clean}' ajoutée avec {description} jours");
             }
             catch (Exception ex)
             {

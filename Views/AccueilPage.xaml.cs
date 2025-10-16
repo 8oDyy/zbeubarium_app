@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using zbeubarium_app.Services;
 using zbeubarium_app.Helpers; // ServiceHelper
+using zbeubarium_app.Models; // AppState
 
 namespace zbeubarium_app.Views
 {
@@ -45,7 +46,23 @@ namespace zbeubarium_app.Views
             _statusHandler = OnMqttStatusChanged;
             _mqtt.StatusChanged += _statusHandler;
             
-            System.Diagnostics.Debug.WriteLine("[AccueilPage] ✅ Handlers MQTT enregistrés");
+            // S'abonner aux changements d'AppState
+            AppState.FavoriteChanged += OnFavoriteChanged;
+            AppState.GrowthPercentageChanged += OnGrowthPercentageChanged;
+            
+            System.Diagnostics.Debug.WriteLine("[AccueilPage] ✅ Handlers MQTT et AppState enregistrés");
+        }
+        
+        private void OnFavoriteChanged(string? plantName)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AccueilPage] FavoriteChanged: {plantName}");
+            UpdateFavoritePlant(plantName ?? "Aucune plante");
+        }
+        
+        private void OnGrowthPercentageChanged(double percentage)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AccueilPage] GrowthPercentageChanged: {percentage:F1}%");
+            UpdateGrowthProgress(percentage);
         }
 
         /// <summary>
@@ -242,9 +259,67 @@ namespace zbeubarium_app.Views
                 // await _mqtt.SubscribeAsync("#");
             }
             
-            // Exemple : Mettre à jour la progression (tu peux calculer ce pourcentage selon tes besoins)
-            // Par exemple, basé sur les conditions de croissance, l'âge de la plante, etc.
-            UpdateGrowthProgress(75); // Exemple : 75%
+            // Charger les favoris depuis l'API pour mettre à jour AppState
+            await LoadFavoritesAsync();
+        }
+        
+        private async Task LoadFavoritesAsync()
+        {
+            try
+            {
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("[AccueilPage] Utilisateur non connecté");
+                    return;
+                }
+
+                var azureService = ServiceHelper.GetService<AzureApiService>();
+                var plantLibrary = ServiceHelper.GetService<PlantLibraryService>();
+                
+                // Récupérer les favoris depuis l'API
+                var favorites = await azureService.GetFavoritesAsync(userId);
+                
+                if (favorites.Count == 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("[AccueilPage] Aucun favori trouvé");
+                    UpdateFavoritePlant("Aucune plante");
+                    UpdateGrowthProgress(0);
+                    return;
+                }
+                
+                // Trier par date d'ajout (le plus ancien en premier)
+                var sortedFavorites = favorites
+                    .OrderBy(f => f.Date_Ajout)
+                    .ToList();
+                
+                var oldestFavorite = sortedFavorites[0];
+                var plantName = oldestFavorite.Nom_Plante.TrimStart('★', ' ');
+                
+                // Calculer le pourcentage de croissance
+                if (int.TryParse(oldestFavorite.Description, out int daysToMaturity) && 
+                    DateTime.TryParse(oldestFavorite.Date_Ajout, out DateTime dateAjout))
+                {
+                    var growthPercentage = PlantLibraryService.CalculateGrowthPercentage(dateAjout, daysToMaturity);
+                    
+                    // Mettre à jour via AppState (déclenche les événements)
+                    AppState.FavoriteCulture = plantName;
+                    AppState.GrowthPercentage = growthPercentage;
+                    
+                    System.Diagnostics.Debug.WriteLine($"[AccueilPage] Chargé: {plantName}, {growthPercentage:F1}%, Jours: {daysToMaturity}, Date: {dateAjout:dd/MM/yyyy}");
+                }
+                else
+                {
+                    // Valeurs par défaut si parsing échoue
+                    AppState.FavoriteCulture = plantName;
+                    AppState.GrowthPercentage = 0;
+                    System.Diagnostics.Debug.WriteLine($"[AccueilPage] Parsing échoué - Description: '{oldestFavorite.Description}', Date: '{oldestFavorite.Date_Ajout}'");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Erreur chargement favoris: {ex.Message}");
+            }
         }
 
         protected override void OnDisappearing()

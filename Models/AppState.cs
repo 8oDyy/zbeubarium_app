@@ -14,6 +14,18 @@ public static class AppState
         }
     }
 
+    private static double _growthPercentage;
+    public static double GrowthPercentage
+    {
+        get => _growthPercentage;
+        set
+        {
+            if (Math.Abs(_growthPercentage - value) < 0.01) return;
+            _growthPercentage = value;
+            GrowthPercentageChanged?.Invoke(_growthPercentage);
+        }
+    }
+
     private static User? _currentUser;
     public static User? CurrentUser
     {
@@ -27,6 +39,7 @@ public static class AppState
     }
 
     public static event Action<string?>? FavoriteChanged;
+    public static event Action<double>? GrowthPercentageChanged;
     public static event Action<User?>? UserChanged;
 
     private static readonly List<string> _cultures = new();

@@ -1,0 +1,659 @@
+[
+  {
+    "name": "Batavia lettuce",
+    "latin": "Lactuca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 55,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Direct sow or start in modules. Keep evenly watered."
+  },
+  {
+    "name": "Romaine lettuce",
+    "latin": "Lactuca sativa var. longifolia",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 70,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Handles heat better than other lettuces."
+  },
+  {
+    "name": "Corn salad (mâche)",
+    "latin": "Valerianella locusta",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 8, "endMonth": 10 },
+    "notes": "Sow late summer to autumn."
+  },
+  {
+    "name": "Spinach",
+    "latin": "Spinacia oleracea",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 50,
+    "sow_window": { "startMonth": 3, "endMonth": 5 },
+    "notes": "Dislikes heat. Keep soil cool and moist."
+  },
+  {
+    "name": "Arugula",
+    "latin": "Eruca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 40,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Regrows after cutting."
+  },
+  {
+    "name": "Basil",
+    "latin": "Ocimum basilicum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Full sun; protect from frost."
+  },
+  {
+    "name": "Parsley",
+    "latin": "Petroselinum crispum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 75,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Slow to germinate (2–4 weeks)."
+  },
+  {
+    "name": "Cilantro (coriander)",
+    "latin": "Coriandrum sativum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 55,
+    "sow_window": { "startMonth": 4, "endMonth": 7 },
+    "notes": "Succession sow for continuous harvest."
+  },
+  {
+    "name": "Chives",
+    "latin": "Allium schoenoprasum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 3, "endMonth": 5 },
+    "notes": "Perennial. Sun to partial shade."
+  },
+  {
+    "name": "Mint",
+    "latin": "Mentha spicata",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Vigorous—grow in containers."
+  },
+  {
+    "name": "18-day radish",
+    "latin": "Raphanus sativus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 25,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Keep watered to avoid pungency."
+  },
+  {
+    "name": "Round red radish",
+    "latin": "Raphanus sativus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 28,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Sow every 10–15 days."
+  },
+  {
+    "name": "Nantes carrot",
+    "latin": "Daucus carota",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 75,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Fine, deep soil for straight roots."
+  },
+  {
+    "name": "Colmar carrot",
+    "latin": "Daucus carota",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Late variety."
+  },
+  {
+    "name": "Red beetroot",
+    "latin": "Beta vulgaris",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Thin seedlings after emergence."
+  },
+  {
+    "name": "Turnip",
+    "latin": "Brassica rapa subsp. rapa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 55,
+    "sow_window": { "startMonth": 3, "endMonth": 7 },
+    "notes": "Grows fast in cool weather."
+  },
+  {
+    "name": "Cherry tomato",
+    "latin": "Solanum lycopersicum var. cerasiforme",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 75,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Transplant after last frost."
+  },
+  {
+    "name": "Oxheart tomato",
+    "latin": "Solanum lycopersicum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 85,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Stake and prune for best results."
+  },
+  {
+    "name": "Green zucchini",
+    "latin": "Cucurbita pepo",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Rich soil; regular watering."
+  },
+  {
+    "name": "Cucumber",
+    "latin": "Cucumis sativus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 55,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Warmth and consistent moisture."
+  },
+  {
+    "name": "Eggplant",
+    "latin": "Solanum melongena",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Heat-loving; transplant late."
+  },
+  {
+    "name": "Bell pepper",
+    "latin": "Capsicum annuum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Slow to germinate; needs warmth."
+  },
+  {
+    "name": "Chili pepper",
+    "latin": "Capsicum annuum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Full sun, heat, regular watering."
+  },
+  {
+    "name": "Bush bean",
+    "latin": "Phaseolus vulgaris",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 5, "endMonth": 7 },
+    "notes": "Sow in warm soil; space well."
+  },
+  {
+    "name": "Pole bean",
+    "latin": "Phaseolus vulgaris",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 5, "endMonth": 7 },
+    "notes": "Provide tall supports/trellis."
+  },
+  {
+    "name": "Pea",
+    "latin": "Pisum sativum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 70,
+    "sow_window": { "startMonth": 2, "endMonth": 4 },
+    "notes": "Prefers cool conditions; sow early."
+  },
+  {
+    "name": "Yellow onion",
+    "latin": "Allium cepa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Sets/bulbils are easiest."
+  },
+  {
+    "name": "Shallot",
+    "latin": "Allium cepa Aggregatum Group",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 100,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Plant in well-drained soil."
+  },
+  {
+    "name": "Garlic",
+    "latin": "Allium sativum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 120,
+    "sow_window": { "startMonth": 10, "endMonth": 12 },
+    "notes": "Plant in autumn/winter."
+  },
+  {
+    "name": "Summer leek",
+    "latin": "Allium porrum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 110,
+    "sow_window": { "startMonth": 2, "endMonth": 4 },
+    "notes": "Mound soil (blanching) recommended."
+  },
+  {
+    "name": "Kale",
+    "latin": "Brassica oleracea var. sabellica",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Cold-hardy."
+  },
+  {
+    "name": "Cauliflower",
+    "latin": "Brassica oleracea var. botrytis",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 85,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Keep evenly moist; cool conditions."
+  },
+  {
+    "name": "Broccoli",
+    "latin": "Brassica oleracea var. italica",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 70,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Rich, cool soil."
+  },
+  {
+    "name": "Pumpkin",
+    "latin": "Cucurbita maxima",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 100,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Needs space and rich soil."
+  },
+  {
+    "name": "Butternut squash",
+    "latin": "Cucurbita moschata",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 105,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Loves heat and steady watering."
+  },
+  {
+    "name": "New potato",
+    "latin": "Solanum tuberosum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Plant pre-sprouted seed tubers."
+  },
+  {
+    "name": "Everbearing strawberry",
+    "latin": "Fragaria × ananassa",
+    "category": "fruit",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Mulch to conserve moisture."
+  },
+  {
+    "name": "Raspberry",
+    "latin": "Rubus idaeus",
+    "category": "fruit",
+    "imageUrl": "",
+    "days_to_maturity": 365,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Plant canes; provide support."
+  },
+  {
+    "name": "Redcurrant",
+    "latin": "Ribes rubrum",
+    "category": "fruit",
+    "imageUrl": "",
+    "days_to_maturity": 365,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Prune in winter."
+  },
+  {
+    "name": "Black winter radish",
+    "latin": "Raphanus sativus var. niger",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 70,
+    "sow_window": { "startMonth": 7, "endMonth": 9 },
+    "notes": "Stores well."
+  },
+  {
+    "name": "Sorrel",
+    "latin": "Rumex acetosa",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 3, "endMonth": 5 },
+    "notes": "Perennial; tolerates partial shade."
+  },
+  {
+    "name": "Dill",
+    "latin": "Anethum graveolens",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 50,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Direct sow in sunny spot."
+  },
+  {
+    "name": "Spaghetti squash",
+    "latin": "Cucurbita pepo",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 95,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Harvest before frost."
+  },
+  {
+    "name": "Pattypan squash",
+    "latin": "Cucurbita pepo",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Abundant flowering."
+  },
+  {
+    "name": "Celery (stalk)",
+    "latin": "Apium graveolens var. dulce",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Rich, moist soil."
+  },
+  {
+    "name": "Celeriac",
+    "latin": "Apium graveolens var. rapaceum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 130,
+    "sow_window": { "startMonth": 2, "endMonth": 3 },
+    "notes": "Long season; regular watering."
+  },
+  {
+    "name": "Parsnip",
+    "latin": "Pastinaca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 110,
+    "sow_window": { "startMonth": 3, "endMonth": 5 },
+    "notes": "Direct sow in deep soil."
+  },
+  {
+    "name": "Florence fennel",
+    "latin": "Foeniculum vulgare",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 5, "endMonth": 7 },
+    "notes": "Best in late summer."
+  },
+  {
+    "name": "Yellow beetroot",
+    "latin": "Beta vulgaris",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Milder, sweet flavor."
+  },
+  {
+    "name": "Swiss chard",
+    "latin": "Beta vulgaris var. cicla",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 4, "endMonth": 7 },
+    "notes": "Cut-and-come-again harvests."
+  },
+  {
+    "name": "Oakleaf lettuce",
+    "latin": "Lactuca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 50,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Tender baby leaves."
+  },
+  {
+    "name": "Pak choi",
+    "latin": "Brassica rapa subsp. chinensis",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 45,
+    "sow_window": { "startMonth": 4, "endMonth": 8 },
+    "notes": "Fast-growing."
+  },
+  {
+    "name": "Mizuna",
+    "latin": "Brassica rapa var. nipposinica",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 40,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Great for baby leaf harvest."
+  },
+  {
+    "name": "Garden cress",
+    "latin": "Lepidium sativum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 20,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Very fast; grows well in trays."
+  },
+  {
+    "name": "Chervil",
+    "latin": "Anthriscus cerefolium",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 50,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Prefers cool, partial shade."
+  },
+  {
+    "name": "Chinese cabbage (Napa)",
+    "latin": "Brassica rapa subsp. pekinensis",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 7, "endMonth": 8 },
+    "notes": "Late-summer sowing helps prevent bolting."
+  },
+  {
+    "name": "Mustard greens",
+    "latin": "Brassica juncea",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 35,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Spicy young leaves."
+  },
+  {
+    "name": "Charentais melon",
+    "latin": "Cucumis melo",
+    "category": "fruit",
+    "imageUrl": "",
+    "days_to_maturity": 85,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Heat, mulch, consistent water."
+  },
+  {
+    "name": "Watermelon",
+    "latin": "Citrullus lanatus",
+    "category": "fruit",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 4, "endMonth": 5 },
+    "notes": "Needs warmth and full sun."
+  },
+  {
+    "name": "Thyme",
+    "latin": "Thymus vulgaris",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Well-drained soil; full sun."
+  },
+  {
+    "name": "Rosemary",
+    "latin": "Salvia rosmarinus",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 120,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Perennial; dry, sunny conditions."
+  },
+  {
+    "name": "Sage",
+    "latin": "Salvia officinalis",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Perennial; well-drained soil."
+  },
+  {
+    "name": "Oregano",
+    "latin": "Origanum vulgare",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 90,
+    "sow_window": { "startMonth": 4, "endMonth": 6 },
+    "notes": "Perennial; full sun."
+  },
+  {
+    "name": "Head lettuce",
+    "latin": "Lactuca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Harvest before bolting."
+  },
+  {
+    "name": "Mesclun mix",
+    "latin": "mix",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 30,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Mixed baby leaves."
+  },
+  {
+    "name": "New Zealand spinach",
+    "latin": "Tetragonia tetragonoides",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 55,
+    "sow_window": { "startMonth": 5, "endMonth": 6 },
+    "notes": "Good summer substitute for spinach."
+  },
+  {
+    "name": "Globe artichoke",
+    "latin": "Cynara scolymus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 150,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Perennial; prefers mild climates."
+  },
+  {
+    "name": "Asparagus (crown)",
+    "latin": "Asparagus officinalis",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 730,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Harvest from the 3rd year."
+  },
+  {
+    "name": "Daikon radish",
+    "latin": "Raphanus sativus var. longipinnatus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 60,
+    "sow_window": { "startMonth": 7, "endMonth": 8 },
+    "notes": "Late-summer sowing; large roots."
+  },
+  {
+    "name": "Wild garlic (ramsons)",
+    "latin": "Allium ursinum",
+    "category": "herb",
+    "imageUrl": "",
+    "days_to_maturity": 180,
+    "sow_window": { "startMonth": 9, "endMonth": 10 },
+    "notes": "Partial shade; moist woodland soil."
+  },
+  {
+    "name": "Icicle radish",
+    "latin": "Raphanus sativus",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 28,
+    "sow_window": { "startMonth": 3, "endMonth": 9 },
+    "notes": "Very quick to mature."
+  },
+  {
+    "name": "Iceberg lettuce",
+    "latin": "Lactuca sativa",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 65,
+    "sow_window": { "startMonth": 3, "endMonth": 6 },
+    "notes": "Crisp, firm heads."
+  },
+  {
+    "name": "Roma tomato",
+    "latin": "Solanum lycopersicum",
+    "category": "vegetable",
+    "imageUrl": "",
+    "days_to_maturity": 80,
+    "sow_window": { "startMonth": 3, "endMonth": 4 },
+    "notes": "Great for sauces."
+  }
+]
