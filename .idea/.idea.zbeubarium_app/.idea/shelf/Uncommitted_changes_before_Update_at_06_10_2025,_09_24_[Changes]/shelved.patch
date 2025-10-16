@@ -1,0 +1,80 @@
+Index: AppShell.xaml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"utf-8\" ?>\n<Shell\n    x:Class=\"zbeubarium_app.AppShell\"\n    xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\"\n    xmlns:views=\"clr-namespace:zbeubarium_app.Views\"\n    NavBarIsVisible=\"False\">\n\n    <TabBar>\n        <ShellContent Title=\"Actions\"  Route=\"actions\"  ContentTemplate=\"{DataTemplate views:ActionsPage}\" />\n        <ShellContent Title=\"Accueil\"  Route=\"accueil\"  ContentTemplate=\"{DataTemplate views:AccueilPage}\" />\n        <ShellContent Title=\"Culture\"  Route=\"culture\"  ContentTemplate=\"{DataTemplate views:CulturePage}\" />\n    </TabBar>\n</Shell>\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/AppShell.xaml b/AppShell.xaml
+--- a/AppShell.xaml	(revision 771b6770871317d29343d3a256f1fc445fc2fd5c)
++++ b/AppShell.xaml	(date 1759732275928)
+@@ -1,14 +1,19 @@
+-<?xml version="1.0" encoding="utf-8" ?>
+-<Shell
+-    x:Class="zbeubarium_app.AppShell"
+-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+-    xmlns:views="clr-namespace:zbeubarium_app.Views"
+-    NavBarIsVisible="False">
+-
++<Shell x:Class="zbeubarium_app.AppShell"
++       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
++       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
++       xmlns:views="clr-namespace:zbeubarium_app.Views">
+     <TabBar>
+-        <ShellContent Title="Actions"  Route="actions"  ContentTemplate="{DataTemplate views:ActionsPage}" />
+-        <ShellContent Title="Accueil"  Route="accueil"  ContentTemplate="{DataTemplate views:AccueilPage}" />
+-        <ShellContent Title="Culture"  Route="culture"  ContentTemplate="{DataTemplate views:CulturePage}" />
++        <Tab Title="Accueil" Route="accueil">
++            <ShellContent ContentTemplate="{DataTemplate views:AccueilPage}" />
++        </Tab>
++        <Tab Title="Actions" Route="actions">
++            <ShellContent ContentTemplate="{DataTemplate views:ActionsPage}" />
++        </Tab>
++        <Tab Title="Culture" Route="culture">
++            <ShellContent ContentTemplate="{DataTemplate views:CulturePage}" />
++        </Tab>
++        <Tab Title="Info" Route="info">
++            <ShellContent ContentTemplate="{DataTemplate views:InfoPage}" />
++        </Tab>
+     </TabBar>
+-</Shell>
++</Shell>
+\ No newline at end of file
+Index: MauiProgram.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using CommunityToolkit.Maui;\nusing Microsoft.Extensions.Logging;\n\nnamespace zbeubarium_app\n{\n    public static class MauiProgram\n    {\n        public static MauiApp CreateMauiApp()\n        {\n            var builder = MauiApp.CreateBuilder();\n            builder\n                .UseMauiApp<App>()\n                .UseMauiCommunityToolkit()\n                .ConfigureFonts(fonts =>\n                {\n                    fonts.AddFont(\"OpenSans-Regular.ttf\", \"OpenSansRegular\");\n                    fonts.AddFont(\"OpenSans-Semibold.ttf\", \"OpenSansSemibold\");\n                });\n\n#if DEBUG\n    \t\tbuilder.Logging.AddDebug();\n#endif\n\n            return builder.Build();\n        }\n    }\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/MauiProgram.cs b/MauiProgram.cs
+--- a/MauiProgram.cs	(revision 771b6770871317d29343d3a256f1fc445fc2fd5c)
++++ b/MauiProgram.cs	(date 1759732234002)
+@@ -1,5 +1,7 @@
+ using CommunityToolkit.Maui;
+ using Microsoft.Extensions.Logging;
++using zbeubarium_app.Services;
++using zbeubarium_app.Views;
+ 
+ namespace zbeubarium_app
+ {
+Index: zbeubarium_app.csproj
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><Project Sdk=\"Microsoft.NET.Sdk\">\n\n\t<PropertyGroup>\n\t\t<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>\n\t\t<TargetFrameworks Condition=\"$([MSBuild]::IsOSPlatform('windows'))\">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>\n\t\t<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->\n\t\t<!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->\n\n\t\t<!-- Note for MacCatalyst:\n\t\tThe default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.\n\t\tWhen specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.\n\t\tThe Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;\n\t\teither BOTH runtimes must be indicated or ONLY macatalyst-x64. -->\n\t\t<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->\n\n\t\t<OutputType>Exe</OutputType>\n\t\t<RootNamespace>zbeubarium_app</RootNamespace>\n\t\t<UseMaui>true</UseMaui>\n\t\t<SingleProject>true</SingleProject>\n\t\t<ImplicitUsings>enable</ImplicitUsings>\n\t\t<Nullable>enable</Nullable>\n\n\t\t<!-- Display name -->\n\t\t<ApplicationTitle>zbeubarium_app</ApplicationTitle>\n\n\t\t<!-- App Identifier -->\n\t\t<ApplicationId>com.companyname.zbeubarium_app</ApplicationId>\n\n\t\t<!-- Versions -->\n\t\t<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>\n\t\t<ApplicationVersion>1</ApplicationVersion>\n\n\t\t<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->\n\t\t<WindowsPackageType>None</WindowsPackageType>\n\n\t\t<SupportedOSPlatformVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'\">15.0</SupportedOSPlatformVersion>\n\t\t<SupportedOSPlatformVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'\">15.0</SupportedOSPlatformVersion>\n\t\t<SupportedOSPlatformVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'\">21.0</SupportedOSPlatformVersion>\n\t\t<SupportedOSPlatformVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'\">10.0.17763.0</SupportedOSPlatformVersion>\n\t\t<TargetPlatformMinVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'\">10.0.17763.0</TargetPlatformMinVersion>\n\t\t<SupportedOSPlatformVersion Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'\">6.5</SupportedOSPlatformVersion>\n\t</PropertyGroup>\n\n\t<ItemGroup>\n\t\t<!-- App Icon -->\n\t\t<MauiIcon Include=\"Resources\\AppIcon\\appicon.svg\" ForegroundFile=\"Resources\\AppIcon\\appiconfg.svg\" Color=\"#512BD4\" />\n\n\t\t<!-- Splash Screen -->\n\t\t<MauiSplashScreen Include=\"Resources\\Splash\\splash.svg\" Color=\"#512BD4\" BaseSize=\"128,128\" />\n\n\t\t<!-- Images -->\n\t\t<MauiImage Include=\"Resources\\Images\\*\" />\n\t\t<MauiImage Update=\"Resources\\Images\\dotnet_bot.png\" Resize=\"True\" BaseSize=\"300,185\" />\n\t\t\n\t\t<!-- Custom Fonts -->\n\t\t<MauiFont Include=\"Resources\\Fonts\\*\" />\n\n\t\t<!-- Raw Assets (also remove the \"Resources\\Raw\" prefix) -->\n\t\t<MauiAsset Include=\"Resources\\Raw\\**\" LogicalName=\"%(RecursiveDir)%(Filename)%(Extension)\" />\n\t</ItemGroup>\n\n\t<ItemGroup>\n\t\t<PackageReference Include=\"CommunityToolkit.Maui\" Version=\"12.0.0\" />\n\t\t<PackageReference Include=\"CommunityToolkit.Mvvm\" Version=\"8.4.0\" />\n\t\t<PackageReference Include=\"Microsoft.Maui.Controls\" Version=\"$(MauiVersion)\" />\n\t\t<PackageReference Include=\"Microsoft.Extensions.Logging.Debug\" Version=\"9.0.5\" />\n\t</ItemGroup>\n\n\t<ItemGroup>\n\t  <MauiXaml Update=\"Views\\AccueilPage.xaml\">\n\t    <Generator>MSBuild:Compile</Generator>\n\t  </MauiXaml>\n\t  <MauiXaml Update=\"Views\\ActionsPage.xaml\">\n\t    <Generator>MSBuild:Compile</Generator>\n\t  </MauiXaml>\n\t  <MauiXaml Update=\"Views\\CulturePage.xaml\">\n\t    <Generator>MSBuild:Compile</Generator>\n\t  </MauiXaml>\n\t  <MauiXaml Update=\"Views\\InfoPage.xaml\">\n\t    <Generator>MSBuild:Compile</Generator>\n\t  </MauiXaml>\n\t</ItemGroup>\n\n</Project>\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/zbeubarium_app.csproj b/zbeubarium_app.csproj
+--- a/zbeubarium_app.csproj	(revision 771b6770871317d29343d3a256f1fc445fc2fd5c)
++++ b/zbeubarium_app.csproj	(date 1759732306379)
+@@ -62,7 +62,7 @@
+ 	<ItemGroup>
+ 		<PackageReference Include="CommunityToolkit.Maui" Version="12.0.0" />
+ 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+-		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
++		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.70" />
+ 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.5" />
+ 	</ItemGroup>
+ 
