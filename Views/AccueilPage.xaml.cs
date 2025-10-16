@@ -63,7 +63,7 @@ namespace zbeubarium_app.Views
                 {
                     UpdateSoilData(payload);
                 }
-                else if (topic == "pico2w/state/light")
+                else if (topic == "pico2w/state/ldr" || topic == "pico2w/state/light")
                 {
                     UpdateLightData(payload);
                 }
@@ -84,14 +84,18 @@ namespace zbeubarium_app.Views
                 if (root.TryGetProperty("ok", out var okProp) && okProp.GetBoolean())
                 {
                     var temp = root.TryGetProperty("temp", out var t) ? t.GetDouble() : 0;
-                    var hum = root.TryGetProperty("hum", out var h) ? h.GetInt32() : 0;
+                    var hum = root.TryGetProperty("hum", out var h) ? h.GetDouble() : 0;
 
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
                         TemperatureValue.Text = $"{temp:F1}°C";
-                        AirHumidityValue.Text = $"{hum}%";
+                        AirHumidityValue.Text = $"{hum:F0}%";
                         System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Temp={temp}°C, Hum={hum}%");
                     });
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine("[AccueilPage] DHT11: ok=false ou absent");
                 }
             }
             catch (Exception ex)
@@ -107,7 +111,17 @@ namespace zbeubarium_app.Views
                 using var doc = System.Text.Json.JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
-                if (root.TryGetProperty("humidity", out var humProp))
+                // Le capteur envoie "percent" pas "humidity"
+                if (root.TryGetProperty("percent", out var percentProp))
+                {
+                    var percent = percentProp.GetDouble();
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        SoilHumidityValue.Text = $"{percent:F0}%";
+                        System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Sol={percent:F0}%");
+                    });
+                }
+                else if (root.TryGetProperty("humidity", out var humProp))
                 {
                     var hum = humProp.GetInt32();
                     MainThread.BeginInvokeOnMainThread(() =>
@@ -130,14 +144,21 @@ namespace zbeubarium_app.Views
                 using var doc = System.Text.Json.JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
-                if (root.TryGetProperty("lux", out var luxProp))
+                if (root.TryGetProperty("ok", out var okProp) && okProp.GetBoolean())
                 {
-                    var lux = luxProp.GetInt32();
-                    MainThread.BeginInvokeOnMainThread(() =>
+                    if (root.TryGetProperty("lux", out var luxProp))
                     {
-                        LightValue.Text = $"{lux} lux";
-                        System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Light={lux} lux");
-                    });
+                        var lux = luxProp.GetDouble();
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            LightValue.Text = $"{lux:F0} lux";
+                            System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Light={lux:F0} lux");
+                        });
+                    }
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine("[AccueilPage] LDR: ok=false ou absent");
                 }
             }
             catch (Exception ex)
@@ -161,7 +182,7 @@ namespace zbeubarium_app.Views
 
                 await _mqtt.SubscribeAsync("pico2w/state/soil");
                 await _mqtt.SubscribeAsync("pico2w/state/dht11");
-                await _mqtt.SubscribeAsync("pico2w/state/light");
+                await _mqtt.SubscribeAsync("pico2w/state/ldr");
                 await _mqtt.SubscribeAsync("pico2w/state/relay");
 
                 // Débug puissant : décommente 10s pour tout voir passer

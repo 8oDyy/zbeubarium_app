@@ -25,6 +25,9 @@
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="DpaMonitoringSettings">
+    <option name="firstShow" value="false" />
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
@@ -92,7 +95,7 @@
       <updated>1760335862858</updated>
       <workItem from="1760335864106" duration="62000" />
       <workItem from="1760336008240" duration="1406000" />
-      <workItem from="1760615608684" duration="3154000" />
+      <workItem from="1760615608684" duration="4566000" />
     </task>
     <servers />
   </component>
