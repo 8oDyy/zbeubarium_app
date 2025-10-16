@@ -22,8 +22,8 @@ namespace zbeubarium_app.Controllers
         private readonly PlantLibraryService _plantLibrary;
         private readonly string _apiKey;
 
-        // État d'affichage (juste des titres)
-        private readonly List<string> _items = new();
+        // État d'affichage
+        private readonly List<PlantItem> _items = new();
 
         // Contrôle de concurrence: 1 seul appel à la fois
         private readonly SemaphoreSlim _gate = new(1, 1);
@@ -92,34 +92,31 @@ namespace zbeubarium_app.Controllers
                 foreach (var fav in sortedFavorites)
                 {
                     // Nettoyer le nom (enlever les étoiles si présentes)
-                    var cleanName = fav.Nom_Plante.TrimStart('★', ' ');
-                    _items.Add(cleanName);
+                    var cleanName = fav.Nom_Plante.Trim().TrimStart('★').Trim();
+                    
+                    // Parser les données
+                    int daysToMaturity = int.TryParse(fav.Description, out int days) ? days : 60;
+                    DateTime dateAdded = DateTime.TryParse(fav.Date_Ajout, out DateTime date) ? date : DateTime.Now;
+                    
+                    _items.Add(new PlantItem
+                    {
+                        Name = cleanName,
+                        DaysToMaturity = daysToMaturity,
+                        DateAdded = dateAdded
+                    });
                 }
 
                 // Le premier élément (le plus ancien) est affiché sur la page d'accueil
-                if (sortedFavorites.Count > 0)
+                if (_items.Count > 0)
                 {
-                    var oldestFavorite = sortedFavorites[0];
+                    var oldestPlant = _items[0];
+                    var growthPercentage = oldestPlant.ProgressPercentage;
                     
-                    // Calculer le pourcentage de croissance
-                    if (int.TryParse(oldestFavorite.Description, out int daysToMaturity) && 
-                        DateTime.TryParse(oldestFavorite.Date_Ajout, out DateTime dateAjout))
-                    {
-                        var growthPercentage = PlantLibraryService.CalculateGrowthPercentage(dateAjout, daysToMaturity);
-                        
-                        // Mettre à jour via AppState (déclenche les événements)
-                        AppState.FavoriteCulture = _items[0];
-                        AppState.GrowthPercentage = growthPercentage;
-                        
-                        System.Diagnostics.Debug.WriteLine($"[Culture] Plante: {_items[0]}, Progression: {growthPercentage:F1}%, Jours: {daysToMaturity}, Date: {dateAjout:dd/MM/yyyy}");
-                    }
-                    else
-                    {
-                        // Valeurs par défaut si parsing échoue
-                        AppState.FavoriteCulture = _items[0];
-                        AppState.GrowthPercentage = 0;
-                        System.Diagnostics.Debug.WriteLine($"[Culture] Impossible de parser Description='{oldestFavorite.Description}' ou Date='{oldestFavorite.Date_Ajout}'");
-                    }
+                    // Mettre à jour via AppState (déclenche les événements)
+                    AppState.FavoriteCulture = oldestPlant.Name;
+                    AppState.GrowthPercentage = growthPercentage;
+                    
+                    System.Diagnostics.Debug.WriteLine($"[Culture] Plante: {oldestPlant.Name}, Progression: {growthPercentage:F1}%, Jours: {oldestPlant.DaysToMaturity}, Date: {oldestPlant.DateAdded:dd/MM/yyyy}");
                 }
 
                 _view?.ShowItems(_items);
@@ -158,7 +155,7 @@ namespace zbeubarium_app.Controllers
         private async void OnAdd(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return;
-            var clean = name.Trim().TrimStart('★', ' ');
+            var clean = name.Trim().TrimStart('★').Trim();
 
             try
             {
@@ -202,8 +199,14 @@ namespace zbeubarium_app.Controllers
                     return;
                 }
 
-                // Ajouter localement
-                _items.Add(clean);
+                // Ajouter localement avec toutes les infos
+                int daysToMaturity = int.TryParse(description, out int days) ? days : 60;
+                _items.Add(new PlantItem
+                {
+                    Name = clean,
+                    DaysToMaturity = daysToMaturity,
+                    DateAdded = DateTime.Now
+                });
                 _view?.ShowItems(_items);
                 _view?.ShowSelection(clean);
                 _view?.ShowBanner(false, $"« {clean} » ajouté avec succès !");
@@ -226,9 +229,9 @@ namespace zbeubarium_app.Controllers
 
         private async void OnItemDelete(string title)
         {
-            var normalized = title.TrimStart('★', ' ');
+            var normalized = title.Trim().TrimStart('★').Trim();
             var idx = _items.FindIndex(x =>
-                string.Equals(x.TrimStart('★', ' '), normalized, StringComparison.OrdinalIgnoreCase));
+                string.Equals(x.Name, normalized, StringComparison.OrdinalIgnoreCase));
             if (idx < 0) return;
 
             try
@@ -326,7 +329,7 @@ namespace zbeubarium_app.Controllers
         {
             if (_view is null) return;
 
-            var name = title.Trim().TrimStart('★', ' ');
+            var name = title.Trim().TrimStart('★').Trim();
             if (string.IsNullOrWhiteSpace(name))
             {
                 await _view.DisplayAlert("Info", "Élément invalide.", "OK");

@@ -71,17 +71,17 @@ namespace zbeubarium_app.Views
             // Pas besoin de sélection pour l'instant
         }
 
-        public void ShowItems(IEnumerable<string> items)
+        public void ShowItems(IEnumerable<PlantItem> items)
         {
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                var itemsList = items?.ToList() ?? new List<string>();
+                var itemsList = items?.ToList() ?? new List<PlantItem>();
                 
                 // Reconstruire la liste complète
                 _plantItems.Clear();
-                foreach (var name in itemsList)
+                foreach (var item in itemsList)
                 {
-                    _plantItems.Add(new PlantItem { Name = name });
+                    _plantItems.Add(item);
                 }
                 
                 if (ListView.ItemsSource == null)
@@ -115,7 +115,7 @@ namespace zbeubarium_app.Views
         // ======================= Handlers UI =======================
 
         // Autocomplétion - Changement de texte
-        private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+        private async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
         {
             var searchText = e.NewTextValue?.Trim() ?? string.Empty;
 
@@ -126,11 +126,8 @@ namespace zbeubarium_app.Views
                 return;
             }
 
-            // Filtrer les plantes qui correspondent
-            var suggestions = _allPlantNames
-                .Where(p => p.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-                .Take(10)
-                .ToList();
+            // Rechercher les plantes avec détails
+            var suggestions = await _plantLibrary.SearchPlantsWithDetailsAsync(searchText);
 
             if (suggestions.Any())
             {
@@ -146,7 +143,7 @@ namespace zbeubarium_app.Views
         // Sélection d'une suggestion
         private void OnSuggestionSelected(object? sender, SelectionChangedEventArgs e)
         {
-            if (e.CurrentSelection.FirstOrDefault() is string selectedPlant)
+            if (e.CurrentSelection.FirstOrDefault() is PlantSuggestion selectedPlant)
             {
                 // Masquer les suggestions immédiatement
                 SuggestionsView.IsVisible = false;
@@ -156,30 +153,29 @@ namespace zbeubarium_app.Views
                 if (SearchBar != null) SearchBar.Text = string.Empty;
                 
                 // Ajouter la plante via le contrôleur
-                AddRequested?.Invoke(selectedPlant);
+                AddRequested?.Invoke(selectedPlant.Name);
             }
         }
 
         // Validation manuelle (Enter)
-        private void OnSearchCompleted(object? sender, EventArgs e)
+        private async void OnSearchCompleted(object? sender, EventArgs e)
         {
             var text = SearchBar?.Text?.Trim();
             if (string.IsNullOrWhiteSpace(text)) return;
 
-            // Chercher une correspondance exacte
-            var exactMatch = _allPlantNames.FirstOrDefault(p => 
-                p.Equals(text, StringComparison.OrdinalIgnoreCase));
+            // Chercher une correspondance exacte dans la bibliothèque
+            var plant = await _plantLibrary.GetPlantByNameAsync(text);
 
-            if (exactMatch != null)
+            if (plant != null)
             {
-                AddRequested?.Invoke(exactMatch);
+                AddRequested?.Invoke(plant.Name);
                 if (SearchBar != null) SearchBar.Text = string.Empty;
                 SuggestionsView.IsVisible = false;
             }
             else
             {
-                DisplayAlert("Plante inconnue", 
-                    $"'{text}' n'est pas dans la liste. Utilisez l'autocomplétion.", 
+                await DisplayAlert("Plante inconnue", 
+                    $"'{text}' n'est pas dans la bibliothèque. Utilisez l'autocomplétion.", 
                     "OK");
             }
         }

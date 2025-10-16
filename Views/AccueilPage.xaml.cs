@@ -294,7 +294,7 @@ namespace zbeubarium_app.Views
                     .ToList();
                 
                 var oldestFavorite = sortedFavorites[0];
-                var plantName = oldestFavorite.Nom_Plante.TrimStart('★', ' ');
+                var plantName = oldestFavorite.Nom_Plante.Trim().TrimStart('★').Trim();
                 
                 // Calculer le pourcentage de croissance
                 if (int.TryParse(oldestFavorite.Description, out int daysToMaturity) && 

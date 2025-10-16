@@ -80,5 +80,58 @@ namespace zbeubarium_app.Services
             // Limiter entre 0 et 100
             return Math.Max(0, Math.Min(100, percentage));
         }
+
+        /// <summary>
+        /// Vérifie si une plante est en saison (basé sur le mois actuel)
+        /// </summary>
+        public static bool IsInSeason(PlantData plant)
+        {
+            if (plant.SowWindow == null)
+                return true; // Si pas de fenêtre définie, toujours en saison
+
+            var currentMonth = DateTime.Now.Month;
+            var start = plant.SowWindow.StartMonth;
+            var end = plant.SowWindow.EndMonth;
+
+            // Gérer le cas où la fenêtre traverse l'année (ex: Oct-Mars = 10-3)
+            if (start <= end)
+            {
+                return currentMonth >= start && currentMonth <= end;
+            }
+            else
+            {
+                return currentMonth >= start || currentMonth <= end;
+            }
+        }
+
+        /// <summary>
+        /// Recherche des plantes avec informations enrichies pour l'autocomplétion
+        /// </summary>
+        public async Task<List<PlantSuggestion>> SearchPlantsWithDetailsAsync(string query)
+        {
+            var plants = await LoadPlantsAsync();
+            
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return plants.Take(10).Select(p => new PlantSuggestion
+                {
+                    Name = p.Name,
+                    DaysToMaturity = p.DaysToMaturity,
+                    IsInSeason = IsInSeason(p)
+                }).ToList();
+            }
+
+            return plants
+                .Where(p => p.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                           p.Latin.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .Select(p => new PlantSuggestion
+                {
+                    Name = p.Name,
+                    DaysToMaturity = p.DaysToMaturity,
+                    IsInSeason = IsInSeason(p)
+                })
+                .ToList();
+        }
     }
 }
