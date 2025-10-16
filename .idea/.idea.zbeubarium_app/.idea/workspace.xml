@@ -11,19 +11,20 @@
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/FRAME_OBSOLETE_RESOLU.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/GUIDE_COMPLET_INSCRIPTION.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/INSTALLATION_LOGIN.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/INTEGRATION_API_ALWAYSDATA.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/RESUME_CONFIGURATION.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/RESUME_MODIFICATIONS_API.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/TEST_API.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Controller/CultureController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controller/CultureController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MauiProgram.cs" beforeDir="false" afterPath="$PROJECT_DIR$/MauiProgram.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Models/User.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/User.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/AzureApiService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AzureApiService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/ActionsPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ActionsPage.xaml.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="DpaMonitoringSettings">
+    <option name="firstShow" value="false" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">

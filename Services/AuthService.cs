@@ -8,42 +8,82 @@ namespace zbeubarium_app.Services;
 public class AuthService
 {
     private readonly HttpClient _httpClient;
+    private readonly string _baseUrl;
 
-    // === IMPORTANT ===
-    // Base URL de ton API Azure (pas localhost)
-    private const string API_BASE_URL = "http://20.199.83.120";
+    // Token ADMIN (recréé à chaque lancement de l'app)
+    private string? _adminToken;
 
-    // Token ADMIN (cache mémoire, utilisé SEULEMENT pour /getalllogin)
-    private string? _cachedAdminToken;
-    private DateTime _tokenExpiration;
-
-    public AuthService()
+    public AuthService(HttpClient httpClient)
     {
-        _httpClient = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(30)
-        };
+        _httpClient = httpClient;
+        _baseUrl = httpClient.BaseAddress?.ToString().TrimEnd('/') ?? Secret.MqttHost;
 
-        // Pré-initialisation (optionnelle) du token admin
+        // Initialiser le token admin au démarrage
         _ = InitializeAdminTokenAsync();
     }
 
+    /// <summary>
+    /// Initialise le token admin au démarrage de l'application
+    /// </summary>
     private async Task InitializeAdminTokenAsync()
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine("[INIT] Initialisation du token admin au démarrage");
-            await GetAdminTokenAsync();
+            System.Diagnostics.Debug.WriteLine("[Auth] Initialisation du token admin...");
+            _adminToken = await GetAdminTokenAsync();
+            System.Diagnostics.Debug.WriteLine($"[Auth] ✅ Token admin obtenu: {_adminToken?[..20]}...");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[INIT] Erreur lors de l'initialisation: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[Auth] ❌ Erreur initialisation token admin: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Obtient le token admin en appelant POST /login avec admin/admin
+    /// Utilisé par AuthService et AzureApiService
+    /// </summary>
+    public async Task<string?> GetAdminTokenAsync()
+    {
+        if (!string.IsNullOrEmpty(_adminToken))
+            return _adminToken;
+
+        try
+        {
+            var loginRequest = new { username = "admin", password = "admin" };
+            var json = new StringContent(
+                JsonSerializer.Serialize(loginRequest),
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync($"{_baseUrl}/login", json);
+            var responseText = await response.Content.ReadAsStringAsync();
+
+            System.Diagnostics.Debug.WriteLine($"[Auth] POST /login → {(int)response.StatusCode}");
+            System.Diagnostics.Debug.WriteLine($"[Auth] Response: {responseText}");
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var result = JsonSerializer.Deserialize<AdminLoginResponse>(responseText, 
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            _adminToken = result?.Token;
+            return _adminToken;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Auth] ❌ GetAdminToken error: {ex.Message}");
+            return null;
         }
     }
 
     // ============================
-    // LOGIN UTILISATEUR (JWT)
+    // LOGIN UTILISATEUR
     // ============================
+    /// <summary>
+    /// Vérifie les identifiants utilisateur en comparant avec /getalllogin
+    /// </summary>
     public async Task<LoginResponse> LoginAsync(string username, string password)
     {
         try
@@ -58,289 +98,106 @@ public class AuthService
 
             System.Diagnostics.Debug.WriteLine($"[Auth] Tentative login pour '{username}'");
 
-            // On va forcer un Accept: application/json (certaines API le checkent)
-            _httpClient.DefaultRequestHeaders.Remove("Accept");
-            _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
-
-            // == 1) Tentatives directes (username/login) sur /login en FORM puis JSON ==
-            foreach (var field in new[] { "username", "login" })
+            // Obtenir le token admin
+            var token = await GetAdminTokenAsync();
+            if (string.IsNullOrEmpty(token))
             {
-                // FORM
-                var rForm = await TryLoginFormAsync(API_BASE_URL, field, username, password);
-                if (rForm.ok)
-                {
-                    Preferences.Set("user_jwt", rForm.token!);
-                    System.Diagnostics.Debug.WriteLine($"[Auth] ✅ FORM OK ({field}) — JWT={rForm.token!.Split('.').Length} segments");
-                    return await CompleteLoginWithUserInfoAsync(username, rForm.token!);
-                }
-
-                // JSON
-                var rJson = await TryLoginJsonAsync(API_BASE_URL, field, username, password);
-                if (rJson.ok)
-                {
-                    Preferences.Set("user_jwt", rJson.token!);
-                    System.Diagnostics.Debug.WriteLine($"[Auth] ✅ JSON OK ({field}) — JWT={rJson.token!.Split('.').Length} segments");
-                    return await CompleteLoginWithUserInfoAsync(username, rJson.token!);
-                }
+                return new LoginResponse { Success = false, Message = "Erreur serveur: token admin indisponible" };
             }
 
-            // == 2) Fallback: retrouver l'email exact via /getalllogin (token admin) puis retenter avec email ==
-            var adminToken = await GetAdminTokenAsync();
-            if (!string.IsNullOrEmpty(adminToken))
+            // Récupérer tous les utilisateurs
+            var req = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/getalllogin");
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            
+            var response = await _httpClient.SendAsync(req);
+            var responseText = await response.Content.ReadAsStringAsync();
+
+            System.Diagnostics.Debug.WriteLine($"[Auth] GET /getalllogin → {(int)response.StatusCode}");
+            System.Diagnostics.Debug.WriteLine($"[Auth] Response: {responseText}");
+
+            if (!response.IsSuccessStatusCode)
             {
-                var req = new HttpRequestMessage(HttpMethod.Get, $"{API_BASE_URL}/getalllogin");
-                req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", adminToken);
-                var usersResp = await _httpClient.SendAsync(req);
-                var usersTxt = await usersResp.Content.ReadAsStringAsync();
-
-                System.Diagnostics.Debug.WriteLine($"[Auth] GET /getalllogin → {(int)usersResp.StatusCode} {usersResp.ReasonPhrase}");
-                System.Diagnostics.Debug.WriteLine($"[Auth] users body: {usersTxt}");
-
-                if (usersResp.IsSuccessStatusCode)
-                {
-                    var users = JsonSerializer.Deserialize<List<ApiUser>>(usersTxt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
-                    var u = users.FirstOrDefault(x => x.Username.Equals(username, StringComparison.OrdinalIgnoreCase))
-                            ?? (username.Contains("@") ? users.FirstOrDefault(x => x.Email.Equals(username, StringComparison.OrdinalIgnoreCase)) : null);
-
-                    if (u != null)
-                    {
-                        var email = (u.Email ?? "").Trim();
-                        System.Diagnostics.Debug.WriteLine($"[Auth] Retry avec email récupéré: '{email}' — pwd match local: {string.Equals(password, u.Password)}");
-
-                        // 2.a FORM avec email
-                        var rFormEmail = await TryLoginFormAsync(API_BASE_URL, "email", email, password);
-                        if (rFormEmail.ok)
-                        {
-                            Preferences.Set("user_jwt", rFormEmail.token!);
-                            System.Diagnostics.Debug.WriteLine($"[Auth] ✅ FORM OK (email) — JWT={rFormEmail.token!.Split('.').Length} segments");
-                            return await CompleteLoginWithUserInfoAsync(u.Username, rFormEmail.token!);
-                        }
-
-                        // 2.b JSON avec email
-                        var rJsonEmail = await TryLoginJsonAsync(API_BASE_URL, "email", email, password);
-                        if (rJsonEmail.ok)
-                        {
-                            Preferences.Set("user_jwt", rJsonEmail.token!);
-                            System.Diagnostics.Debug.WriteLine($"[Auth] ✅ JSON OK (email) — JWT={rJsonEmail.token!.Split('.').Length} segments");
-                            return await CompleteLoginWithUserInfoAsync(u.Username, rJsonEmail.token!);
-                        }
-
-                        // 2.c DERNIER ESSAI: GET querystring (email+password)
-                        var url = $"{API_BASE_URL}/login?email={Uri.EscapeDataString(email)}&password={Uri.EscapeDataString(password)}";
-                        System.Diagnostics.Debug.WriteLine($"[Auth] GET {url}");
-                        var respGet = await _httpClient.GetAsync(url);
-                        var txtGet = await respGet.Content.ReadAsStringAsync();
-                        System.Diagnostics.Debug.WriteLine($"[Auth] /login(GET) → {(int)respGet.StatusCode} {respGet.ReasonPhrase}");
-                        System.Diagnostics.Debug.WriteLine($"[Auth] body(GET): {txtGet}");
-
-                        if (respGet.IsSuccessStatusCode)
-                        {
-                            try
-                            {
-                                var obj = JsonSerializer.Deserialize<ApiLoginResponse>(txtGet, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                                if (obj != null && !string.IsNullOrEmpty(obj.Token))
-                                {
-                                    Preferences.Set("user_jwt", obj.Token);
-                                    System.Diagnostics.Debug.WriteLine($"[Auth] ✅ GET OK (email) — JWT={obj.Token.Split('.').Length} segments");
-                                    return await CompleteLoginWithUserInfoAsync(u.Username, obj.Token);
-                                }
-                            }
-                            catch { /* ignore */ }
-                        }
-                    }
-                }
-            }
-            else
-            {
-                System.Diagnostics.Debug.WriteLine("[Auth] ⚠️ Token admin indisponible pour fallback email");
+                return new LoginResponse { Success = false, Message = "Erreur serveur" };
             }
 
-            System.Diagnostics.Debug.WriteLine("[Auth] ❌ Toutes les tentatives /login ont échoué");
-            return new LoginResponse { Success = false, Message = "Identifiants incorrects" };
-        }
-        catch (Exception ex)
-        {
-            return new LoginResponse { Success = false, Message = $"Erreur: {ex.Message}" };
-        }
-    }
+            // Parser les utilisateurs
+            var users = JsonSerializer.Deserialize<List<ApiUser>>(responseText, 
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
 
+            // Chercher l'utilisateur par username ou email
+            var user = users.FirstOrDefault(u => 
+                u.Username.Equals(username, StringComparison.OrdinalIgnoreCase) ||
+                (u.Email?.Equals(username, StringComparison.OrdinalIgnoreCase) ?? false));
 
-
-    private async Task<(bool ok, string? token)> TryLoginFormAsync(string baseUrl, string userField, string user, string pass)
-    {
-        var url = $"{baseUrl}/login";
-        var form = new FormUrlEncodedContent(new[]
-        {
-        new KeyValuePair<string,string>(userField, user),
-        new KeyValuePair<string,string>("password", pass),
-    });
-
-        System.Diagnostics.Debug.WriteLine($"[Auth] POST FORM {url} ({userField})");
-        var resp = await _httpClient.PostAsync(url, form);
-        var txt = await resp.Content.ReadAsStringAsync();
-        System.Diagnostics.Debug.WriteLine($"[Auth] → {(int)resp.StatusCode} {resp.ReasonPhrase}");
-        System.Diagnostics.Debug.WriteLine($"[Auth] body: {txt}");
-
-        if (!resp.IsSuccessStatusCode) return (false, null);
-
-        try
-        {
-            var obj = JsonSerializer.Deserialize<ApiLoginResponse>(txt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            return (!string.IsNullOrEmpty(obj?.Token), obj?.Token);
-        }
-        catch { return (false, null); }
-    }
-
-    private async Task<(bool ok, string? token)> TryLoginJsonAsync(string baseUrl, string userField, string user, string pass)
-    {
-        var url = $"{baseUrl}/login";
-        var body = new Dictionary<string, string> { [userField] = user, ["password"] = pass };
-        var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
-
-        System.Diagnostics.Debug.WriteLine($"[Auth] POST JSON {url} ({userField})");
-        System.Diagnostics.Debug.WriteLine($"[Auth] JSON Body: {JsonSerializer.Serialize(body)}");
-
-        var resp = await _httpClient.PostAsync(url, json);
-        var txt = await resp.Content.ReadAsStringAsync();
-        System.Diagnostics.Debug.WriteLine($"[Auth] → {(int)resp.StatusCode} {resp.ReasonPhrase}");
-        System.Diagnostics.Debug.WriteLine($"[Auth] body: {txt}");
-
-        if (!resp.IsSuccessStatusCode) return (false, null);
-
-        try
-        {
-            var obj = JsonSerializer.Deserialize<ApiLoginResponse>(txt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            return (!string.IsNullOrEmpty(obj?.Token), obj?.Token);
-        }
-        catch { return (false, null); }
-    }
-
-
-
-    /// <summary>
-    /// Complète le login : enregistre les infos utilisateur via /getalllogin (token admin),
-    /// conserve le JWT utilisateur et retourne la réponse finale.
-    /// </summary>
-    private async Task<LoginResponse> CompleteLoginWithUserInfoAsync(string usernameOrEmail, string userJwt)
-    {
-        try
-        {
-            // On tente de récupérer les infos via /getalllogin (token admin)
-            var adminToken = await GetAdminTokenAsync();
-            if (!string.IsNullOrEmpty(adminToken))
+            if (user == null)
             {
-                var reqUsers = new HttpRequestMessage(HttpMethod.Get, $"{API_BASE_URL}/getalllogin");
-                reqUsers.Headers.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", adminToken);
-
-                var usersResp = await _httpClient.SendAsync(reqUsers);
-                var usersTxt = await usersResp.Content.ReadAsStringAsync();
-                System.Diagnostics.Debug.WriteLine($"[Auth] GET /getalllogin → {(int)usersResp.StatusCode} {usersResp.ReasonPhrase}");
-
-                if (usersResp.IsSuccessStatusCode)
-                {
-                    var users = JsonSerializer.Deserialize<List<ApiUser>>(usersTxt,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
-
-                    // match par username OU email
-                    var u = users.FirstOrDefault(x =>
-                                x.Username.Equals(usernameOrEmail, StringComparison.OrdinalIgnoreCase) ||
-                                (!string.IsNullOrWhiteSpace(x.Email) &&
-                                 x.Email.Equals(usernameOrEmail, StringComparison.OrdinalIgnoreCase)));
-
-                    if (u != null)
-                    {
-                        // ✅ Utilisateur trouvé : on remplit les prefs + AppState
-                        SafeSetPref("user_id", u.IdUser.ToString());
-                        SafeSetPref("username", u.Username);
-                        SafeSetPref("email", u.Email ?? string.Empty);
-                        SafeSetPref("user_jwt", userJwt); // JWT utilisateur
-
-                        AppState.CurrentUser = new User
-                        {
-                            IdUser = u.IdUser,
-                            Username = u.Username,
-                            Email = u.Email ?? string.Empty,
-                            CreationDate = DateTime.TryParse(u.DateCreation, out var dt) ? dt : DateTime.Now
-                        };
-
-                        return new LoginResponse
-                        {
-                            Success = true,
-                            Message = "Connexion réussie",
-                            Token = userJwt,
-                            User = AppState.CurrentUser
-                        };
-                    }
-                }
+                System.Diagnostics.Debug.WriteLine($"[Auth] ❌ Utilisateur '{username}' non trouvé");
+                return new LoginResponse { Success = false, Message = "Identifiants incorrects" };
             }
 
-            // ❗ Cas particulier: /login a réussi (on a un JWT) mais /getalllogin n’a pas ce compte (ex: admin)
-            // → on ne bloque pas : on crée un profil minimal à partir de ce qu’on sait.
-            var fallbackUser = new User
+            // Vérifier le mot de passe (comparaison locale)
+            // Note: Si ton API stocke les mots de passe hashés, il faudra adapter cette logique
+            if (!user.Password.Equals(password))
             {
-                IdUser = -1,                         // inconnu côté /getalllogin
-                Username = usernameOrEmail,
-                Email = usernameOrEmail.Contains("@") ? usernameOrEmail : string.Empty
-            };
+                System.Diagnostics.Debug.WriteLine($"[Auth] ❌ Mot de passe incorrect pour '{username}'");
+                return new LoginResponse { Success = false, Message = "Identifiants incorrects" };
+            }
 
-            SafeSetPref("user_id", fallbackUser.IdUser.ToString());
-            SafeSetPref("username", fallbackUser.Username);
-            SafeSetPref("email", fallbackUser.Email);
-            SafeSetPref("user_jwt", userJwt);
+            // Login réussi - stocker les infos utilisateur
+            Preferences.Set("user_id", user.Id_User.ToString());
+            Preferences.Set("username", user.Username);
+            Preferences.Set("user_email", user.Email ?? "");
 
-            AppState.CurrentUser = fallbackUser;
+            System.Diagnostics.Debug.WriteLine($"[Auth] ✅ Login réussi pour '{user.Username}' (ID: {user.Id_User})");
 
-            System.Diagnostics.Debug.WriteLine("[Auth] ⚠️ /getalllogin ne contient pas ce compte. Utilisation d’un profil minimal.");
             return new LoginResponse
             {
                 Success = true,
                 Message = "Connexion réussie",
-                Token = userJwt,
-                User = fallbackUser
+                User = new User
+                {
+                    Id = user.Id_User,
+                    Username = user.Username,
+                    Email = user.Email ?? ""
+                }
             };
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"[Auth] ❌ Exception: {ex.Message}");
             return new LoginResponse { Success = false, Message = $"Erreur: {ex.Message}" };
         }
     }
 
-    // Petit helper sûr pour Preferences (évite d’éventuels soucis de thread)
-    private static void SafeSetPref(string key, string value)
-    {
-        try
-        {
-            Microsoft.Maui.ApplicationModel.MainThread.BeginInvokeOnMainThread(() =>
-            {
-                Preferences.Set(key, value ?? string.Empty);
-            });
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[Auth] Preferences.Set({key}) EX: {ex.Message}");
-        }
-    }
-     
-
-
     // ============================
     // REGISTER (via token admin)
     // ============================
+    /// <summary>
+    /// Crée un nouvel utilisateur via POST /addlogin
+    /// </summary>
     public async Task<RegisterResponse> RegisterAsync(string username, string email, string password)
     {
         try
         {
-            var adminToken = await GetAdminTokenAsync();
-            if (string.IsNullOrEmpty(adminToken))
+            username = username?.Trim() ?? string.Empty;
+            email = email?.Trim() ?? string.Empty;
+            password = password ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                return new RegisterResponse
-                {
-                    Success = false,
-                    Message = "Impossible d'obtenir le token admin pour l'inscription"
-                };
+                return new RegisterResponse { Success = false, Message = "Tous les champs sont requis" };
             }
 
+            System.Diagnostics.Debug.WriteLine($"[Auth] Tentative register pour '{username}' / '{email}'");
+
+            // Obtenir le token admin
+            var token = await GetAdminTokenAsync();
+            if (string.IsNullOrEmpty(token))
+            {
+                return new RegisterResponse { Success = false, Message = "Erreur serveur: token admin indisponible" };
+            }
+
+            // Créer la requête
             var registerRequest = new
             {
                 username = username,
@@ -348,21 +205,44 @@ public class AuthService
                 email = email
             };
 
-            var json = JsonSerializer.Serialize(registerRequest);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var json = new StringContent(
+                JsonSerializer.Serialize(registerRequest),
+                Encoding.UTF8,
+                "application/json");
 
-            var request = new HttpRequestMessage(HttpMethod.Post, $"{API_BASE_URL}/addlogin");
-            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", adminToken);
-            request.Content = content;
+            var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/addlogin");
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            request.Content = json;
+
+            System.Diagnostics.Debug.WriteLine($"[Auth] POST /addlogin avec token admin");
 
             var response = await _httpClient.SendAsync(request);
+            var responseText = await response.Content.ReadAsStringAsync();
 
-            if (response.IsSuccessStatusCode)
+            System.Diagnostics.Debug.WriteLine($"[Auth] POST /addlogin → {(int)response.StatusCode}");
+            System.Diagnostics.Debug.WriteLine($"[Auth] Response: {responseText}");
+
+            if (!response.IsSuccessStatusCode)
             {
                 return new RegisterResponse
                 {
+                    Success = false,
+                    Message = $"Erreur lors de l'inscription: {response.StatusCode}"
+                };
+            }
+
+            // Vérifier la réponse {"success": true}
+            var result = JsonSerializer.Deserialize<RegisterApiResponse>(responseText,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (result?.Success == true)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Auth] ✅ Inscription réussie pour '{username}'");
+
+                return new RegisterResponse
+                {
                     Success = true,
-                    Message = "Inscription réussie",
+                    Message = "Inscription réussie ! Vous pouvez maintenant vous connecter.",
                     User = new User
                     {
                         Username = username,
@@ -372,76 +252,13 @@ public class AuthService
             }
             else
             {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                return new RegisterResponse
-                {
-                    Success = false,
-                    Message = $"Erreur lors de l'inscription: {response.StatusCode}"
-                };
+                return new RegisterResponse { Success = false, Message = "Erreur lors de l'inscription" };
             }
-        }
-        catch (HttpRequestException ex)
-        {
-            return new RegisterResponse { Success = false, Message = $"Erreur de connexion: {ex.Message}" };
         }
         catch (Exception ex)
         {
-            return new RegisterResponse { Success = false, Message = $"Erreur inattendue: {ex.Message}" };
-        }
-    }
-
-    // ============================
-    // TOKEN ADMIN (cache mémoire)
-    // ============================
-    private async Task<string?> GetAdminTokenAsync()
-    {
-        try
-        {
-            // Cache 1h
-            if (!string.IsNullOrEmpty(_cachedAdminToken) && DateTime.Now < _tokenExpiration)
-            {
-                System.Diagnostics.Debug.WriteLine("[ADMIN] Utilisation du token en cache");
-                return _cachedAdminToken;
-            }
-
-            System.Diagnostics.Debug.WriteLine("[ADMIN] Récupération d'un nouveau token admin");
-
-            // ⚠️ Identifiants admin à configurer côté API
-            var loginRequest = new { username = "admin", password = "admin" };
-            var json = JsonSerializer.Serialize(loginRequest);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.PostAsync($"{API_BASE_URL}/login", content);
-            System.Diagnostics.Debug.WriteLine($"[ADMIN] Status login admin: {response.StatusCode}");
-
-            if (response.IsSuccessStatusCode)
-            {
-                var responseContent = await response.Content.ReadAsStringAsync();
-                System.Diagnostics.Debug.WriteLine($"[ADMIN] Réponse: {responseContent.Substring(0, Math.Min(100, responseContent.Length))}");
-
-                var loginResult = JsonSerializer.Deserialize<ApiLoginResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-                if (loginResult != null && !string.IsNullOrEmpty(loginResult.Token))
-                {
-                    _cachedAdminToken = loginResult.Token;
-                    _tokenExpiration = DateTime.Now.AddHours(1);
-
-                    System.Diagnostics.Debug.WriteLine($"[ADMIN] Token obtenu et mis en cache");
-                    return loginResult.Token;
-                }
-            }
-            else
-            {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                System.Diagnostics.Debug.WriteLine($"[ADMIN] ERREUR: {errorContent}");
-            }
-
-            return null;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ADMIN] EXCEPTION: {ex.Message}");
-            return null;
+            System.Diagnostics.Debug.WriteLine($"[Auth] ❌ Register exception: {ex.Message}");
+            return new RegisterResponse { Success = false, Message = $"Erreur: {ex.Message}" };
         }
     }
 

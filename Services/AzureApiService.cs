@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -10,35 +10,37 @@ namespace zbeubarium_app.Services
     public class AzureApiService
     {
         private readonly HttpClient _http;
-        private readonly string _baseUrl;
+        private readonly AuthService _authService;
+        private const string BaseUrl = Secret.MqttHost;
 
         private static readonly JsonSerializerOptions _json = new()
         {
             PropertyNameCaseInsensitive = true
         };
 
-        public AzureApiService()
+        public AzureApiService(HttpClient httpClient, AuthService authService)
         {
-            _baseUrl = "http://20.199.83.120"; // ton IP Azure actuelle
-            _http = new HttpClient
-            {
-                Timeout = TimeSpan.FromSeconds(15)
-            };
+            _http = httpClient;
+            _authService = authService;
         }
 
-        private void AddAuthHeader()
+        /// <summary>
+        /// Ajoute le token admin dans les headers (requis pour tous les endpoints)
+        /// </summary>
+        private async Task AddAuthHeaderAsync()
         {
             _http.DefaultRequestHeaders.Remove("Authorization");
-            var token = Preferences.Get("user_jwt", string.Empty);
+            var token = await _authService.GetAdminTokenAsync();
+            
             if (!string.IsNullOrEmpty(token))
             {
                 _http.DefaultRequestHeaders.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-                System.Diagnostics.Debug.WriteLine($"[AzureAPI] Authorization: Bearer {token.Split('.').Length} segments");
+                Log($"Authorization: Bearer token ajouté");
             }
             else
             {
-                System.Diagnostics.Debug.WriteLine("[AzureAPI] ⚠️ Aucun user_jwt en Preferences");
+                Log("⚠️ Token admin indisponible");
             }
         }
 
@@ -53,8 +55,8 @@ namespace zbeubarium_app.Services
 
         public async Task<List<FavoriteItem>> GetFavoritesAsync(int userId)
         {
-            AddAuthHeader();
-            var url = $"{_baseUrl}/getfavbyuserid?id_user={userId}";
+            await AddAuthHeaderAsync();
+            var url = $"{BaseUrl}/getfavbyuserid?id_user={userId}";
             Log($"GET {url}");
 
             try
@@ -87,8 +89,8 @@ namespace zbeubarium_app.Services
 
         public async Task<bool> AddFavoriteAsync(int userId, string nom, string description, string imageUrl)
         {
-            AddAuthHeader();
-            var url = $"{_baseUrl}/addfavoris";
+            await AddAuthHeaderAsync();
+            var url = $"{BaseUrl}/addfavoris";
 
             var body = new
             {
@@ -124,8 +126,8 @@ namespace zbeubarium_app.Services
 
         public async Task<bool> DeleteFavoriteAsync(int idFavori)
         {
-            AddAuthHeader();
-            var url = $"{_baseUrl}/deletefavoris";
+            await AddAuthHeaderAsync();
+            var url = $"{BaseUrl}/deletefavoris";
             var body = new { id_favori = idFavori };
             var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
@@ -153,8 +155,8 @@ namespace zbeubarium_app.Services
 
         public async Task<FavoriteItem?> GetCurrentFavoriteAsync(int userId)
         {
-            AddAuthHeader();
-            var url = $"{_baseUrl}/getfavbyuserid?id_user={userId}";
+            await AddAuthHeaderAsync();
+            var url = $"{BaseUrl}/getfavbyuserid?id_user={userId}";
             var response = await _http.GetAsync(url);
             if (!response.IsSuccessStatusCode) return null;
 

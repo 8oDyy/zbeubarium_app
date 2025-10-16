@@ -36,8 +36,20 @@ namespace zbeubarium_app
 
             // --- Services applicatifs ---
             builder.Services.AddSingleton<MqttService>();
-            builder.Services.AddSingleton<AuthService>();
-            builder.Services.AddSingleton<AzureApiService>();
+            
+            // AuthService avec HttpClient configuré
+            builder.Services.AddHttpClient<AuthService>(c =>
+            {
+                c.BaseAddress = new Uri(Secret.MqttHost);
+                c.Timeout = TimeSpan.FromSeconds(30);
+            });
+
+            // Azure API via HttpClientFactory (dépend de AuthService)
+            builder.Services.AddHttpClient<AzureApiService>(c =>
+            {
+                c.BaseAddress = new Uri(Secret.MqttHost);
+                c.Timeout = TimeSpan.FromSeconds(15);
+            });
 
             // IA GitHub via HttpClientFactory (timeout + base URL)
             builder.Services.AddHttpClient<GitHubAiService>(c =>

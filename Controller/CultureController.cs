@@ -16,8 +16,9 @@ namespace zbeubarium_app.Controllers
         private CulturePage? _view;
         private bool _wired;
 
-        // API (utilisé seulement si on clique "Info")
+        // Services injectés
         private readonly PerenualApiService _perenualService;
+        private readonly AzureApiService _azureService;
         private readonly string _apiKey;
 
         // État d'affichage (juste des titres)
@@ -34,9 +35,10 @@ namespace zbeubarium_app.Controllers
         private CancellationTokenSource? _cts;
         private bool _busy;
 
-        public CultureController(PerenualApiService perenualService)
+        public CultureController(PerenualApiService perenualService, AzureApiService azureService)
         {
             _perenualService = perenualService;
+            _azureService = azureService;
             _apiKey = Secret.PerenualKey; // ← ta clé déjà utilisée ailleurs
         }
 
@@ -149,7 +151,6 @@ namespace zbeubarium_app.Controllers
 
             try
             {
-                var azure = new AzureApiService();
                 var userId = int.Parse(Preferences.Get("user_id", "0"));
                 if (userId <= 0)
                 {
@@ -158,16 +159,16 @@ namespace zbeubarium_app.Controllers
                 }
 
                 // --- 1️⃣ Récupérer le favori actuel depuis Azure ---
-                var current = await azure.GetCurrentFavoriteAsync(userId);
+                var current = await _azureService.GetCurrentFavoriteAsync(userId);
                 if (current != null)
                 {
                     // --- 2️⃣ Supprimer l'ancien favori ---
-                    await azure.DeleteFavoriteAsync(current.Id_Favori);
+                    await _azureService.DeleteFavoriteAsync(current.Id_Favori);
                     System.Diagnostics.Debug.WriteLine($"[Favori] Ancien favori supprimé: {current.Nom_Plante}");
                 }
 
                 // --- 3️⃣ Ajouter le nouveau favori ---
-                bool ok = await azure.AddFavoriteAsync(
+                bool ok = await _azureService.AddFavoriteAsync(
                     userId,
                     item,
                     "Nouvelle culture favorite choisie",
