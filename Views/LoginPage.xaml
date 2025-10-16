@@ -22,7 +22,7 @@
         <VerticalStackLayout Padding="32" Spacing="40" VerticalOptions="Center">
             
             <!-- Logo -->
-            <Image Source="logo_fonce.png"
+            <Image Source="logo_title.png"
                    HeightRequest="100"
                    Aspect="AspectFit"
                    HorizontalOptions="Center"/>

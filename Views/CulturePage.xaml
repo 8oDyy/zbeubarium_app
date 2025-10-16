@@ -74,8 +74,8 @@
 
         <!-- Header avec logo et chat -->
         <Grid Grid.Row="0" 
-              BackgroundColor="White"
-              Padding="16,50,16,16"
+              BackgroundColor="{StaticResource Surface}"
+              Padding="16,12"
               ColumnDefinitions="48,*,48">
             <Grid.Shadow>
                 <Shadow Brush="Black" Opacity="0.08" Radius="8" Offset="0,2"/>

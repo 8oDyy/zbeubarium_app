@@ -10,20 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_06_10_2025,_08_27_[Changes]/shelved.patch" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_06_10_2025__08_27__Changes_.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Checkout_at_16_10_2025__15_51__Changes_.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Update_at_06_10_2025,_09_24_[Changes]/shelved.patch" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/shelf/Uncommitted_changes_before_Update_at_06_10_2025__09_24__Changes_.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AuthService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Services/AzureApiService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AzureApiService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Resources/Images/logo_title.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/RegisterPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/RegisterPage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/RegisterPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/RegisterPage.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/LoginPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/LoginPage.xaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -102,7 +91,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1760645466331</updated>
-      <workItem from="1760645467532" duration="802000" />
+      <workItem from="1760645467532" duration="1002000" />
     </task>
     <servers />
   </component>
