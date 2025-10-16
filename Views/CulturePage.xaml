@@ -75,12 +75,22 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
 
-                <!-- Header -->
-                <Grid Margin="16,0,16,16">
+                <!-- Header avec bouton Modifier -->
+                <Grid Margin="16,0,16,16" ColumnDefinitions="*,Auto">
                     <VerticalStackLayout>
                         <Label Text="Mes Cultures" Style="{StaticResource Title}"/>
                         <Label Text="Gérez vos plantes du terrarium" Style="{StaticResource Subtitle}"/>
                     </VerticalStackLayout>
+                    
+                    <Button x:Name="EditButton" 
+                            Grid.Column="1"
+                            Text="Modifier"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            CornerRadius="20"
+                            Padding="16,8"
+                            VerticalOptions="Center"
+                            Clicked="OnEditModeToggle"/>
                 </Grid>
 
                 <!-- Barre d'ajout avec autocomplétion -->
@@ -141,43 +151,73 @@
 
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Card}">
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
-                                    <!-- Icône plante -->
-                                    <Border BackgroundColor="{StaticResource PrimaryLight}" 
-                                            WidthRequest="48" HeightRequest="48"
-                                            VerticalOptions="Center">
+                            <Border Style="{StaticResource Card}" x:Name="ItemBorder">
+                                <Border.GestureRecognizers>
+                                    <DragGestureRecognizer x:Name="DragGesture" DragStarting="OnDragStarting"/>
+                                    <DropGestureRecognizer x:Name="DropGesture" Drop="OnDrop" DragOver="OnDragOver"/>
+                                </Border.GestureRecognizers>
+                                
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                                    <!-- Poignée de drag (visible en mode édition) -->
+                                    <Label Grid.Column="0"
+                                           Text="☰" 
+                                           FontSize="24"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center"
+                                           IsVisible="{Binding ShowDragHandle}"/>
+                                    
+                                    <!-- Badge position (1er = favori) -->
+                                    <Border Grid.Column="1" 
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="32" HeightRequest="32"
+                                            VerticalOptions="Center"
+                                            IsVisible="{Binding ShowFavoriteBadge}">
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="24"/>
+                                            <RoundRectangle CornerRadius="16"/>
                                         </Border.StrokeShape>
-                                        <Label Text="🌿" FontSize="24" 
-                                               HorizontalOptions="Center" VerticalOptions="Center"/>
+                                        <Label Text="⭐" FontSize="16" 
+                                               TextColor="White"
+                                               HorizontalOptions="Center" 
+                                               VerticalOptions="Center"/>
                                     </Border>
 
                                     <!-- Nom de la plante -->
-                                    <Label Grid.Column="1" 
-                                           Text="{Binding .}" 
+                                    <Label Grid.Column="2" 
+                                           Text="{Binding Name}" 
                                            FontSize="16"
                                            FontAttributes="Bold"
                                            TextColor="{StaticResource TextPrimary}" 
-                                           VerticalOptions="Center" />
+                                           VerticalOptions="Center"/>
 
                                     <!-- Boutons d'action -->
-                                    <Button Grid.Column="2" Text="⭐"
-                                            Style="{StaticResource ActionButton}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemFavorite"/>
+                                    <HorizontalStackLayout Grid.Column="3" Spacing="4">
+                                        <!-- Boutons de réorganisation (visibles en mode édition) -->
+                                        <Button Text="↑"
+                                                Style="{StaticResource ActionButton}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnMoveUp"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                        
+                                        <Button Text="↓"
+                                                Style="{StaticResource ActionButton}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnMoveDown"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                        
+                                        <!-- Bouton Info (toujours visible) -->
+                                        <Button Text="ℹ️"
+                                                Style="{StaticResource ActionButton}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnItemInfo"/>
 
-                                    <Button Grid.Column="3" Text="ℹ️"
-                                            Style="{StaticResource ActionButton}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemInfo"/>
-
-                                    <Button Grid.Column="4" Text="🗑️"
-                                            Style="{StaticResource ActionButton}"
-                                            TextColor="{StaticResource Error}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemDelete"/>
+                                        <!-- Bouton Supprimer (visible en mode édition) -->
+                                        <Button Text="🗑️"
+                                                Style="{StaticResource ActionButton}"
+                                                TextColor="{StaticResource Error}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnItemDelete"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                    </HorizontalStackLayout>
                                 </Grid>
                             </Border>
                         </DataTemplate>

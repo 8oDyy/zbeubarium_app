@@ -51,6 +51,7 @@ namespace zbeubarium_app.Controllers
             view.AddRequested += OnAdd;
             view.ItemFavoriteRequested += OnItemFavorite;
             view.ItemDeleteRequested += OnItemDelete;
+            view.ItemReordered += OnItemsReordered;
 
             // nouveaux / déjà présents côté page
             view.SearchRequested += OnSearch;
@@ -94,7 +95,16 @@ namespace zbeubarium_app.Controllers
                 _items.Clear();
                 foreach (var fav in favorites)
                 {
-                    _items.Add(fav.Nom_Plante);
+                    // Nettoyer le nom (enlever les étoiles si présentes)
+                    var cleanName = fav.Nom_Plante.TrimStart('★', ' ');
+                    _items.Add(cleanName);
+                }
+
+                // Le premier élément est le favori affiché sur la page d'accueil
+                if (_items.Count > 0)
+                {
+                    AppState.FavoriteCulture = _items[0];
+                    System.Diagnostics.Debug.WriteLine($"[Culture] Favori défini: {_items[0]}");
                 }
 
                 _view?.ShowItems(_items);
@@ -120,6 +130,7 @@ namespace zbeubarium_app.Controllers
             view.AddRequested -= OnAdd;
             view.ItemFavoriteRequested -= OnItemFavorite;
             view.ItemDeleteRequested -= OnItemDelete;
+            view.ItemReordered -= OnItemsReordered;
 
             view.SearchRequested -= OnSearch;
             view.ItemInfoRequested -= name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
@@ -241,7 +252,7 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // Enlève toutes les étoiles, remets les titres “propres”
+            // Enlève toutes les étoiles, remets les titres "propres"
             for (int i = 0; i < _items.Count; i++)
                 _items[i] = _items[i].Trim().TrimStart('★', ' ');
 
@@ -259,12 +270,55 @@ namespace zbeubarium_app.Controllers
             _view?.ShowItems(_items);
         }
 
+        /// <summary>
+        /// Gère le réordonnancement des items (drag & drop)
+        /// </summary>
+        private async void OnItemsReordered(List<string> orderedNames)
+        {
+            try
+            {
+                // Mettre à jour la liste locale
+                _items.Clear();
+                _items.AddRange(orderedNames);
+
+                // Le premier élément devient le favori
+                if (orderedNames.Count > 0)
+                {
+                    var newFavorite = orderedNames[0];
+                    AppState.FavoriteCulture = newFavorite;
+
+                    // Mettre à jour dans l'API
+                    var userId = int.Parse(Preferences.Get("user_id", "0"));
+                    if (userId > 0)
+                    {
+                        var current = await _azureService.GetCurrentFavoriteAsync(userId);
+                        if (current != null)
+                        {
+                            await _azureService.DeleteFavoriteAsync(current.Id_Favori);
+                        }
+
+                        await _azureService.AddFavoriteAsync(
+                            userId,
+                            newFavorite,
+                            "Favori mis à jour par réorganisation",
+                            "https://example.com/plante.jpg"
+                        );
+                    }
+                }
+
+                _view?.ShowItems(_items);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur réorganisation: {ex.Message}");
+            }
+        }
+
         private async void OnItemDelete(string title)
         {
             var normalized = title.TrimStart('★', ' ');
             var idx = _items.FindIndex(x =>
                 string.Equals(x.TrimStart('★', ' '), normalized, StringComparison.OrdinalIgnoreCase));
-
             if (idx < 0) return;
 
             try
