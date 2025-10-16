@@ -12,18 +12,31 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    // Démarrer sur LoginPage au lieu de AppShell
+    // Démarrer sur LoginPage ou AppShell selon l'état de connexion
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        // Utiliser DI pour obtenir le contrôleur
-        var authController = ServiceHelper.GetService<AuthController>();
+        // Vérifier si l'utilisateur est déjà connecté
+        var isLoggedIn = Preferences.Get("is_logged_in", false);
+        var userId = Preferences.Get("user_id", "0");
         
-        // Aller directement à la page de login (désactivation de la vérification de session)
-        MainPage = new NavigationPage(new LoginPage(authController))
+        if (isLoggedIn && userId != "0")
         {
-            BarBackgroundColor = Color.FromArgb("#1A1A1A"),
-            BarTextColor = Colors.White
-        };
+            // Utilisateur déjà connecté, aller directement à l'app
+            System.Diagnostics.Debug.WriteLine($"[App] Utilisateur déjà connecté (ID: {userId})");
+            MainPage = new AppShell();
+        }
+        else
+        {
+            // Pas de session, aller à la page de login
+            System.Diagnostics.Debug.WriteLine("[App] Pas de session, affichage du login");
+            var authController = ServiceHelper.GetService<AuthController>();
+            MainPage = new NavigationPage(new LoginPage(authController))
+            {
+                BarBackgroundColor = Colors.Transparent,
+                BarTextColor = Colors.Transparent
+            };
+            NavigationPage.SetHasNavigationBar(MainPage as NavigationPage, false);
+        }
 
         return new Window(MainPage);
     }

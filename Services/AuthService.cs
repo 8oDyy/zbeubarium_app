@@ -149,6 +149,7 @@ public class AuthService
             Preferences.Set("user_email", user.Email ?? "");
             Preferences.Set("password", password); // Stocker le mot de passe pour les modifications futures
             Preferences.Set("email", user.Email ?? ""); // Aussi avec la clé "email" pour cohérence
+            Preferences.Set("is_logged_in", true); // Marquer comme connecté
 
             System.Diagnostics.Debug.WriteLine($"[Auth] ✅ Login réussi pour '{user.Username}' (ID: {user.Id_User})");
 

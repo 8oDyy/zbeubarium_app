@@ -164,7 +164,13 @@ namespace zbeubarium_app.Views
 
             // Retourner à la page de login
             var authController = ServiceHelper.GetService<AuthController>();
-            Application.Current.MainPage = new NavigationPage(new LoginPage(authController));
+            var navPage = new NavigationPage(new LoginPage(authController))
+            {
+                BarBackgroundColor = Colors.Transparent,
+                BarTextColor = Colors.Transparent
+            };
+            NavigationPage.SetHasNavigationBar(navPage, false);
+            Application.Current.MainPage = navPage;
         }
 
         private async void OnDeleteAccountClicked(object sender, EventArgs e)
@@ -200,7 +206,13 @@ namespace zbeubarium_app.Views
                     
                     // Retourner à la page de login
                     var authController = ServiceHelper.GetService<AuthController>();
-                    Application.Current.MainPage = new NavigationPage(new LoginPage(authController));
+                    var navPage = new NavigationPage(new LoginPage(authController))
+                    {
+                        BarBackgroundColor = Colors.Transparent,
+                        BarTextColor = Colors.Transparent
+                    };
+                    NavigationPage.SetHasNavigationBar(navPage, false);
+                    Application.Current.MainPage = navPage;
                 }
                 else
                 {
