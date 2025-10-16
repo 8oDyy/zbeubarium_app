@@ -1,4 +1,4 @@
-﻿namespace zbeubarium_app
+namespace zbeubarium_app
 {
     public partial class AppShell : Shell
     {

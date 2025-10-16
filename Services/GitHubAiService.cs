@@ -25,9 +25,7 @@ namespace zbeubarium_app.Services
             _http = http;
 
             // Token optionnel : ne crash pas si absent, mais l'API échouera à l'usage
-            _token = Environment.GetEnvironmentVariable("GITHUB_TOKEN")
-                  ?? cfg?["GitHub:Token"]
-                  ?? string.Empty;
+            _token = Secret.GITHUB_TOKEN;
 
             _model = cfg?["GitHub:Model"] ?? "gpt-4o-mini";
 

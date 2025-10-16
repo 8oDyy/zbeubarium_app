@@ -440,26 +440,37 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // 1) Recherche 1 seul résultat pour récupérer l'ID via le service
-            var searchResult = await _perenualService.GetSpeciesListAsync(query: name, page: 1);
-            
-            if (searchResult?.Data == null || searchResult.Data.Count == 0)
+            try
             {
-                await _view.DisplayAlert("Aucune donnée", $"Aucun résultat pour « {name} ».", "OK");
-                return;
-            }
+                // 1) Recherche 1 seul résultat pour récupérer l'ID via le service
+                var searchResult = await _perenualService.GetSpeciesListAsync(query: name, page: 1);
+                
+                if (searchResult?.Data == null || searchResult.Data.Count == 0)
+                {
+                    await _view.DisplayAlert("Aucune donnée", $"Aucun résultat pour « {name} ».", "OK");
+                    return;
+                }
 
-            var firstItem = searchResult.Data[0];
-            var id = firstItem.Id;
-            if (id <= 0)
+                var firstItem = searchResult.Data[0];
+                var id = firstItem.Id;
+                if (id <= 0)
+                {
+                    await _view.DisplayAlert("Aucune donnée", $"Identifiant introuvable pour « {name} ».", "OK");
+                    return;
+                }
+
+                // 2) Navigation vers la page info (c'est elle qui chargera les détails)
+                var perenualService = _perenualService;
+                await _view.Navigation.PushAsync(new InfoPage(id, perenualService));
+            }
+            catch (Exception ex)
             {
-                await _view.DisplayAlert("Aucune donnée", $"Identifiant introuvable pour « {name} ».", "OK");
-                return;
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur OnItemInfoAsync: {ex.Message}");
+                await _view.DisplayAlert("Erreur", 
+                    $"Impossible de charger les informations pour « {name} ».\n\nErreur: {ex.Message}", 
+                    "OK");
+                // Ne pas laisser l'exception remonter pour éviter que la plante disparaisse
             }
-
-            // 2) Navigation vers la page info (c'est elle qui chargera les détails)
-            var perenualService = _perenualService;
-            await _view.Navigation.PushAsync(new InfoPage(id, perenualService));
         }
 
         // =======================

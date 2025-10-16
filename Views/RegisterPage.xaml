@@ -1,61 +1,68 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
              x:Class="zbeubarium_app.Views.RegisterPage"
-             BackgroundColor="#1A1A1A">
+             ios:Page.UseSafeArea="True"
+             BackgroundColor="#F5F5F5"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4CAF50</Color>
+            <Color x:Key="Surface">#FFFFFF</Color>
+            <Color x:Key="TextPrimary">#212121</Color>
+            <Color x:Key="TextSecondary">#757575</Color>
+            <Color x:Key="Error">#F44336</Color>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="40" Spacing="20" VerticalOptions="Center">
+        <VerticalStackLayout Padding="32" Spacing="32" VerticalOptions="Center" Margin="0,40,0,40">
             
-            <!-- Logo / Titre -->
-            <Label Text="🌱 Zbeubarium"
-                   FontSize="36"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   TextColor="#4CAF50"
-                   Margin="0,0,0,20"/>
+            <!-- Logo -->
+            <Image Source="logo_fonce.png"
+                   HeightRequest="80"
+                   Aspect="AspectFit"
+                   HorizontalOptions="Center"/>
 
             <!-- Carte d'inscription -->
-            <Border BackgroundColor="#2A2A2A"
+            <Border BackgroundColor="{StaticResource Surface}"
                     Stroke="Transparent"
-                    StrokeThickness="0"
-                    Padding="30"
-                    Shadow="{Shadow Brush=Black, Opacity=0.3, Radius=10, Offset='0,4'}">
+                    Padding="24">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="15"/>
+                    <RoundRectangle CornerRadius="16"/>
                 </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.1" Radius="12" Offset="0,4"/>
+                </Border.Shadow>
                 
                 <VerticalStackLayout Spacing="20">
-                    
-                    <Label Text="Créer un compte"
-                           FontSize="24"
-                           FontAttributes="Bold"
-                           TextColor="White"
-                           HorizontalOptions="Center"
-                           Margin="0,0,0,10"/>
 
                     <!-- Champ Username -->
-                    <VerticalStackLayout Spacing="5">
+                    <VerticalStackLayout Spacing="8">
                         <Label Text="Nom d'utilisateur *"
-                               TextColor="#B0B0B0"
-                               FontSize="14"/>
-                        <Border BackgroundColor="#3A3A3A"
-                                Stroke="Transparent"
-                                StrokeThickness="0"
+                               TextColor="{StaticResource TextPrimary}"
+                               FontSize="14"
+                               FontAttributes="Bold"/>
+                        <Border BackgroundColor="White"
+                                Stroke="#DDDDDD"
+                                StrokeThickness="1"
                                 Padding="0">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="8"/>
+                                <RoundRectangle CornerRadius="12"/>
                             </Border.StrokeShape>
                             <Entry x:Name="UsernameEntry"
                                    Placeholder="Choisissez un nom d'utilisateur"
-                                   PlaceholderColor="#666666"
-                                   TextColor="White"
+                                   PlaceholderColor="#AAAAAA"
+                                   TextColor="{StaticResource TextPrimary}"
                                    BackgroundColor="Transparent"
-                                   Margin="10,5"
+                                   Margin="16,12"
                                    TextChanged="OnUsernameChanged"/>
                         </Border>
                         <Label x:Name="UsernameErrorLabel"
-                               TextColor="#FF5252"
+                               TextColor="{StaticResource Error}"
                                FontSize="12"
                                IsVisible="False"/>
                     </VerticalStackLayout>

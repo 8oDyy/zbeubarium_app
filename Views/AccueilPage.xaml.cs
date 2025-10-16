@@ -221,7 +221,13 @@ namespace zbeubarium_app.Views
 
         private async void OnOpenChatModal(object? sender, EventArgs e)
         {
-            await Navigation.PushModalAsync(new NavigationPage(new ChatPage(_ai)));
+            var navPage = new NavigationPage(new ChatPage(_ai))
+            {
+                BarBackgroundColor = Colors.Transparent,
+                BarTextColor = Colors.Transparent
+            };
+            NavigationPage.SetHasNavigationBar(navPage, false);
+            await Navigation.PushModalAsync(navPage);
         }
 
         async void OnNavTapped(object? sender, TappedEventArgs e)

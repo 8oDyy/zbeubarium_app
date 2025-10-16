@@ -502,7 +502,13 @@ namespace zbeubarium_app.Views
         private async void OnOpenChatModal(object? sender, EventArgs e)
         {
             var aiService = ServiceHelper.GetService<GitHubAiService>();
-            await Navigation.PushModalAsync(new NavigationPage(new ChatPage(aiService)));
+            var navPage = new NavigationPage(new ChatPage(aiService))
+            {
+                BarBackgroundColor = Colors.Transparent,
+                BarTextColor = Colors.Transparent
+            };
+            NavigationPage.SetHasNavigationBar(navPage, false);
+            await Navigation.PushModalAsync(navPage);
         }
 
         protected override void OnAppearing()

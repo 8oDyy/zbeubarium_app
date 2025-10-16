@@ -56,9 +56,15 @@ namespace zbeubarium_app.Views
         private void OnEntryCompleted(object sender, EventArgs e) => OnSendClicked(sender, e);
 
         private async void OnBackHomeClicked(object sender, EventArgs e)
-            => await Shell.Current.GoToAsync("//AccueilPage");
-
-        private async void OnHistoryClicked(object sender, EventArgs e)
-            => await DisplayAlert("Historique", "Fonctionnalité à venir 🔜", "OK");
+        {
+            try
+            {
+                await Navigation.PopModalAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ChatPage] Erreur fermeture modal: {ex.Message}");
+            }
+        }
     }
 }

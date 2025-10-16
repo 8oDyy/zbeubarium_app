@@ -52,6 +52,7 @@ public partial class LoginPage : ContentPage
         LoadingIndicator.IsRunning = isLoading;
         LoadingIndicator.IsVisible = isLoading;
         LoginButton.IsEnabled = !isLoading;
+        LoginButton.Opacity = isLoading ? 0.5 : 1.0;
         UsernameEntry.IsEnabled = !isLoading;
         PasswordEntry.IsEnabled = !isLoading;
         ErrorLabel.IsVisible = false;
