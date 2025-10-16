@@ -460,6 +460,18 @@ namespace zbeubarium_app.Views
             }
         }
 
+        // Tap sur une carte pour ouvrir les infos
+        private void OnItemTapped(object? sender, TappedEventArgs e)
+        {
+            // Ne pas ouvrir les infos en mode édition
+            if (_isEditMode) return;
+            
+            if (e.Parameter is string plantName)
+            {
+                ItemInfoRequested?.Invoke(plantName);
+            }
+        }
+
         // Actions par item (depuis les boutons de la ligne)
         private void OnItemFavorite(object? sender, EventArgs e)
         {

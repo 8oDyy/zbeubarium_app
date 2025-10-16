@@ -21,6 +21,7 @@ namespace zbeubarium_app.Models
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(ShowDragHandle));
                     OnPropertyChanged(nameof(ShowDeleteButton));
+                    OnPropertyChanged(nameof(ShowChevron));
                 }
             }
         }
@@ -43,6 +44,7 @@ namespace zbeubarium_app.Models
         public bool ShowDragHandle => IsEditMode;
         public bool ShowDeleteButton => IsEditMode;
         public bool ShowFavoriteBadge => IsFavorite && !IsEditMode;
+        public bool ShowChevron => !IsEditMode;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 

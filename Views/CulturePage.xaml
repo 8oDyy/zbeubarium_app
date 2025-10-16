@@ -153,6 +153,7 @@
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" x:Name="ItemBorder">
                                 <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding Name}"/>
                                     <DragGestureRecognizer x:Name="DragGesture" DragStarting="OnDragStarting"/>
                                     <DropGestureRecognizer x:Name="DropGesture" Drop="OnDrop" DragOver="OnDragOver"/>
                                 </Border.GestureRecognizers>
@@ -203,12 +204,6 @@
                                                 CommandParameter="{Binding Name}"
                                                 Clicked="OnMoveDown"
                                                 IsVisible="{Binding ShowDeleteButton}"/>
-                                        
-                                        <!-- Bouton Info (toujours visible) -->
-                                        <Button Text="ℹ️"
-                                                Style="{StaticResource ActionButton}"
-                                                CommandParameter="{Binding Name}"
-                                                Clicked="OnItemInfo"/>
 
                                         <!-- Bouton Supprimer (visible en mode édition) -->
                                         <Button Text="🗑️"
@@ -217,6 +212,13 @@
                                                 CommandParameter="{Binding Name}"
                                                 Clicked="OnItemDelete"
                                                 IsVisible="{Binding ShowDeleteButton}"/>
+                                        
+                                        <!-- Indicateur visuel pour cliquer (visible hors mode édition) -->
+                                        <Label Text="›" 
+                                               FontSize="24"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center"
+                                               IsVisible="{Binding ShowChevron}"/>
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>

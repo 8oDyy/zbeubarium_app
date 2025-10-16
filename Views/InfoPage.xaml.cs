@@ -43,6 +43,11 @@ namespace zbeubarium_app.Views
             _cts?.Cancel();
         }
 
+        private async void OnBackClicked(object? sender, EventArgs e)
+        {
+            await Navigation.PopAsync();
+        }
+
         private static string F(string? value, string fallback) =>
             string.IsNullOrWhiteSpace(value) ? fallback : value!;
 
