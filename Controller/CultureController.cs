@@ -49,29 +49,21 @@ namespace zbeubarium_app.Controllers
 
             // événements existants de ta page
             view.AddRequested += OnAdd;
-            view.RemoveRequested += OnRemove;
-            view.FavoriteRequested += OnFavorite;
             view.ItemFavoriteRequested += OnItemFavorite;
             view.ItemDeleteRequested += OnItemDelete;
+            view.ItemReordered += OnItemsReordered;
 
             // nouveaux / déjà présents côté page
-            view.SearchRequested += OnSearch;     // on désactive pour économiser
-            view.PrevPageRequested += OnPrevPage;   // idem
-            view.NextPageRequested += OnNextPage;   // idem
+            view.SearchRequested += OnSearch;
             view.ItemInfoRequested += name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
 
             _wired = true;
 
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view.ShowItems(_items);
-            _view.SetPageLabel(_items.Count == 0 ? "Aucune culture pour le moment" : "Cultures enregistrées");
-            _view.ShowSelection(null);
-            _view.ShowInfo("Ajoute une culture avec le bouton « + » pour commencer !");
+            // Charger les favoris depuis l'API
+            _ = LoadFavoritesFromApiAsync();
 
             // --- Synchronisation avec le favori global ---
             AppState.FavoriteChanged += OnGlobalFavoriteChanged;
-            UpdateStarsFromAppState();
         }
 
         private void OnGlobalFavoriteChanged(string? _)
@@ -79,20 +71,68 @@ namespace zbeubarium_app.Controllers
             UpdateStarsFromAppState();
         }
 
+        /// <summary>
+        /// Charge les favoris depuis l'API au démarrage
+        /// </summary>
+        private async Task LoadFavoritesFromApiAsync()
+        {
+            try
+            {
+                _view?.ShowLoading(true);
+
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("[Culture] Utilisateur non connecté, pas de chargement API");
+                    _items.Clear();
+                    _view?.ShowItems(_items);
+                    return;
+                }
+
+                // Récupérer les favoris depuis l'API
+                var favorites = await _azureService.GetFavoritesAsync(userId);
+                
+                _items.Clear();
+                foreach (var fav in favorites)
+                {
+                    // Nettoyer le nom (enlever les étoiles si présentes)
+                    var cleanName = fav.Nom_Plante.TrimStart('★', ' ');
+                    _items.Add(cleanName);
+                }
+
+                // Le premier élément est le favori affiché sur la page d'accueil
+                if (_items.Count > 0)
+                {
+                    AppState.FavoriteCulture = _items[0];
+                    System.Diagnostics.Debug.WriteLine($"[Culture] Favori défini: {_items[0]}");
+                }
+
+                _view?.ShowItems(_items);
+                _view?.ShowSelection(null);
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] {_items.Count} favoris chargés depuis l'API");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur chargement favoris: {ex.Message}");
+                _view?.ShowBanner(true, "Impossible de charger les favoris depuis le serveur");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
+        }
 
         public void Detach(CulturePage view)
         {
             if (!_wired) return;
 
             view.AddRequested -= OnAdd;
-            view.RemoveRequested -= OnRemove;
-            view.FavoriteRequested -= OnFavorite;
             view.ItemFavoriteRequested -= OnItemFavorite;
             view.ItemDeleteRequested -= OnItemDelete;
+            view.ItemReordered -= OnItemsReordered;
 
             view.SearchRequested -= OnSearch;
-            view.PrevPageRequested -= OnPrevPage;
-            view.NextPageRequested -= OnNextPage;
             view.ItemInfoRequested -= name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
 
             AppState.FavoriteChanged -= OnGlobalFavoriteChanged;
@@ -102,40 +142,58 @@ namespace zbeubarium_app.Controllers
         }
 
         // =======================
-        // UI locales (0 token)
+        // UI locales + API
         // =======================
-        private void OnAdd(string name)
+        private async void OnAdd(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             var clean = name.Trim().TrimStart('★', ' ');
 
-            AppState.AddCulture(clean);
+            try
+            {
+                _view?.ShowLoading(true);
 
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view?.ShowItems(_items);
-            _view?.SetPageLabel("Cultures enregistrées");
-            _view?.ShowSelection(clean);
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    _view?.ShowBanner(true, "Utilisateur non connecté");
+                    return;
+                }
+
+                // Ajouter dans l'API
+                bool success = await _azureService.AddFavoriteAsync(
+                    userId,
+                    clean,
+                    $"Culture ajoutée le {DateTime.Now:dd/MM/yyyy}",
+                    "https://example.com/plante.jpg"
+                );
+
+                if (!success)
+                {
+                    _view?.ShowBanner(true, "Erreur lors de l'ajout de la plante");
+                    return;
+                }
+
+                // Ajouter localement
+                _items.Add(clean);
+                _view?.ShowItems(_items);
+                _view?.ShowSelection(clean);
+                _view?.ShowBanner(false, $"« {clean} » ajouté avec succès !");
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{clean}' ajoutée");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur ajout: {ex.Message}");
+                _view?.ShowBanner(true, $"Erreur: {ex.Message}");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
         }
 
 
-        private void OnRemove()
-        {
-            if (AppState.Cultures.Count == 0) return;
-            var last = AppState.Cultures.Last();
-            AppState.RemoveCulture(last);
-
-            _items.Clear();
-            _items.AddRange(AppState.Cultures);
-            _view?.ShowItems(_items);
-        }
-
-
-        private void OnFavorite()
-        {
-            if (_items.Count == 0) return;
-            AppState.FavoriteCulture = _items[0].TrimStart('★', ' ');
-        }
 
         private async void OnItemFavorite(string title)
         {
@@ -194,7 +252,7 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // Enlève toutes les étoiles, remets les titres “propres”
+            // Enlève toutes les étoiles, remets les titres "propres"
             for (int i = 0; i < _items.Count; i++)
                 _items[i] = _items[i].Trim().TrimStart('★', ' ');
 
@@ -212,21 +270,109 @@ namespace zbeubarium_app.Controllers
             _view?.ShowItems(_items);
         }
 
-        private void OnItemDelete(string title)
+        /// <summary>
+        /// Gère le réordonnancement des items (drag & drop)
+        /// </summary>
+        private async void OnItemsReordered(List<string> orderedNames)
+        {
+            try
+            {
+                // Mettre à jour la liste locale
+                _items.Clear();
+                _items.AddRange(orderedNames);
+
+                // Le premier élément devient le favori
+                if (orderedNames.Count > 0)
+                {
+                    var newFavorite = orderedNames[0];
+                    AppState.FavoriteCulture = newFavorite;
+
+                    // Mettre à jour dans l'API
+                    var userId = int.Parse(Preferences.Get("user_id", "0"));
+                    if (userId > 0)
+                    {
+                        var current = await _azureService.GetCurrentFavoriteAsync(userId);
+                        if (current != null)
+                        {
+                            await _azureService.DeleteFavoriteAsync(current.Id_Favori);
+                        }
+
+                        await _azureService.AddFavoriteAsync(
+                            userId,
+                            newFavorite,
+                            "Favori mis à jour par réorganisation",
+                            "https://example.com/plante.jpg"
+                        );
+                    }
+                }
+
+                _view?.ShowItems(_items);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur réorganisation: {ex.Message}");
+            }
+        }
+
+        private async void OnItemDelete(string title)
         {
             var normalized = title.TrimStart('★', ' ');
             var idx = _items.FindIndex(x =>
                 string.Equals(x.TrimStart('★', ' '), normalized, StringComparison.OrdinalIgnoreCase));
-
             if (idx < 0) return;
 
-            _items.RemoveAt(idx);
+            try
+            {
+                _view?.ShowLoading(true);
 
-            if (AppState.FavoriteCulture != null &&
-                string.Equals(AppState.FavoriteCulture, normalized, StringComparison.OrdinalIgnoreCase))
-                AppState.FavoriteCulture = null;
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    _view?.ShowBanner(true, "Utilisateur non connecté");
+                    return;
+                }
 
-            _view?.ShowItems(_items);               // ← remplace Render(...)
+                // Récupérer tous les favoris pour trouver l'ID
+                var favorites = await _azureService.GetFavoritesAsync(userId);
+                var favoriteToDelete = favorites.FirstOrDefault(f => 
+                    f.Nom_Plante.Equals(normalized, StringComparison.OrdinalIgnoreCase));
+
+                if (favoriteToDelete == null)
+                {
+                    _view?.ShowBanner(true, "Favori introuvable sur le serveur");
+                    return;
+                }
+
+                // Supprimer de l'API
+                bool success = await _azureService.DeleteFavoriteAsync(favoriteToDelete.Id_Favori);
+
+                if (!success)
+                {
+                    _view?.ShowBanner(true, "Erreur lors de la suppression");
+                    return;
+                }
+
+                // Supprimer localement
+                _items.RemoveAt(idx);
+
+                if (AppState.FavoriteCulture != null &&
+                    string.Equals(AppState.FavoriteCulture, normalized, StringComparison.OrdinalIgnoreCase))
+                    AppState.FavoriteCulture = null;
+
+                _view?.ShowItems(_items);
+                _view?.ShowBanner(false, $"« {normalized} » supprimé avec succès !");
+
+                System.Diagnostics.Debug.WriteLine($"[Culture] Plante '{normalized}' supprimée");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Culture] Erreur suppression: {ex.Message}");
+                _view?.ShowBanner(true, $"Erreur: {ex.Message}");
+            }
+            finally
+            {
+                _view?.ShowLoading(false);
+            }
         }
 
         // =======================
@@ -240,19 +386,6 @@ namespace zbeubarium_app.Controllers
                 "OK");
         }
 
-        private async void OnPrevPage()
-        {
-            if (_view is null) return;
-            await _view.DisplayAlert("Pagination désactivée",
-                "On reste sur la sélection locale pour économiser le quota.", "OK");
-        }
-
-        private async void OnNextPage()
-        {
-            if (_view is null) return;
-            await _view.DisplayAlert("Pagination désactivée",
-                "On reste sur la sélection locale pour économiser le quota.", "OK");
-        }
 
         // =======================
         // Single-flight helper
@@ -324,8 +457,9 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // 2) Navigation vers la page info (c’est elle qui chargera les détails)
-            await _view.Navigation.PushAsync(new InfoPage(id));
+            // 2) Navigation vers la page info (c'est elle qui chargera les détails)
+            var perenualService = _perenualService;
+            await _view.Navigation.PushAsync(new InfoPage(id, perenualService));
         }
 
         // =======================
@@ -338,7 +472,7 @@ namespace zbeubarium_app.Controllers
             try
             {
                 await _view.DisplayAlert("Test contrôleur",
-                    "Le contrôleur répond. Clique sur un item puis « Info » pour tester l’API (per_page=1).",
+                    "Le contrôleur répond. Clique sur un item puis « Info » pour tester l'API (per_page=1).",
                     "OK");
             }
             catch (Exception ex)

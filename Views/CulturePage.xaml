@@ -3,228 +3,314 @@
     x:Class="zbeubarium_app.Views.CulturePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Culture"
+    Title="Mes Cultures"
     Shell.NavBarIsVisible="True"
     NavigationPage.HasNavigationBar="True">
 
-    <!-- Toolbar -->
-    <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Test API" Clicked="OnTestApi"/>
-    </ContentPage.ToolbarItems>
-
-    <!-- ================== RESSOURCES (ultra-sobre) ================== -->
+    <!-- ================== RESSOURCES ================== -->
     <ContentPage.Resources>
         <ResourceDictionary>
-            <Color x:Key="Bg">#FAF7EE</Color>
-            <Color x:Key="Ink">#1F2937</Color>
-            <Color x:Key="Subtle">#6B7280</Color>
-            <Color x:Key="Line">#E6E2D6</Color>
-            <Color x:Key="Pill">#F3EED8</Color>
-            <Color x:Key="Leaf">#3E6A4E</Color>
+            <!-- Couleurs -->
+            <Color x:Key="Primary">#4CAF50</Color>
+            <Color x:Key="PrimaryLight">#81C784</Color>
+            <Color x:Key="PrimaryDark">#388E3C</Color>
+            <Color x:Key="Background">#F5F5F5</Color>
+            <Color x:Key="Surface">#FFFFFF</Color>
+            <Color x:Key="TextPrimary">#212121</Color>
+            <Color x:Key="TextSecondary">#757575</Color>
+            <Color x:Key="Divider">#E0E0E0</Color>
+            <Color x:Key="Error">#F44336</Color>
+            <Color x:Key="Success">#4CAF50</Color>
 
-            <!-- Carte plate (sans Shadow) -->
-            <Style x:Key="CardFlat" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="#FFFFFF"/>
-                <Setter Property="Stroke" Value="{StaticResource Line}"/>
-                <Setter Property="StrokeThickness" Value="1"/>
-                <Setter Property="Padding" Value="14"/>
-                <Setter Property="Margin" Value="6,6"/>
+            <!-- Card avec ombre -->
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Surface}"/>
+                <Setter Property="Stroke" Value="Transparent"/>
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="Padding" Value="16"/>
+                <Setter Property="Margin" Value="16,8"/>
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.1" Radius="8" Offset="0,2"/>
+                    </Setter.Value>
+                </Setter>
                 <Setter Property="StrokeShape">
                     <Setter.Value>
-                        <RoundRectangle CornerRadius="14"/>
+                        <RoundRectangle CornerRadius="12"/>
                     </Setter.Value>
                 </Setter>
             </Style>
 
-            <!-- Ligne d’item + séparateur -->
-            <Style x:Key="Row" TargetType="Grid">
-                <Setter Property="Padding" Value="14,10"/>
-                <Setter Property="ColumnSpacing" Value="8"/>
-            </Style>
-
-            <!-- Boutons d’action discrets -->
-            <Style x:Key="IconBtn" TargetType="Button">
+            <!-- Bouton d'action -->
+            <Style x:Key="ActionButton" TargetType="Button">
                 <Setter Property="BackgroundColor" Value="Transparent"/>
-                <Setter Property="Padding" Value="8,6"/>
-                <Setter Property="CornerRadius" Value="8"/>
-                <Setter Property="FontAttributes" Value="Bold"/>
-                <Setter Property="TextColor" Value="{StaticResource Subtle}"/>
-                <Setter Property="MinimumWidthRequest" Value="42"/>
+                <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="Padding" Value="8"/>
+                <Setter Property="CornerRadius" Value="20"/>
+                <Setter Property="WidthRequest" Value="40"/>
+                <Setter Property="HeightRequest" Value="40"/>
             </Style>
 
-            <!-- Titres / textes -->
-            <Style x:Key="H1" TargetType="Label">
-                <Setter Property="FontSize" Value="22"/>
+            <!-- Titre principal -->
+            <Style x:Key="Title" TargetType="Label">
+                <Setter Property="FontSize" Value="24"/>
                 <Setter Property="FontAttributes" Value="Bold"/>
-                <Setter Property="TextColor" Value="{StaticResource Ink}"/>
-                <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                <Setter Property="TextColor" Value="{StaticResource TextPrimary}"/>
+                <Setter Property="Margin" Value="0,0,0,8"/>
             </Style>
-            <Style x:Key="Muted" TargetType="Label">
-                <Setter Property="FontSize" Value="12"/>
-                <Setter Property="TextColor" Value="{StaticResource Subtle}"/>
+
+            <!-- Sous-titre -->
+            <Style x:Key="Subtitle" TargetType="Label">
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
             </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
     <!-- ================== LAYOUT ================== -->
-    <Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource Bg}">
+    <Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource Background}">
 
         <!-- ======= CONTENU ======= -->
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="14" Padding="16,18">
+            <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
 
-                <!-- Titre -->
-                <Label Text="Tout ce qui est présent dans ton terrarium !" Style="{StaticResource H1}" />
-
-                <!-- Recherche -->
-                <Border Style="{StaticResource CardFlat}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <SearchBar x:Name="SearchBar"
-                                   Placeholder="Rechercher une plante…"
-                                   BackgroundColor="#FFFFFF"
-                                   TextColor="{StaticResource Ink}"
-                                   PlaceholderColor="#9AA3AF"
-                                   Margin="0"
-                                   SearchButtonPressed="OnSearchClicked"/>
-                        <Button Grid.Column="1"
-                                Text="Rechercher"
-                                BackgroundColor="{StaticResource Pill}"
-                                TextColor="{StaticResource Ink}"
-                                Clicked="OnSearchClicked"/>
-                    </Grid>
-                </Border>
-
-                <!-- Bouton Ajouter (conserve x:Name pour ScaleTo dans .cs) -->
-                <Border x:Name="AddButton"
-                        BackgroundColor="{StaticResource Pill}"
-                        Stroke="{StaticResource Line}" StrokeThickness="1"
-                        WidthRequest="48" HeightRequest="48"
-                        HorizontalOptions="Center" VerticalOptions="Center">
-                    <Border.StrokeShape>
-                        <Ellipse/>
-                    </Border.StrokeShape>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnAddClicked"/>
-                    </Border.GestureRecognizers>
-                    <Grid InputTransparent="True">
-                        <Label Text="+" FontSize="22" TextColor="{StaticResource Ink}"
-                               HorizontalOptions="Center" VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
-
-                <!-- Liste (CollectionView) -->
-                <Border Style="{StaticResource CardFlat}">
-                    <CollectionView x:Name="ListView" SelectionMode="None">
-                        <CollectionView.EmptyView>
-                            <Grid Padding="12">
-                                <Label Text="Aucune culture" Style="{StaticResource Muted}" HorizontalTextAlignment="Center"/>
-                            </Grid>
-                        </CollectionView.EmptyView>
-
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Style="{StaticResource Row}">
-                                    <Label Text="{Binding .}" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
-
-                                    <Button Grid.Column="1" Text="★"
-                                            Style="{StaticResource IconBtn}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemFavorite"/>
-
-                                    <Button Grid.Column="2" Text="🗑"
-                                            Style="{StaticResource IconBtn}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemDelete"/>
-
-                                    <Button Grid.Column="3" Text="ℹ️"
-                                            Style="{StaticResource IconBtn}"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnItemInfo"/>
-
-                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" BackgroundColor="{StaticResource Line}"
-                                             VerticalOptions="End" Margin="0,10,0,0"/>
-                                </Grid>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </Border>
-
-                <!-- Sélection actuelle -->
-                <Border Style="{StaticResource CardFlat}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Sélection actuelle" FontAttributes="Bold" TextColor="{StaticResource Ink}"/>
-                        <Label x:Name="SelectedLabel" Text="Aucune sélection" Style="{StaticResource Muted}"/>
+                <!-- Header avec bouton Modifier -->
+                <Grid Margin="16,0,16,16" ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="Mes Cultures" Style="{StaticResource Title}"/>
+                        <Label Text="Gérez vos plantes du terrarium" Style="{StaticResource Subtitle}"/>
                     </VerticalStackLayout>
-                </Border>
-
-                <!-- Informations de culture -->
-                <Border Style="{StaticResource CardFlat}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Informations de culture" FontAttributes="Bold" TextColor="{StaticResource Ink}"/>
-                        <Label x:Name="DetailsLabel" LineBreakMode="WordWrap" Style="{StaticResource Muted}"
-                               Text="Clique sur « ℹ️ » après avoir choisi une culture."/>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Pagination -->
-                <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
-                    <Button Text="◀" Clicked="OnPrevClicked"
-                            BackgroundColor="{StaticResource Pill}" TextColor="{StaticResource Ink}" />
-                    <Label x:Name="PageLabel" Grid.Column="1"
-                           HorizontalOptions="Center" VerticalOptions="Center"
-                           Style="{StaticResource Muted}"/>
-                    <Button Grid.Column="2" Text="▶" Clicked="OnNextClicked"
-                            BackgroundColor="{StaticResource Pill}" TextColor="{StaticResource Ink}" />
+                    
+                    <Button x:Name="EditButton" 
+                            Grid.Column="1"
+                            Text="Modifier"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            CornerRadius="20"
+                            Padding="16,8"
+                            VerticalOptions="Center"
+                            Clicked="OnEditModeToggle"/>
                 </Grid>
 
-                <!-- Bandeau info/erreur (lié à ShowBanner / OnBannerClose) -->
-                <Border x:Name="Banner" IsVisible="False"
-                        BackgroundColor="#F1FBF3" StrokeThickness="1" Stroke="#D7F0DB" Padding="10"
-                        Margin="6,0">
+                <!-- Barre d'ajout avec autocomplétion -->
+                <Border Style="{StaticResource Card}" BackgroundColor="#E8F5E9">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="➕ Ajouter une plante" 
+                               FontSize="14" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+                        
+                        <Entry x:Name="SearchBar"
+                               Placeholder="Tapez pour rechercher (ex: Tomato, Basil...)"
+                               BackgroundColor="White"
+                               TextColor="{StaticResource TextPrimary}"
+                               PlaceholderColor="{StaticResource TextSecondary}"
+                               TextChanged="OnSearchTextChanged"
+                               Completed="OnSearchCompleted"/>
+                        
+                        <!-- Liste de suggestions (autocomplétion) -->
+                        <CollectionView x:Name="SuggestionsView" 
+                                        IsVisible="False"
+                                        MaximumHeightRequest="200"
+                                        SelectionMode="Single"
+                                        SelectionChanged="OnSuggestionSelected">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="White" Padding="12,8" Margin="0,2">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="6"/>
+                                        </Border.StrokeShape>
+                                        <Label Text="{Binding .}" 
+                                               TextColor="{StaticResource TextPrimary}"
+                                               FontSize="14"/>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Liste des cultures -->
+                <CollectionView x:Name="ListView" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center" Padding="20">
+                                <Label Text="🌱" FontSize="48" HorizontalOptions="Center"/>
+                                <Label Text="Aucune culture" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       HorizontalTextAlignment="Center"/>
+                                <Label Text="Ajoutez votre première plante avec le bouton +" 
+                                       Style="{StaticResource Subtitle}"
+                                       HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" x:Name="ItemBorder">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding Name}"/>
+                                    <DragGestureRecognizer x:Name="DragGesture" DragStarting="OnDragStarting"/>
+                                    <DropGestureRecognizer x:Name="DropGesture" Drop="OnDrop" DragOver="OnDragOver"/>
+                                </Border.GestureRecognizers>
+                                
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                                    <!-- Poignée de drag (visible en mode édition) -->
+                                    <Label Grid.Column="0"
+                                           Text="☰" 
+                                           FontSize="24"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center"
+                                           IsVisible="{Binding ShowDragHandle}"/>
+                                    
+                                    <!-- Badge position (1er = favori) -->
+                                    <Border Grid.Column="1" 
+                                            BackgroundColor="{StaticResource Primary}"
+                                            WidthRequest="32" HeightRequest="32"
+                                            VerticalOptions="Center"
+                                            IsVisible="{Binding ShowFavoriteBadge}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="16"/>
+                                        </Border.StrokeShape>
+                                        <Label Text="⭐" FontSize="16" 
+                                               TextColor="White"
+                                               HorizontalOptions="Center" 
+                                               VerticalOptions="Center"/>
+                                    </Border>
+
+                                    <!-- Nom de la plante -->
+                                    <Label Grid.Column="2" 
+                                           Text="{Binding Name}" 
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextPrimary}" 
+                                           VerticalOptions="Center"/>
+
+                                    <!-- Boutons d'action -->
+                                    <HorizontalStackLayout Grid.Column="3" Spacing="4">
+                                        <!-- Boutons de réorganisation (visibles en mode édition) -->
+                                        <Button Text="↑"
+                                                Style="{StaticResource ActionButton}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnMoveUp"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                        
+                                        <Button Text="↓"
+                                                Style="{StaticResource ActionButton}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnMoveDown"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+
+                                        <!-- Bouton Supprimer (visible en mode édition) -->
+                                        <Button Text="🗑️"
+                                                Style="{StaticResource ActionButton}"
+                                                TextColor="{StaticResource Error}"
+                                                CommandParameter="{Binding Name}"
+                                                Clicked="OnItemDelete"
+                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                        
+                                        <!-- Indicateur visuel pour cliquer (visible hors mode édition) -->
+                                        <Label Text="›" 
+                                               FontSize="24"
+                                               TextColor="{StaticResource TextSecondary}"
+                                               VerticalOptions="Center"
+                                               IsVisible="{Binding ShowChevron}"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Bandeau info/erreur -->
+                <Border x:Name="Banner" IsVisible="False" Margin="16,8">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12"/>
                     </Border.StrokeShape>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                        <Label Text="●" TextColor="{StaticResource Leaf}" VerticalOptions="Center"/>
-                        <Label x:Name="BannerText" TextColor="{StaticResource Leaf}" VerticalOptions="Center"/>
-                        <Button Text="OK" Clicked="OnBannerClose" BackgroundColor="Transparent" TextColor="{StaticResource Leaf}"/>
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Opacity="0.1" Radius="8" Offset="0,2"/>
+                    </Border.Shadow>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16">
+                        <Label Text="ℹ️" FontSize="20" VerticalOptions="Center"/>
+                        <Label x:Name="BannerText" 
+                               Grid.Column="1"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+                        <Button Grid.Column="2" 
+                                Text="✕" 
+                                Clicked="OnBannerClose" 
+                                BackgroundColor="Transparent" 
+                                FontSize="18"
+                                Padding="8"/>
                     </Grid>
                 </Border>
 
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- ======= NAV BAS (tap gestures, comme ton .cs) ======= -->
-        <Grid Grid.Row="1" Padding="12,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <!-- ======= BOTTOM NAVIGATION ======= -->
+        <Border Grid.Row="1" 
+                BackgroundColor="{StaticResource Surface}" 
+                StrokeThickness="0"
+                Padding="0,8,0,16">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.1" Radius="8" Offset="0,-2"/>
+            </Border.Shadow>
+            
+            <Grid ColumnDefinitions="*,*,*">
+                <!-- Actions -->
+                <Border x:Name="TabActions" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="⚡" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Label Text="Actions" 
+                               FontSize="12" 
+                               TextColor="{StaticResource TextSecondary}"
+                               HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border StrokeThickness="0" BackgroundColor="Transparent">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
-                </Border.GestureRecognizers>
-                <Label Text="Actions" HorizontalTextAlignment="Center" TextColor="{StaticResource Ink}" />
-            </Border>
+                <!-- Accueil -->
+                <Border x:Name="TabAccueil" Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="🏠" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Label Text="Accueil" 
+                               FontSize="12" 
+                               TextColor="{StaticResource TextSecondary}"
+                               HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
-                </Border.GestureRecognizers>
-                <Label Text="Accueil" HorizontalTextAlignment="Center" TextColor="{StaticResource Ink}" />
-            </Border>
-
-            <Border Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
-                </Border.GestureRecognizers>
-                <Grid>
-                    <Label Text="Culture" HorizontalTextAlignment="Center" TextColor="{StaticResource Ink}" />
-                    <BoxView HeightRequest="2" BackgroundColor="{StaticResource Ink}" VerticalOptions="End" Opacity="0.25"/>
-                </Grid>
-            </Border>
-        </Grid>
+                <!-- Culture (actif) -->
+                <Border x:Name="TabCulture" Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="🌿" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Label Text="Culture" 
+                               FontSize="12" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"
+                               HorizontalTextAlignment="Center"/>
+                        <BoxView HeightRequest="3" 
+                                 BackgroundColor="{StaticResource Primary}" 
+                                 WidthRequest="40"
+                                 CornerRadius="1.5"
+                                 HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
     </Grid>
 </ContentPage>

@@ -11,7 +11,6 @@ namespace zbeubarium_app.Services
     {
         private readonly HttpClient _http;
         private readonly AuthService _authService;
-        private const string BaseUrl = Secret.MqttHost;
 
         private static readonly JsonSerializerOptions _json = new()
         {
@@ -56,7 +55,7 @@ namespace zbeubarium_app.Services
         public async Task<List<FavoriteItem>> GetFavoritesAsync(int userId)
         {
             await AddAuthHeaderAsync();
-            var url = $"{BaseUrl}/getfavbyuserid?id_user={userId}";
+            var url = $"/getfavbyuserid?id_user={userId}";
             Log($"GET {url}");
 
             try
@@ -90,7 +89,7 @@ namespace zbeubarium_app.Services
         public async Task<bool> AddFavoriteAsync(int userId, string nom, string description, string imageUrl)
         {
             await AddAuthHeaderAsync();
-            var url = $"{BaseUrl}/addfavoris";
+            var url = "/addfavoris";
 
             var body = new
             {
@@ -127,7 +126,7 @@ namespace zbeubarium_app.Services
         public async Task<bool> DeleteFavoriteAsync(int idFavori)
         {
             await AddAuthHeaderAsync();
-            var url = $"{BaseUrl}/deletefavoris";
+            var url = "/deletefavoris";
             var body = new { id_favori = idFavori };
             var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
@@ -156,7 +155,7 @@ namespace zbeubarium_app.Services
         public async Task<FavoriteItem?> GetCurrentFavoriteAsync(int userId)
         {
             await AddAuthHeaderAsync();
-            var url = $"{BaseUrl}/getfavbyuserid?id_user={userId}";
+            var url = $"/getfavbyuserid?id_user={userId}";
             var response = await _http.GetAsync(url);
             if (!response.IsSuccessStatusCode) return null;
 
@@ -174,21 +173,32 @@ namespace zbeubarium_app.Services
         }
     }
 
-    // Modèle pour les favoris renvoyés par l’API
+    // Modèle pour les favoris renvoyés par l'API
     public class FavoriteItem
     {
+        [System.Text.Json.Serialization.JsonPropertyName("id_favori")]
         public int Id_Favori { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("id_user")]
         public int Id_User { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("nom_plante")]
         public string Nom_Plante { get; set; } = string.Empty;
+        
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string? Description { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("image_url")]
         public string? Image_Url { get; set; }
-        public DateTime? Date_Ajout { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("date_ajout")]
+        public string? Date_Ajout { get; set; }
     }
 
     public class ApiBoolResponse
     {
+        [System.Text.Json.Serialization.JsonPropertyName("success")]
         public bool Success { get; set; }
-        public string? Error { get; set; }
     }
 
 }
