@@ -262,23 +262,9 @@
                 <Shadow Brush="Black" Opacity="0.1" Radius="8" Offset="0,-2"/>
             </Border.Shadow>
             
-            <Grid ColumnDefinitions="*,*,*">
-                <!-- Actions -->
-                <Border x:Name="TabActions" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="actions"/>
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="⚡" FontSize="24" HorizontalTextAlignment="Center"/>
-                        <Label Text="Actions" 
-                               FontSize="12" 
-                               TextColor="{StaticResource TextSecondary}"
-                               HorizontalTextAlignment="Center"/>
-                    </VerticalStackLayout>
-                </Border>
-
+            <Grid ColumnDefinitions="*,*">
                 <!-- Accueil -->
-                <Border x:Name="TabAccueil" Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                <Border x:Name="TabAccueil" Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="accueil"/>
                     </Border.GestureRecognizers>
@@ -292,12 +278,12 @@
                 </Border>
 
                 <!-- Culture (actif) -->
-                <Border x:Name="TabCulture" Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
+                <Border x:Name="TabCulture" Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="8">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNavTapped" CommandParameter="culture"/>
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="🌿" FontSize="24" HorizontalTextAlignment="Center"/>
+                        <Label Text="🌱" FontSize="24" HorizontalTextAlignment="Center"/>
                         <Label Text="Culture" 
                                FontSize="12" 
                                FontAttributes="Bold"

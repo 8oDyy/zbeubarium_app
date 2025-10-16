@@ -7,7 +7,6 @@
 
     <Shell.TabBarIsVisible>false</Shell.TabBarIsVisible>
 
-    <ShellContent Route="actions"  ContentTemplate="{DataTemplate views:ActionsPage}" />
     <ShellContent Route="accueil"  ContentTemplate="{DataTemplate views:AccueilPage}" />
     <ShellContent Route="culture"  ContentTemplate="{DataTemplate views:CulturePage}" />
     <ShellContent Route="chat"     ContentTemplate="{DataTemplate views:ChatPage}" />

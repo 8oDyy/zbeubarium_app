@@ -2,6 +2,7 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.ApplicationModel; // MainThread
 using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using zbeubarium_app.Services;
 using zbeubarium_app.Helpers; // ServiceHelper
 
@@ -17,6 +18,18 @@ namespace zbeubarium_app.Views
         private bool _isSubscribed;
 
         private static readonly CultureInfo Ui = CultureInfo.GetCultureInfo("fr-FR");
+
+        // Contrôles MQTT (Actions)
+        private const string RelayStateTopic = "pico2w/state/relay";
+        private const string CmdTopic = "pico2w/relay/cmd";
+        private const string PumpOnCmd = "on1";
+        private const string PumpOffCmd = "off1";
+        private const string LightOnCmd = "on2";
+        private const string LightOffCmd = "off2";
+        private const string AllOnCmd = "on";
+        private const string AllOffCmd = "off";
+        
+        private bool _pumpIsOn, _lightIsOn, _allIsOn;
 
         public AccueilPage()
         {
@@ -62,9 +75,14 @@ namespace zbeubarium_app.Views
                 else if (topic == "pico2w/state/soil")
                 {
                     UpdateSoilData(payload);
-                }                else if (topic == "pico2w/state/ldr" || topic == "pico2w/state/light")
+                }
+                else if (topic == "pico2w/state/ldr" || topic == "pico2w/state/light")
                 {
                     UpdateLightData(payload);
+                }
+                else if (topic == RelayStateTopic)
+                {
+                    UpdateRelayState(payload);
                 }
             }
             catch (Exception ex)
@@ -215,7 +233,89 @@ namespace zbeubarium_app.Views
 
         void SetSelected(string route)
         {
-            NavigationHelper.SetSelectedTab(TabActions, TabAccueil, TabCulture, route);
+            NavigationHelper.SetSelectedTab(null, TabAccueil, TabCulture, route);
+        }
+
+        // ==================== CONTRÔLES MQTT ====================
+
+        private async void OnToggleWaterTapped(object? sender, EventArgs e)
+        {
+            _pumpIsOn = !_pumpIsOn;
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (WaterStateLabel != null) WaterStateLabel.Text = _pumpIsOn ? "ON" : "OFF";
+            });
+            await PublishCommandAsync(_pumpIsOn ? PumpOnCmd : PumpOffCmd);
+        }
+
+        private async void OnToggleLightTapped(object? sender, EventArgs e)
+        {
+            _lightIsOn = !_lightIsOn;
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (LightStateLabel != null) LightStateLabel.Text = _lightIsOn ? "ON" : "OFF";
+            });
+            await PublishCommandAsync(_lightIsOn ? LightOnCmd : LightOffCmd);
+        }
+
+        private async void OnToggleAllTapped(object? sender, EventArgs e)
+        {
+            _allIsOn = !_allIsOn;
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (AllStateLabel != null) AllStateLabel.Text = _allIsOn ? "ON" : "OFF";
+            });
+            await PublishCommandAsync(_allIsOn ? AllOnCmd : AllOffCmd);
+
+            _pumpIsOn = _allIsOn;
+            _lightIsOn = _allIsOn;
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (WaterStateLabel != null) WaterStateLabel.Text = _pumpIsOn ? "ON" : "OFF";
+                if (LightStateLabel != null) LightStateLabel.Text = _lightIsOn ? "ON" : "OFF";
+            });
+        }
+
+        private async Task PublishCommandAsync(string command)
+        {
+            try
+            {
+                await _mqtt.PublishAsync(CmdTopic, command);
+                System.Diagnostics.Debug.WriteLine($"📤 {CmdTopic} <= {command}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MQTT Publish ERROR] {ex.Message}");
+            }
+        }
+
+        private void UpdateRelayState(string json)
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                bool rel1 = root.TryGetProperty("rel1", out var p1) &&
+                            (p1.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False) && p1.GetBoolean();
+                bool rel2 = root.TryGetProperty("rel2", out var p2) &&
+                            (p2.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False) && p2.GetBoolean();
+
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    _pumpIsOn = rel1;
+                    _lightIsOn = rel2;
+                    _allIsOn = rel1 && rel2;
+
+                    if (WaterStateLabel != null) WaterStateLabel.Text = _pumpIsOn ? "ON" : "OFF";
+                    if (LightStateLabel != null) LightStateLabel.Text = _lightIsOn ? "ON" : "OFF";
+                    if (AllStateLabel != null) AllStateLabel.Text = _allIsOn ? "ON" : "OFF";
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[UpdateRelayState ERROR] {ex.Message}");
+            }
         }
     }
 }

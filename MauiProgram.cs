@@ -81,7 +81,6 @@ namespace zbeubarium_app
 
             // --- Pages ---
             builder.Services.AddSingleton<AccueilPage>();
-            builder.Services.AddSingleton<ActionsPage>();
             builder.Services.AddSingleton<CulturePage>();
             builder.Services.AddTransient<InfoPage>();
             builder.Services.AddTransient<ChatPage>();

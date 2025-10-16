@@ -10,10 +10,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Resources/Images/logo_clair.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Resources/Images/logo_fonce.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AppShell.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/AppShell.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Helpers/NavigationHelper.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Helpers/NavigationHelper.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MauiProgram.cs" beforeDir="false" afterPath="$PROJECT_DIR$/MauiProgram.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/ActionsPage.xaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/ActionsPage.xaml.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

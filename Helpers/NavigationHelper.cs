@@ -11,13 +11,13 @@ namespace zbeubarium_app.Helpers
         /// Met à jour la sélection visuelle de la bottom bar
         /// </summary>
         public static void SetSelectedTab(
-            Border tabActions, 
+            Border? tabActions, 
             Border tabAccueil, 
             Border tabCulture, 
             string route)
         {
             // Réinitialiser tous les onglets
-            tabActions.BackgroundColor = Colors.Transparent;
+            if (tabActions != null) tabActions.BackgroundColor = Colors.Transparent;
             tabAccueil.BackgroundColor = Colors.Transparent;
             tabCulture.BackgroundColor = Colors.Transparent;
 
@@ -26,7 +26,7 @@ namespace zbeubarium_app.Helpers
             switch (route.ToLowerInvariant())
             {
                 case "actions":
-                    tabActions.BackgroundColor = selected;
+                    if (tabActions != null) tabActions.BackgroundColor = selected;
                     break;
                 case "culture":
                     tabCulture.BackgroundColor = selected;
