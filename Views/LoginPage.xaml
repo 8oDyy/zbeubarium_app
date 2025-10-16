@@ -25,7 +25,8 @@
             <Image Source="logo_title.png"
                    HeightRequest="160"
                    Aspect="AspectFit"
-                   HorizontalOptions="Center"/>
+                   HorizontalOptions="Center"
+                   Margin="0,-60,0,0"/>
 
             <!-- Carte de login -->
             <Border BackgroundColor="{StaticResource Surface}"
