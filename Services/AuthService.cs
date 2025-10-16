@@ -48,8 +48,13 @@ public class AuthService
     {
         try
         {
-            username = (username ?? "alex").Trim();
-            password = (password ?? "caca1234");
+            username = username?.Trim() ?? string.Empty;
+            password = password ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                return new LoginResponse { Success = false, Message = "Identifiants requis" };
+            }
 
             System.Diagnostics.Debug.WriteLine($"[Auth] Tentative login pour '{username}'");
 
@@ -210,80 +215,6 @@ public class AuthService
         catch { return (false, null); }
     }
 
-    private async Task DebugListUsersAsync()
-    {
-        try
-        {
-            var adminToken = await GetAdminTokenAsync();
-            if (string.IsNullOrEmpty(adminToken))
-            {
-                System.Diagnostics.Debug.WriteLine("[Auth] ⚠️ Pas de token admin pour /getalllogin");
-                return;
-            }
-
-            var req = new HttpRequestMessage(HttpMethod.Get, $"{API_BASE_URL}/getalllogin");
-            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", adminToken);
-            var resp = await _httpClient.SendAsync(req);
-            var txt = await resp.Content.ReadAsStringAsync();
-
-            System.Diagnostics.Debug.WriteLine($"[Auth] GET /getalllogin → {(int)resp.StatusCode} {resp.ReasonPhrase}");
-            System.Diagnostics.Debug.WriteLine($"[Auth] users body: {txt}");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[Auth] DebugListUsers EX: {ex.Message}");
-        }
-    }
-
-
-    private async Task<(bool ok, string? token)> TryLoginFormAsync(string baseUrl, string username, string password)
-    {
-        var url = $"{baseUrl}/login";
-        var form = new FormUrlEncodedContent(new[]
-        {
-        new KeyValuePair<string,string>("username", username),
-        new KeyValuePair<string,string>("password", password),
-    });
-
-        System.Diagnostics.Debug.WriteLine($"[Auth] POST FORM {url}");
-        var resp = await _httpClient.PostAsync(url, form);
-        var txt = await resp.Content.ReadAsStringAsync();
-        System.Diagnostics.Debug.WriteLine($"[Auth] /login(FORM) → {(int)resp.StatusCode} {resp.ReasonPhrase}");
-        System.Diagnostics.Debug.WriteLine($"[Auth] body(FORM): {txt}");
-
-        if (!resp.IsSuccessStatusCode) return (false, null);
-
-        try
-        {
-            var obj = JsonSerializer.Deserialize<ApiLoginResponse>(txt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            return (!string.IsNullOrEmpty(obj?.Token), obj?.Token);
-        }
-        catch { return (false, null); }
-    }
-
-    private async Task<(bool ok, string? token)> TryLoginJsonAsync(string baseUrl, string username, string password)
-    {
-        var url = $"{baseUrl}/login";
-        var body = new { username, password };
-        var json = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
-
-        System.Diagnostics.Debug.WriteLine($"[Auth] POST JSON {url}");
-        System.Diagnostics.Debug.WriteLine($"[Auth] JSON Body: {JsonSerializer.Serialize(body)}");
-
-        var resp = await _httpClient.PostAsync(url, json);
-        var txt = await resp.Content.ReadAsStringAsync();
-        System.Diagnostics.Debug.WriteLine($"[Auth] /login(JSON) → {(int)resp.StatusCode} {resp.ReasonPhrase}");
-        System.Diagnostics.Debug.WriteLine($"[Auth] body(JSON): {txt}");
-
-        if (!resp.IsSuccessStatusCode) return (false, null);
-
-        try
-        {
-            var obj = JsonSerializer.Deserialize<ApiLoginResponse>(txt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            return (!string.IsNullOrEmpty(obj?.Token), obj?.Token);
-        }
-        catch { return (false, null); }
-    }
 
 
     /// <summary>

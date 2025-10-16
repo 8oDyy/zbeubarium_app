@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using zbeubarium_app.Models;
@@ -26,8 +26,8 @@ public sealed class PerenualApiService
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         _apiKey = apiKey
-                  ?? Environment.GetEnvironmentVariable("sk-BmzB68ec9c7fb42b512872")
-                  ?? throw new InvalidOperationException("Clé Perenual manquante (PERENUAL_KEY).");
+                  ?? Environment.GetEnvironmentVariable("PERENUAL_KEY")
+                  ?? throw new InvalidOperationException("Clé Perenual manquante. Configurez PERENUAL_KEY dans les variables d'environnement.");
     }
 
     public async Task<SpeciesListResponse> GetSpeciesListAsync(string? query = null, int page = 1, string? order = null)

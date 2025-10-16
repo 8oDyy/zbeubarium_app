@@ -157,7 +157,7 @@ public class AuthController
     {
         try
         {
-            var token = Preferences.Get("auth_token", string.Empty);
+            var token = Preferences.Get("user_jwt", string.Empty);
             if (string.IsNullOrEmpty(token))
                 return false;
 

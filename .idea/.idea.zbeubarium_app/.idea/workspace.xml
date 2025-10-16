@@ -9,29 +9,21 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7b9bcc13-abff-4c5e-9094-51f4896b313b" name="Changes" comment="">
+    <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/API_EXAMPLE.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/API_REGISTER.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/App.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/App.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Controller/AuthController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controller/AuthController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/FRAME_OBSOLETE_RESOLU.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/GUIDE_COMPLET_INSCRIPTION.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/INSTALLATION_LOGIN.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/INTEGRATION_API_ALWAYSDATA.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Models/User.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/User.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/RESUME_CONFIGURATION.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/RESUME_MODIFICATIONS_API.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/AuthService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/TEST_API.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="DpaMonitoringSettings">
-    <option name="firstShow" value="false" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
@@ -41,105 +33,29 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;,
-    &quot;assignee&quot;: &quot;8oDyy&quot;
-  }
-}</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/alexdhh/zbeubarium_app.git&quot;,
-    &quot;accountId&quot;: &quot;cdd4673e-e769-4b0b-b1d1-6aafc07980b8&quot;
-  }
-}</component>
-  <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Views/RegisterPage.xaml.cs" root0="FORCE_HIGHLIGHTING" />
-  </component>
-  <component name="ProblemsViewState">
-    <option name="selectedTabId" value="SWEA" />
-  </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 7
-}</component>
-  <component name="ProjectId" id="33VSPbeH3jmzPU1HRXOQnnYRHdd" />
-  <component name="ProjectViewState">
-    <option name="hideEmptyMiddlePackages" value="true" />
-    <option name="showLibraryContents" value="true" />
-  </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "feat/login",
-    "iOS.zbeubarium_app.executor": "Run",
-    "macOS.zbeubarium_app.executor": "Debug",
+    "git-widget-placeholder": "dev2",
+    "macOS.MacOs.executor": "Debug",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+    "node.js.selected.package.tslint": "(autodetect)"
   }
 }]]></component>
-  <component name="RunManager" selected="macOS.zbeubarium_app">
-    <configuration name="zbeubarium_app: Windows Machine" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
-      <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
-      <option name="LAUNCH_PROFILE_TFM" value="net9.0-android" />
-      <option name="LAUNCH_PROFILE_NAME" value="Windows Machine" />
-      <option name="USE_EXTERNAL_CONSOLE" value="0" />
-      <option name="USE_MONO" value="0" />
-      <option name="RUNTIME_ARGUMENTS" value="" />
-      <option name="GENERATE_APPLICATIONHOST_CONFIG" value="1" />
-      <option name="SHOW_IIS_EXPRESS_OUTPUT" value="0" />
-      <option name="SEND_DEBUG_REQUEST" value="1" />
-      <option name="ADDITIONAL_IIS_EXPRESS_ARGUMENTS" value="" />
-      <method v="2">
-        <option name="Build" />
-      </method>
-    </configuration>
-    <configuration name="zbeubarium_app" type="XamarinIOSProject" factoryName="Xamarin.iOS">
+  <component name="RunManager">
+    <configuration name="MacOs" type="XamarinMacProject" factoryName="Xamarin.Mac">
       <option name="PROJECT_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
       <option name="PROGRAM_PARAMETERS" value="" />
-      <option name="IS_PASS_PARENT_ENVS" value="false" />
-      <option name="EXTRA_MLAUNCH_PARAMETERS" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="zbeubarium_app" type="XamarinMacProject" factoryName="Xamarin.Mac">
-      <option name="PROJECT_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
-      <option name="PROGRAM_PARAMETERS" value="" />
-      <option name="WORKING_DIRECTORY" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/bin/Debug/net9.0-maccatalyst/maccatalyst-arm64" />
       <option name="PASS_PARENT_ENVS_MAC" value="1" />
       <method v="2">
         <option name="Build" />
       </method>
     </configuration>
   </component>
-  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
-    <task active="true" id="Default" summary="Default task">
-      <changelist id="7b9bcc13-abff-4c5e-9094-51f4896b313b" name="Changes" comment="" />
-      <created>1759400724342</created>
-      <option name="number" value="Default" />
-      <option name="presentableId" value="Default" />
-      <updated>1759400724342</updated>
-      <workItem from="1759400726741" duration="2315000" />
-      <workItem from="1759731524570" duration="584000" />
-      <workItem from="1759732113506" duration="41000" />
-      <workItem from="1759732178635" duration="1004000" />
-      <workItem from="1759735529505" duration="767000" />
-      <workItem from="1759740140784" duration="553000" />
-      <workItem from="1759742310048" duration="11000" />
-      <workItem from="1759742570055" duration="1206000" />
-      <workItem from="1759743795061" duration="8655000" />
-    </task>
     <servers />
   </component>
-  <component name="TypeScriptGeneratedFilesManager">
-    <option name="version" value="3" />
-  </component>
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
-  <component name="VcsManagerConfiguration">
-    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-  </component>
 </project>
