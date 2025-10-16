@@ -1,46 +1,26 @@
-using Microsoft.Maui.ApplicationModel; // MainThread
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
 using zbeubarium_app.Controllers;
-using zbeubarium_app.Models;
 using zbeubarium_app.Services;
 using zbeubarium_app.Helpers;
+using zbeubarium_app.Models;
 
 namespace zbeubarium_app.Views
 {
     public partial class CulturePage : ContentPage
     {
-        // === Événements consommés par le contrôleur (hérités de ta version) ===
+        // Événements pour le contrôleur
         public event Action<string>? AddRequested;
-        public event Action? RemoveRequested;
-        public event Action? FavoriteRequested; // étoile globale (si tu l’utilises encore)
-
-        // Événements par item
-        public event Action<string>? ItemFavoriteRequested;
         public event Action<string>? ItemDeleteRequested;
         public event Action<string>? ItemInfoRequested;
-        public event Action<List<string>>? ItemReordered;
-
-        // Recherche + pagination API (Perenual/ton backend)
-        public event Action<string?>? SearchRequested;
-        public event Action? PrevPageRequested;
-        public event Action? NextPageRequested;
 
         private CultureController? _controller;
         private bool _isAttached;
-
-        // Sélection courante
-        private string? _currentSelection;
         
-        // Mode édition
-        private bool _isEditMode = false;
-        
-        // Collection observable pour le drag & drop
+        // Collection des plantes
         private ObservableCollection<PlantItem> _plantItems = new();
 
         // Liste complète des plantes disponibles
@@ -104,10 +84,7 @@ namespace zbeubarium_app.Views
 
         public void ShowSelection(string? name)
         {
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                _currentSelection = name;
-            });
+            // Pas besoin de sélection pour l'instant
         }
 
         public void ShowItems(IEnumerable<string> items)
@@ -116,82 +93,20 @@ namespace zbeubarium_app.Views
             {
                 var itemsList = items?.ToList() ?? new List<string>();
                 
-                // Si la collection est vide, on l'initialise
-                if (_plantItems.Count == 0 && itemsList.Count > 0)
+                // Reconstruire la liste complète
+                _plantItems.Clear();
+                foreach (var name in itemsList)
                 {
-                    for (int i = 0; i < itemsList.Count; i++)
-                    {
-                        _plantItems.Add(new PlantItem
-                        {
-                            Name = itemsList[i],
-                            IsEditMode = _isEditMode
-                        });
-                    }
-                    
-                    if (ListView.ItemsSource == null)
-                    {
-                        ListView.ItemsSource = _plantItems;
-                    }
-                }
-                else
-                {
-                    // Mise à jour intelligente : ajouter/supprimer uniquement ce qui a changé
-                    var currentNames = _plantItems.Select(p => p.Name).ToList();
-                    var newNames = itemsList;
-                    
-                    // Supprimer les items qui n'existent plus
-                    for (int i = _plantItems.Count - 1; i >= 0; i--)
-                    {
-                        if (!newNames.Contains(_plantItems[i].Name))
-                        {
-                            _plantItems.RemoveAt(i);
-                        }
-                    }
-                    
-                    // Ajouter les nouveaux items
-                    foreach (var name in newNames)
-                    {
-                        if (!currentNames.Contains(name))
-                        {
-                            _plantItems.Add(new PlantItem
-                            {
-                                Name = name,
-                                IsEditMode = _isEditMode
-                            });
-                        }
-                    }
-                    
-                    // Réorganiser si nécessaire
-                    for (int i = 0; i < newNames.Count && i < _plantItems.Count; i++)
-                    {
-                        var targetIndex = _plantItems.ToList().FindIndex(p => p.Name == newNames[i]);
-                        if (targetIndex != -1 && targetIndex != i)
-                        {
-                            var item = _plantItems[targetIndex];
-                            _plantItems.RemoveAt(targetIndex);
-                            _plantItems.Insert(i, item);
-                        }
-                    }
+                    _plantItems.Add(new PlantItem { Name = name });
                 }
                 
-                UpdateEditModeUI();
+                if (ListView.ItemsSource == null)
+                {
+                    ListView.ItemsSource = _plantItems;
+                }
             });
         }
         
-        /// <summary>
-        /// Met à jour l'UI selon le mode édition
-        /// </summary>
-        private void UpdateEditModeUI()
-        {
-            // Mettre à jour le bouton Modifier/Terminer
-            if (EditButton != null)
-            {
-                EditButton.Text = _isEditMode ? "Terminer" : "Modifier";
-                EditButton.BackgroundColor = _isEditMode 
-                    ? Color.FromArgb("#F44336") 
-                    : Color.FromArgb("#4CAF50");
-            }
-        }
 
         // Bandeau info/erreur
         public void ShowBanner(bool isError, string message)
@@ -214,72 +129,6 @@ namespace zbeubarium_app.Views
         }
 
         // ======================= Handlers UI =======================
-
-        // Basculer le mode édition
-        private void OnEditModeToggle(object? sender, EventArgs e)
-        {
-            _isEditMode = !_isEditMode;
-            
-            // Mettre à jour tous les items
-            foreach (var item in _plantItems)
-            {
-                item.IsEditMode = _isEditMode;
-            }
-            
-            UpdateEditModeUI();
-            
-            ShowBanner(false, _isEditMode 
-                ? "Mode édition activé. Utilisez ↑↓ pour réorganiser (la 1ère = favori affiché en accueil)" 
-                : "Mode édition désactivé");
-        }
-
-        // Boutons de réorganisation ↑↓
-        private void OnMoveUp(object? sender, EventArgs e)
-        {
-            if (sender is Button btn && btn.CommandParameter is string plantName)
-            {
-                var item = _plantItems.FirstOrDefault(p => p.Name == plantName);
-                if (item == null) return;
-
-                var index = _plantItems.IndexOf(item);
-                if (index > 0)
-                {
-                    // Échanger avec l'élément au-dessus
-                    _plantItems.RemoveAt(index);
-                    _plantItems.Insert(index - 1, item);
-                    
-                    // Notifier le contrôleur
-                    var orderedNames = _plantItems.Select(p => p.Name).ToList();
-                    ItemReordered?.Invoke(orderedNames);
-                    
-                    ShowBanner(false, $"« {plantName} » monté.");
-                }
-            }
-        }
-
-        private void OnMoveDown(object? sender, EventArgs e)
-        {
-            if (sender is Button btn && btn.CommandParameter is string plantName)
-            {
-                var item = _plantItems.FirstOrDefault(p => p.Name == plantName);
-                if (item == null) return;
-
-                var index = _plantItems.IndexOf(item);
-                if (index < _plantItems.Count - 1)
-                {
-                    // Échanger avec l'élément en-dessous
-                    _plantItems.RemoveAt(index);
-                    _plantItems.Insert(index + 1, item);
-                    
-                    // Notifier le contrôleur
-                    var orderedNames = _plantItems.Select(p => p.Name).ToList();
-                    ItemReordered?.Invoke(orderedNames);
-                    
-                    ShowBanner(false, $"« {plantName} » descendu.");
-                }
-            }
-        }
-
 
         // Autocomplétion - Changement de texte
         private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
@@ -322,9 +171,8 @@ namespace zbeubarium_app.Views
                 // Vider le champ
                 if (SearchBar != null) SearchBar.Text = string.Empty;
                 
-                // Ajouter la plante
+                // Ajouter la plante via le contrôleur
                 AddRequested?.Invoke(selectedPlant);
-                ShowSelection(selectedPlant);
             }
         }
 
@@ -341,7 +189,6 @@ namespace zbeubarium_app.Views
             if (exactMatch != null)
             {
                 AddRequested?.Invoke(exactMatch);
-                ShowSelection(exactMatch);
                 if (SearchBar != null) SearchBar.Text = string.Empty;
                 SuggestionsView.IsVisible = false;
             }
@@ -356,20 +203,10 @@ namespace zbeubarium_app.Views
         // Tap sur une carte pour ouvrir les infos
         private void OnItemTapped(object? sender, TappedEventArgs e)
         {
-            // Ne pas ouvrir les infos en mode édition
-            if (_isEditMode) return;
-            
             if (e.Parameter is string plantName)
             {
                 ItemInfoRequested?.Invoke(plantName);
             }
-        }
-
-        // Actions par item (depuis les boutons de la ligne)
-        private void OnItemFavorite(object? sender, EventArgs e)
-        {
-            if (sender is Button btn && btn.CommandParameter is string title)
-                ItemFavoriteRequested?.Invoke(title);
         }
 
         private void OnItemDelete(object? sender, EventArgs e)
@@ -378,11 +215,6 @@ namespace zbeubarium_app.Views
                 ItemDeleteRequested?.Invoke(title);
         }
 
-        private void OnItemInfo(object? sender, EventArgs e)
-        {
-            if (sender is Button btn && btn.CommandParameter is string title)
-                ItemInfoRequested?.Invoke(title);
-        }
 
         // Barre de navigation basse (routes Shell)
         private async void OnNavTapped(object? sender, TappedEventArgs e)

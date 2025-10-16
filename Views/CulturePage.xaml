@@ -136,23 +136,11 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="0" Padding="0,16,0,16">
 
-                <!-- Header avec bouton Modifier -->
-                <Grid Margin="16,0,16,16" ColumnDefinitions="*,Auto">
-                    <VerticalStackLayout>
-                        <Label Text="Mes Cultures" Style="{StaticResource Title}"/>
-                        <Label Text="Gérez vos plantes du terrarium" Style="{StaticResource Subtitle}"/>
-                    </VerticalStackLayout>
-                    
-                    <Button x:Name="EditButton" 
-                            Grid.Column="1"
-                            Text="Modifier"
-                            BackgroundColor="{StaticResource Primary}"
-                            TextColor="White"
-                            CornerRadius="20"
-                            Padding="16,8"
-                            VerticalOptions="Center"
-                            Clicked="OnEditModeToggle"/>
-                </Grid>
+                <!-- Header -->
+                <VerticalStackLayout Margin="16,0,16,16">
+                    <Label Text="Mes Cultures" Style="{StaticResource Title}"/>
+                    <Label Text="Gérez vos plantes du terrarium" Style="{StaticResource Subtitle}"/>
+                </VerticalStackLayout>
 
                 <!-- Barre d'ajout avec autocomplétion -->
                 <Border Style="{StaticResource Card}" BackgroundColor="#E8F5E9">
@@ -227,34 +215,19 @@
                                            VerticalOptions="Center"/>
 
                                     <!-- Boutons d'action -->
-                                    <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                        <!-- Boutons de réorganisation (visibles en mode édition) -->
-                                        <Button Text="↑"
-                                                Style="{StaticResource ActionButton}"
-                                                CommandParameter="{Binding Name}"
-                                                Clicked="OnMoveUp"
-                                                IsVisible="{Binding ShowDeleteButton}"/>
-                                        
-                                        <Button Text="↓"
-                                                Style="{StaticResource ActionButton}"
-                                                CommandParameter="{Binding Name}"
-                                                Clicked="OnMoveDown"
-                                                IsVisible="{Binding ShowDeleteButton}"/>
-
-                                        <!-- Bouton Supprimer (visible en mode édition) -->
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                                        <!-- Bouton Supprimer -->
                                         <Button Text="🗑️"
                                                 Style="{StaticResource ActionButton}"
                                                 TextColor="{StaticResource Error}"
                                                 CommandParameter="{Binding Name}"
-                                                Clicked="OnItemDelete"
-                                                IsVisible="{Binding ShowDeleteButton}"/>
+                                                Clicked="OnItemDelete"/>
                                         
-                                        <!-- Indicateur visuel pour cliquer (visible hors mode édition) -->
+                                        <!-- Indicateur visuel pour cliquer -->
                                         <Label Text="›" 
                                                FontSize="24"
                                                TextColor="{StaticResource TextSecondary}"
-                                               VerticalOptions="Center"
-                                               IsVisible="{Binding ShowChevron}"/>
+                                               VerticalOptions="Center"/>
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>
