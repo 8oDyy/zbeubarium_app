@@ -1,9 +1,9 @@
 using Microsoft.Maui.Controls;
 using System;
 using System.Collections.ObjectModel;
-using System.Net.Http;
 using zbeubarium_app.Models;
 using zbeubarium_app.Services;
+using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app.Views
 {
@@ -12,9 +12,8 @@ namespace zbeubarium_app.Views
         private readonly GitHubAiService _ai;
         public ObservableCollection<ChatVm> Chat { get; } = new();
 
-        // === Constructeur par défaut (fallback DI) ===
-        public ChatPage() : this(
-            DependencyService.Get<GitHubAiService>() ?? new GitHubAiService(new HttpClient(), null))
+        // === Constructeur par défaut (utilise DI via ServiceHelper) ===
+        public ChatPage() : this(ServiceHelper.GetService<GitHubAiService>())
         { }
 
         // === Constructeur avec injection explicite ===
@@ -24,7 +23,7 @@ namespace zbeubarium_app.Views
             _ai = aiService;
             BindingContext = this;
 
-            Chat.Add(ChatVm.Assistant("Salut 👋 Je peux t’aider pour tes cultures ! Pose-moi ta question."));
+            Chat.Add(ChatVm.Assistant("Salut 👋 Je peux t'aider pour tes cultures ! Pose-moi ta question."));
         }
 
         private async void OnSendClicked(object sender, EventArgs e)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -17,10 +17,10 @@ namespace zbeubarium_app.Controllers
         private bool _wired;
 
         // API (utilisé seulement si on clique "Info")
-        private readonly HttpClient _http;
+        private readonly PerenualApiService _perenualService;
         private readonly string _apiKey;
 
-        // État d’affichage (juste des titres)
+        // État d'affichage (juste des titres)
         private readonly List<string> _items = new();
 
         // Suggestions locales (0 token)
@@ -34,9 +34,9 @@ namespace zbeubarium_app.Controllers
         private CancellationTokenSource? _cts;
         private bool _busy;
 
-        public CultureController()
+        public CultureController(PerenualApiService perenualService)
         {
-            _http = new HttpClient { BaseAddress = new Uri("https://perenual.com/api/") };
+            _perenualService = perenualService;
             _apiKey = Secret.PerenualKey; // ← ta clé déjà utilisée ailleurs
         }
 
@@ -306,24 +306,17 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // 1) Recherche 1 seul résultat pour récupérer l'ID (per_page=1)
-            var searchUrl =
-                $"species-list?key={Uri.EscapeDataString(_apiKey)}&q={Uri.EscapeDataString(name)}&page=1&per_page=1";
-
-            using var sRes = await _http.GetAsync(searchUrl, ct);
-            sRes.EnsureSuccessStatusCode();
-
-            using var sStream = await sRes.Content.ReadAsStreamAsync(ct);
-            using var sJson = await JsonDocument.ParseAsync(sStream, cancellationToken: ct);
-
-            if (!sJson.RootElement.TryGetProperty("data", out var arr) || arr.GetArrayLength() == 0)
+            // 1) Recherche 1 seul résultat pour récupérer l'ID via le service
+            var searchResult = await _perenualService.GetSpeciesListAsync(query: name, page: 1);
+            
+            if (searchResult?.Data == null || searchResult.Data.Count == 0)
             {
                 await _view.DisplayAlert("Aucune donnée", $"Aucun résultat pour « {name} ».", "OK");
                 return;
             }
 
-            var item = arr[0];
-            var id = item.TryGetProperty("id", out var idEl) ? idEl.GetInt32() : 0;
+            var firstItem = searchResult.Data[0];
+            var id = firstItem.Id;
             if (id <= 0)
             {
                 await _view.DisplayAlert("Aucune donnée", $"Identifiant introuvable pour « {name} ».", "OK");

@@ -215,17 +215,7 @@ namespace zbeubarium_app.Views
 
         void SetSelected(string route)
         {
-            TabActions.BackgroundColor = Colors.Transparent;
-            TabAccueil.BackgroundColor = Colors.Transparent;
-            TabCulture.BackgroundColor = Colors.Transparent;
-
-            var selected = Color.FromArgb("#D9D3BC");
-            switch (route)
-            {
-                case "actions": TabActions.BackgroundColor = selected; break;
-                case "culture": TabCulture.BackgroundColor = selected; break;
-                default: TabAccueil.BackgroundColor = selected; break;
-            }
+            NavigationHelper.SetSelectedTab(TabActions, TabAccueil, TabCulture, route);
         }
     }
 }

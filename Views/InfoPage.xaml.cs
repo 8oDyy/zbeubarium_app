@@ -14,16 +14,20 @@ namespace zbeubarium_app.Views
     public partial class InfoPage : ContentPage
     {
         private readonly int _id;
-        private static readonly HttpClient _http = new() { BaseAddress = new Uri("https://perenual.com/api/") };
-        private readonly string _apiKey = Secret.PerenualKey; // ← ta clé (déjà utilisée côté contrôleur)
+        private readonly PerenualApiService _perenualService;
         private bool _loaded;
         private CancellationTokenSource? _cts;
 
-        public InfoPage(int id)
+        public InfoPage(int id, PerenualApiService? perenualService = null)
         {
             InitializeComponent();
             _id = id;
             Title = "Informations plante";
+            
+            // Utiliser DI ou fallback pour compatibilité
+            _perenualService = perenualService ?? new PerenualApiService(
+                new HttpClient { BaseAddress = new Uri("https://perenual.com/") },
+                Secret.PerenualKey);
         }
 
         protected override void OnAppearing()
@@ -44,12 +48,6 @@ namespace zbeubarium_app.Views
 
         private async Task LoadAsync()
         {
-            if (string.IsNullOrWhiteSpace(_apiKey))
-            {
-                await DisplayAlert("Clé manquante", "Secrets.PerenualKey est vide. Renseigne ta clé Perenual.", "OK");
-                return;
-            }
-
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
@@ -58,11 +56,10 @@ namespace zbeubarium_app.Views
             {
                 MainThread.BeginInvokeOnMainThread(() => IsBusy = true);
 
-                var url = $"species/details/{_id}?key={Uri.EscapeDataString(_apiKey)}";
-                using var res = await _http.GetAsync(url, ct);
+                // Utiliser le service au lieu de HttpClient direct
+                var details = await _perenualService.GetSpeciesDetailsAsync(_id);
 
-                // Gestion 404 propre → on affiche directement les fallback
-                if (res.StatusCode == HttpStatusCode.NotFound)
+                if (details == null)
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
@@ -77,55 +74,30 @@ namespace zbeubarium_app.Views
                         PlantImage.Source = null;
                     });
 
-                    // Option UX : alerte douce (décommente si tu veux)
-                    // await DisplayAlert("Info", "Informations indisponibles pour cette plante.", "OK");
-
                     _loaded = true;
                     return;
                 }
 
-                res.EnsureSuccessStatusCode();
-
-                using var stream = await res.Content.ReadAsStreamAsync(ct);
-                using var json = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-                var root = json.RootElement;
-
-                string common = root.TryGetProperty("common_name", out var cn) ? cn.GetString() ?? "" : "";
-                string sci = "";
-                if (root.TryGetProperty("scientific_name", out var sn) && sn.ValueKind == JsonValueKind.Array && sn.GetArrayLength() > 0)
-                    sci = sn[0].GetString() ?? "";
-
-                string family = root.TryGetProperty("family", out var fam) ? fam.GetString() ?? "" : "";
-                string type = root.TryGetProperty("type", out var typ) ? typ.GetString() ?? "" : "";
-                string cycle = root.TryGetProperty("cycle", out var cyc) ? cyc.GetString() ?? "" : "";
-
-                string watering = root.TryGetProperty("watering", out var wat) ? wat.GetString() ?? "" : "";
-
-                string sunlight = "";
-                if (root.TryGetProperty("sunlight", out var sun))
-                {
-                    if (sun.ValueKind == JsonValueKind.Array)
-                        sunlight = string.Join(", ", sun.EnumerateArray().Select(s => s.GetString() ?? "").Where(s => !string.IsNullOrWhiteSpace(s)));
-                    else
-                        sunlight = sun.GetString() ?? "";
-                }
+                // Extraire les données du modèle SpeciesDetails
+                string common = details.Common_Name ?? "";
+                string sci = details.Scientific_Name?.FirstOrDefault() ?? "";
+                string family = details.Family ?? "";
+                string type = details.Type ?? "";
+                string cycle = details.Cycle ?? "";
+                string watering = details.Watering ?? "";
+                string sunlight = details.Sunlight != null && details.Sunlight.Count > 0 
+                    ? string.Join(", ", details.Sunlight) 
+                    : "";
 
                 // Image (prend la meilleure dispo)
                 string imageUrl = "";
-                if (root.TryGetProperty("default_image", out var img) && img.ValueKind == JsonValueKind.Object)
+                if (details.Default_Image != null)
                 {
-                    if (img.TryGetProperty("regular_url", out var reg)) imageUrl = reg.GetString() ?? imageUrl;
-                    if (string.IsNullOrWhiteSpace(imageUrl) && img.TryGetProperty("medium_url", out var med)) imageUrl = med.GetString() ?? imageUrl;
-                    if (string.IsNullOrWhiteSpace(imageUrl) && img.TryGetProperty("original_url", out var org)) imageUrl = org.GetString() ?? imageUrl;
+                    imageUrl = details.Default_Image.Regular_Url 
+                        ?? details.Default_Image.Medium_Url 
+                        ?? details.Default_Image.Original_Url 
+                        ?? "";
                 }
-
-                // Extra : care_level, watering_period, soil, pruning_month
-                string care = root.TryGetProperty("care_level", out var cl) ? cl.GetString() ?? "" : "";
-                string wateringPeriod = root.TryGetProperty("watering_period", out var wp) ? wp.GetString() ?? "" : "";
-                string soil = root.TryGetProperty("soil", out var soilEl) ? soilEl.GetString() ?? "" : "";
-                string pruning = "";
-                if (root.TryGetProperty("pruning_month", out var pm) && pm.ValueKind == JsonValueKind.Array)
-                    pruning = string.Join(", ", pm.EnumerateArray().Select(m => m.GetString() ?? "").Where(m => !string.IsNullOrWhiteSpace(m)));
 
                 // Déterminer si l'on n'a vraiment aucune info exploitable
                 bool noCoreInfo =
@@ -136,10 +108,6 @@ namespace zbeubarium_app.Views
                     string.IsNullOrWhiteSpace(cycle) &&
                     string.IsNullOrWhiteSpace(watering) &&
                     string.IsNullOrWhiteSpace(sunlight) &&
-                    string.IsNullOrWhiteSpace(care) &&
-                    string.IsNullOrWhiteSpace(wateringPeriod) &&
-                    string.IsNullOrWhiteSpace(soil) &&
-                    string.IsNullOrWhiteSpace(pruning) &&
                     string.IsNullOrWhiteSpace(imageUrl);
 
                 MainThread.BeginInvokeOnMainThread(() =>
@@ -168,16 +136,8 @@ namespace zbeubarium_app.Views
                         WateringLabel.Text = F(watering, "Arrosage indisponible");
                         SunLabel.Text = F(sunlight, "Exposition indisponible");
 
-                        // ExtraLabel compact
-                        var parts = new[]
-                        {
-                            string.IsNullOrWhiteSpace(care) ? null : $"Entretien : {care}",
-                            string.IsNullOrWhiteSpace(wateringPeriod) ? null : $"Période d’arrosage : {wateringPeriod}",
-                            string.IsNullOrWhiteSpace(soil) ? null : $"Sol : {soil}",
-                            string.IsNullOrWhiteSpace(pruning) ? null : $"Taille (mois) : {pruning}"
-                        }.Where(p => p != null);
-
-                        ExtraLabel.Text = parts.Any() ? string.Join(" • ", parts) : "";
+                        // ExtraLabel - informations supplémentaires si disponibles
+                        ExtraLabel.Text = "";
 
                         if (!string.IsNullOrWhiteSpace(imageUrl))
                             PlantImage.Source = ImageSource.FromUri(new Uri(imageUrl));

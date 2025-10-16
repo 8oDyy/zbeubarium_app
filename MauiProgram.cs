@@ -1,10 +1,11 @@
-﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using zbeubarium_app.Services;
 using zbeubarium_app.Views;
 using zbeubarium_app.Helpers;
+using zbeubarium_app.Controllers;
 
 namespace zbeubarium_app
 {
@@ -35,6 +36,8 @@ namespace zbeubarium_app
 
             // --- Services applicatifs ---
             builder.Services.AddSingleton<MqttService>();
+            builder.Services.AddSingleton<AuthService>();
+            builder.Services.AddSingleton<AzureApiService>();
 
             // IA GitHub via HttpClientFactory (timeout + base URL)
             builder.Services.AddHttpClient<GitHubAiService>(c =>
@@ -43,12 +46,23 @@ namespace zbeubarium_app
                 c.Timeout = TimeSpan.FromSeconds(60);
             });
 
+            // Perenual API via HttpClientFactory
+            builder.Services.AddHttpClient<PerenualApiService>(c =>
+            {
+                c.BaseAddress = new Uri("https://perenual.com/");
+                c.Timeout = TimeSpan.FromSeconds(30);
+            });
+
+            // --- Controllers ---
+            builder.Services.AddTransient<AuthController>();
+            builder.Services.AddTransient<CultureController>();
+
             // --- Pages ---
             builder.Services.AddSingleton<AccueilPage>();
             builder.Services.AddSingleton<ActionsPage>();
             builder.Services.AddSingleton<CulturePage>();
-            builder.Services.AddSingleton<InfoPage>();
-            builder.Services.AddSingleton<ChatPage>();
+            builder.Services.AddTransient<InfoPage>();
+            builder.Services.AddTransient<ChatPage>();
 
             var app = builder.Build();
 

@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using zbeubarium_app.Controllers;
 using zbeubarium_app.Models;
 using zbeubarium_app.Services;
+using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app.Views
 {
@@ -206,7 +207,7 @@ namespace zbeubarium_app.Views
             NavigationPage.SetHasNavigationBar(this, true);
             Shell.SetTabBarIsVisible(this, false);
 
-            _controller ??= new CultureController();
+            _controller ??= ServiceHelper.GetService<CultureController>();
 
             if (!_isAttached)
             {
