@@ -60,19 +60,6 @@ namespace zbeubarium_app.Views
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 _currentSelection = name;
-                if (SelectedLabel != null)
-                    SelectedLabel.Text = string.IsNullOrWhiteSpace(name) ? "Aucune sélection" : name!;
-            });
-        }
-
-        public void ShowInfo(string? text)
-        {
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                if (DetailsLabel != null)
-                    DetailsLabel.Text = string.IsNullOrWhiteSpace(text)
-                        ? "Sélectionne un élément puis clique sur « ℹ️ »."
-                        : text!;
             });
         }
 
@@ -86,15 +73,7 @@ namespace zbeubarium_app.Views
             });
         }
 
-        public void SetPageLabel(string text)
-        {
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                if (PageLabel != null) PageLabel.Text = text ?? string.Empty;
-            });
-        }
-
-        // Bandeau info/erreur (lié au XAML: Border x:Name="Banner" + Label x:Name="BannerText")
+        // Bandeau info/erreur
         public void ShowBanner(bool isError, string message)
         {
             MainThread.BeginInvokeOnMainThread(() =>
@@ -134,15 +113,9 @@ namespace zbeubarium_app.Views
             ShowSelection(pick);
         }
 
-        // Recherche & pagination
+        // Recherche
         private void OnSearchClicked(object? sender, EventArgs e)
             => SearchRequested?.Invoke(SearchBar?.Text);
-
-        private void OnPrevClicked(object? sender, EventArgs e)
-            => PrevPageRequested?.Invoke();
-
-        private void OnNextClicked(object? sender, EventArgs e)
-            => NextPageRequested?.Invoke();
 
         // Actions par item (depuis les boutons de la ligne)
         private void OnItemFavorite(object? sender, EventArgs e)
@@ -160,32 +133,7 @@ namespace zbeubarium_app.Views
         private void OnItemInfo(object? sender, EventArgs e)
         {
             if (sender is Button btn && btn.CommandParameter is string title)
-                ItemInfoRequested?.Invoke(title); // Le contrôleur fera l’appel API et renverra ShowInfo(...)
-        }
-
-        // Test API (toolbar)
-        private async void OnTestApi(object? sender, EventArgs e)
-        {
-            if (_controller is null)
-            {
-                await DisplayAlert("Test API", "Contrôleur non initialisé.", "OK");
-                return;
-            }
-
-            try
-            {
-                ShowLoading(true);
-                await _controller.SmokeTestAsync();
-                ShowBanner(false, "API opérationnelle.");
-            }
-            catch (Exception ex)
-            {
-                ShowBanner(true, $"Échec API : {ex.Message}");
-            }
-            finally
-            {
-                ShowLoading(false);
-            }
+                ItemInfoRequested?.Invoke(title);
         }
 
         // Barre de navigation basse (routes Shell)
@@ -193,7 +141,7 @@ namespace zbeubarium_app.Views
         {
             var route = e?.Parameter?.ToString();
             if (string.IsNullOrWhiteSpace(route)) return;
-            if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return; // déjà sur place
+            if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return;
             await Shell.Current.GoToAsync($"///{route}");
         }
 

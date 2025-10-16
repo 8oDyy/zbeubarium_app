@@ -55,9 +55,7 @@ namespace zbeubarium_app.Controllers
             view.ItemDeleteRequested += OnItemDelete;
 
             // nouveaux / déjà présents côté page
-            view.SearchRequested += OnSearch;     // on désactive pour économiser
-            view.PrevPageRequested += OnPrevPage;   // idem
-            view.NextPageRequested += OnNextPage;   // idem
+            view.SearchRequested += OnSearch;
             view.ItemInfoRequested += name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
 
             _wired = true;
@@ -65,9 +63,7 @@ namespace zbeubarium_app.Controllers
             _items.Clear();
             _items.AddRange(AppState.Cultures);
             _view.ShowItems(_items);
-            _view.SetPageLabel(_items.Count == 0 ? "Aucune culture pour le moment" : "Cultures enregistrées");
             _view.ShowSelection(null);
-            _view.ShowInfo("Ajoute une culture avec le bouton « + » pour commencer !");
 
             // --- Synchronisation avec le favori global ---
             AppState.FavoriteChanged += OnGlobalFavoriteChanged;
@@ -91,8 +87,6 @@ namespace zbeubarium_app.Controllers
             view.ItemDeleteRequested -= OnItemDelete;
 
             view.SearchRequested -= OnSearch;
-            view.PrevPageRequested -= OnPrevPage;
-            view.NextPageRequested -= OnNextPage;
             view.ItemInfoRequested -= name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
 
             AppState.FavoriteChanged -= OnGlobalFavoriteChanged;
@@ -114,7 +108,6 @@ namespace zbeubarium_app.Controllers
             _items.Clear();
             _items.AddRange(AppState.Cultures);
             _view?.ShowItems(_items);
-            _view?.SetPageLabel("Cultures enregistrées");
             _view?.ShowSelection(clean);
         }
 
@@ -240,19 +233,6 @@ namespace zbeubarium_app.Controllers
                 "OK");
         }
 
-        private async void OnPrevPage()
-        {
-            if (_view is null) return;
-            await _view.DisplayAlert("Pagination désactivée",
-                "On reste sur la sélection locale pour économiser le quota.", "OK");
-        }
-
-        private async void OnNextPage()
-        {
-            if (_view is null) return;
-            await _view.DisplayAlert("Pagination désactivée",
-                "On reste sur la sélection locale pour économiser le quota.", "OK");
-        }
 
         // =======================
         // Single-flight helper
@@ -324,8 +304,9 @@ namespace zbeubarium_app.Controllers
                 return;
             }
 
-            // 2) Navigation vers la page info (c’est elle qui chargera les détails)
-            await _view.Navigation.PushAsync(new InfoPage(id));
+            // 2) Navigation vers la page info (c'est elle qui chargera les détails)
+            var perenualService = _perenualService;
+            await _view.Navigation.PushAsync(new InfoPage(id, perenualService));
         }
 
         // =======================
@@ -338,7 +319,7 @@ namespace zbeubarium_app.Controllers
             try
             {
                 await _view.DisplayAlert("Test contrôleur",
-                    "Le contrôleur répond. Clique sur un item puis « Info » pour tester l’API (per_page=1).",
+                    "Le contrôleur répond. Clique sur un item puis « Info » pour tester l'API (per_page=1).",
                     "OK");
             }
             catch (Exception ex)
