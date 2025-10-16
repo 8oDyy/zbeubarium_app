@@ -1,11 +1,118 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="zbeubarium_app.Views.ActionsPage"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="Actions"
-             Padding="24">
-    
-    <Grid>
+<ContentPage
+    x:Class="zbeubarium_app.Views.ActionsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+    ios:Page.UseSafeArea="True"
+    BackgroundColor="#F3EED8"
+    Title="Actions">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="CardBeige">#EFE9D2</Color>
+            <Color x:Key="TileMint">#AEE9DD</Color>
+            <Color x:Key="TileSun">#FFE3A3</Color>
+            <Color x:Key="TileOrange">#FFC18F</Color>
+            <Color x:Key="TitleText">#1F2937</Color>
+            <Shadow x:Key="SoftShadow" Brush="Black" Opacity="0.15" Radius="16" Offset="0,6" />
+
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="28" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TileBorder" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="28" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TileTitle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="TileValue" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="44" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <Grid Padding="{OnPlatform iOS='20,24,20,24', Android='20,44,20,34', WinUI='20,44,20,34'}"
+                  RowSpacing="22">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="18"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="18"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Titre -->
+                <Border Grid.Row="0" Style="{StaticResource CardBorder}">
+                    <Label Text="Contrôle le terrarium !" FontSize="32" FontAttributes="Bold" TextColor="{StaticResource TitleText}"/>
+                </Border>
+
+                <!-- Arrosage (rel1) -->
+                <Border Grid.Row="2" Style="{StaticResource TileBorder}" BackgroundColor="{StaticResource TileMint}">
+                    <Grid RowDefinitions="Auto,8,Auto,10,Auto" Padding="6">
+                        <Label Text="💧" FontSize="58" HorizontalOptions="Center"/>
+                        <Label Grid.Row="2" Text="Arrosage" Style="{StaticResource TileTitle}"/>
+                        <Label Grid.Row="4" x:Name="WaterStateLabel" Text="OFF" Style="{StaticResource TileValue}"/>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnToggleWaterTapped"/>
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+
+                <!-- Luminosité (rel2) -->
+                <Border Grid.Row="4" Style="{StaticResource TileBorder}" BackgroundColor="{StaticResource TileSun}">
+                    <Grid RowDefinitions="Auto,8,Auto,10,Auto" Padding="6">
+                        <Label Text="☀️" FontSize="52" HorizontalOptions="Center"/>
+                        <Label Grid.Row="2" Text="Luminosité" Style="{StaticResource TileTitle}"/>
+                        <Label Grid.Row="4" x:Name="LightStateLabel" Text="OFF" Style="{StaticResource TileValue}"/>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnToggleLightTapped"/>
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+
+                <!-- Tout (global on/off) -->
+                <Border Grid.Row="6" Style="{StaticResource TileBorder}" BackgroundColor="{StaticResource TileOrange}">
+                    <Grid RowDefinitions="Auto,8,Auto,10,Auto" Padding="6">
+                        <Label Text="🔌" FontSize="58" HorizontalOptions="Center"/>
+                        <Label Grid.Row="2" Text="Tout (Relais)" Style="{StaticResource TileTitle}"/>
+                        <Label Grid.Row="4" x:Name="AllStateLabel" Text="OFF" Style="{StaticResource TileValue}"/>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnToggleAllTapped"/>
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollView>
+
+        <!-- barre nav (identique à Accueil) -->
         <Grid Grid.Row="1" Padding="16">
             <Grid.Resources>
                 <Color x:Key="NavBg">#ECE8D0</Color>
@@ -17,16 +124,12 @@
                 </Style>
             </Grid.Resources>
 
-            <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
-
             <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="40"/>
                 </Border.StrokeShape>
-
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
-                    <!-- actions (actif) -->
-                    <Border BackgroundColor="#DDD6B8" StrokeThickness="0" Opacity="1.0">
+                    <Border x:Name="TabActions" BackgroundColor="#D9D3BC" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -35,9 +138,7 @@
                         </Border.GestureRecognizers>
                         <Label Text="Actions" Style="{StaticResource NavText}"/>
                     </Border>
-
-                    <!-- accueil -->
-                    <Border Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>
@@ -46,9 +147,7 @@
                         </Border.GestureRecognizers>
                         <Label Text="Accueil" Style="{StaticResource NavText}"/>
                     </Border>
-
-                    <!-- culture -->
-                    <Border Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
+                    <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
                         </Border.StrokeShape>

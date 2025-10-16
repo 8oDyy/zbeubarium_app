@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <Shell
     x:Class="zbeubarium_app.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -6,10 +5,10 @@
     xmlns:views="clr-namespace:zbeubarium_app.Views"
     NavBarIsVisible="False">
 
-    <TabBar>
-        <ShellContent Title="Actions" Route="actions" ContentTemplate="{DataTemplate views:ActionsPage}" />
-        <ShellContent Title="Accueil" Route="accueil" ContentTemplate="{DataTemplate views:AccueilPage}" />
-        <ShellContent Title="Culture" Route="culture" ContentTemplate="{DataTemplate views:CulturePage}" />
-    </TabBar>
+    <Shell.TabBarIsVisible>false</Shell.TabBarIsVisible>
 
+    <ShellContent Route="actions"  ContentTemplate="{DataTemplate views:ActionsPage}" />
+    <ShellContent Route="accueil"  ContentTemplate="{DataTemplate views:AccueilPage}" />
+    <ShellContent Route="culture"  ContentTemplate="{DataTemplate views:CulturePage}" />
+    <ShellContent Route="chat"     ContentTemplate="{DataTemplate views:ChatPage}" />
 </Shell>

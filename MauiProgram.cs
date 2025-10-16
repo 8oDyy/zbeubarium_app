@@ -1,8 +1,10 @@
-using CommunityToolkit.Maui;
+﻿using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
-using zbeubarium_app.Controllers;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using zbeubarium_app.Services;
 using zbeubarium_app.Views;
+using zbeubarium_app.Helpers;
 
 namespace zbeubarium_app
 {
@@ -11,6 +13,17 @@ namespace zbeubarium_app
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
+            // --- Configuration (ordre: appsettings.json -> secrets -> env) ---
+            builder.Configuration
+                   .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                   .AddEnvironmentVariables();
+
+#if DEBUG
+            builder.Logging.AddDebug();
+            builder.Configuration.AddUserSecrets<App>();
+#endif
+
             builder
                 .UseMauiApp<App>()
                 .UseMauiCommunityToolkit()
@@ -20,23 +33,29 @@ namespace zbeubarium_app
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            // Enregistrement des services
-            builder.Services.AddSingleton<AuthService>();
-            
-            // Enregistrement des controllers
-            builder.Services.AddSingleton<AuthController>();
-            builder.Services.AddSingleton<CultureController>();
-            
-            // Enregistrement des pages
-            builder.Services.AddTransient<LoginPage>();
-            builder.Services.AddTransient<RegisterPage>();
-            builder.Services.AddTransient<CulturePage>();
+            // --- Services applicatifs ---
+            builder.Services.AddSingleton<MqttService>();
 
-#if DEBUG
-    		builder.Logging.AddDebug();
-#endif
+            // IA GitHub via HttpClientFactory (timeout + base URL)
+            builder.Services.AddHttpClient<GitHubAiService>(c =>
+            {
+                c.BaseAddress = new Uri("https://models.inference.ai.azure.com/");
+                c.Timeout = TimeSpan.FromSeconds(60);
+            });
 
-            return builder.Build();
+            // --- Pages ---
+            builder.Services.AddSingleton<AccueilPage>();
+            builder.Services.AddSingleton<ActionsPage>();
+            builder.Services.AddSingleton<CulturePage>();
+            builder.Services.AddSingleton<InfoPage>();
+            builder.Services.AddSingleton<ChatPage>();
+
+            var app = builder.Build();
+
+            // ServiceProvider accessible partout
+            ServiceHelper.Init(app.Services);
+
+            return app;
         }
     }
 }
