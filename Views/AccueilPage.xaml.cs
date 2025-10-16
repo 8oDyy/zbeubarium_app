@@ -62,8 +62,7 @@ namespace zbeubarium_app.Views
                 else if (topic == "pico2w/state/soil")
                 {
                     UpdateSoilData(payload);
-                }
-                else if (topic == "pico2w/state/ldr" || topic == "pico2w/state/light")
+                }                else if (topic == "pico2w/state/ldr" || topic == "pico2w/state/light")
                 {
                     UpdateLightData(payload);
                 }
@@ -171,6 +170,11 @@ namespace zbeubarium_app.Views
         {
             base.OnAppearing();
             SetSelected("accueil");
+            
+            // Réenregistrer les handlers au cas où ils auraient été supprimés
+            _mqtt.MessageReceived -= OnMqttMessageReceived; // Éviter les doublons
+            _mqtt.MessageReceived += OnMqttMessageReceived;
+            System.Diagnostics.Debug.WriteLine("[AccueilPage] 🔄 Handler MessageReceived réenregistré");
 
             // Toujours les mêmes paramètres (un seul broker)
             await _mqtt.EnsureConnectedAsync(
