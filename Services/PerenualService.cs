@@ -26,8 +26,9 @@ public sealed class PerenualApiService
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         _apiKey = apiKey
+                  ?? Secret.PerenualKey
                   ?? Environment.GetEnvironmentVariable("PERENUAL_KEY")
-                  ?? throw new InvalidOperationException("Clé Perenual manquante. Configurez PERENUAL_KEY dans les variables d'environnement.");
+                  ?? throw new InvalidOperationException("Clé Perenual manquante. Vérifiez Secret.PerenualKey ou PERENUAL_KEY.");
     }
 
     public async Task<SpeciesListResponse> GetSpeciesListAsync(string? query = null, int page = 1, string? order = null)

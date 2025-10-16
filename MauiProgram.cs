@@ -37,17 +37,27 @@ namespace zbeubarium_app
             // --- Services applicatifs ---
             builder.Services.AddSingleton<MqttService>();
             
+            // Helper pour construire l'URL de base
+            string GetBaseUrl(string host)
+            {
+                if (host.StartsWith("http://") || host.StartsWith("https://"))
+                    return host;
+                return $"http://{host}";
+            }
+            
+            var baseUrl = GetBaseUrl(Secret.MqttHost);
+            
             // AuthService avec HttpClient configuré
             builder.Services.AddHttpClient<AuthService>(c =>
             {
-                c.BaseAddress = new Uri(Secret.MqttHost);
+                c.BaseAddress = new Uri(baseUrl);
                 c.Timeout = TimeSpan.FromSeconds(30);
             });
 
             // Azure API via HttpClientFactory (dépend de AuthService)
             builder.Services.AddHttpClient<AzureApiService>(c =>
             {
-                c.BaseAddress = new Uri(Secret.MqttHost);
+                c.BaseAddress = new Uri(baseUrl);
                 c.Timeout = TimeSpan.FromSeconds(15);
             });
 
