@@ -139,7 +139,8 @@
                                   WidthRequest="20"
                                   HeightRequest="20"
                                   HorizontalOptions="Center"
-                                  VerticalOptions="Center"/>
+                                  VerticalOptions="Center"
+                                  Aspect="Uniform"/>
                         </Border>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                             <Label Text="Nom d'utilisateur"
@@ -175,7 +176,8 @@
                                   WidthRequest="20"
                                   HeightRequest="20"
                                   HorizontalOptions="Center"
-                                  VerticalOptions="Center"/>
+                                  VerticalOptions="Center"
+                                  Aspect="Uniform"/>
                         </Border>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                             <Label Text="Adresse email"
@@ -211,7 +213,8 @@
                                   WidthRequest="20"
                                   HeightRequest="20"
                                   HorizontalOptions="Center"
-                                  VerticalOptions="Center"/>
+                                  VerticalOptions="Center"
+                                  Aspect="Uniform"/>
                         </Border>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                             <Label Text="Mot de passe"
@@ -254,7 +257,8 @@
                                   WidthRequest="20"
                                   HeightRequest="20"
                                   HorizontalOptions="Center"
-                                  VerticalOptions="Center"/>
+                                  VerticalOptions="Center"
+                                  Aspect="Uniform"/>
                         </Border>
                         <Label Grid.Column="1"
                                Text="Se déconnecter"
@@ -287,7 +291,8 @@
                                   WidthRequest="20"
                                   HeightRequest="20"
                                   HorizontalOptions="Center"
-                                  VerticalOptions="Center"/>
+                                  VerticalOptions="Center"
+                                  Aspect="Uniform"/>
                         </Border>
                         <Label Grid.Column="1"
                                Text="Supprimer mon compte"

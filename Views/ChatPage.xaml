@@ -92,7 +92,8 @@
                                           WidthRequest="20"
                                           HeightRequest="20"
                                           HorizontalOptions="Center"
-                                          VerticalOptions="Center"/>
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"/>
                                 </Border>
                                 <Border BackgroundColor="{StaticResource BubbleAi}"
                                         Stroke="Transparent"
@@ -141,7 +142,8 @@
                                           WidthRequest="20"
                                           HeightRequest="20"
                                           HorizontalOptions="Center"
-                                          VerticalOptions="Center"/>
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"/>
                                 </Border>
                             </HorizontalStackLayout>
 
