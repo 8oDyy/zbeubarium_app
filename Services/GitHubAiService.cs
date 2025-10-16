@@ -1,8 +1,9 @@
-﻿// Services/GitHubAiService.cs
+// Services/GitHubAiService.cs
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using zbeubarium_app.Models;
 
 namespace zbeubarium_app.Services
 {
@@ -23,14 +24,18 @@ namespace zbeubarium_app.Services
         {
             _http = http;
 
+            // Token optionnel : ne crash pas si absent, mais l'API échouera à l'usage
             _token = Environment.GetEnvironmentVariable("GITHUB_TOKEN")
                   ?? cfg?["GitHub:Token"]
-                  ?? zbeubarium_app.Secrets.GitHubToken
-                  ?? throw new InvalidOperationException("Aucun token GitHub trouvé.");
+                  ?? string.Empty;
 
             _model = cfg?["GitHub:Model"] ?? "gpt-4o-mini";
 
-            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+            if (!string.IsNullOrEmpty(_token))
+            {
+                _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+            }
+            
             _http.DefaultRequestHeaders.UserAgent.ParseAdd("zbeubarium-app/1.0");
             _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
@@ -40,6 +45,9 @@ namespace zbeubarium_app.Services
 
         public async Task<string> ChatAsync(IEnumerable<ChatMessage> messages, double temperature = 0.7)
         {
+            if (string.IsNullOrEmpty(_token))
+                throw new InvalidOperationException("Token GitHub non configuré. Configurez GITHUB_TOKEN dans les variables d'environnement ou user secrets.");
+
             // Corps commun (GitHub Models attend 'model' dans le body)
             var payload = new
             {
@@ -102,16 +110,5 @@ namespace zbeubarium_app.Services
             var text = msg.GetProperty("content").GetString();
             return text ?? string.Empty;
         }
-    }
-
-    // Petit modèle pour représenter les messages de chat
-    public sealed class ChatMessage
-    {
-        public string Role { get; set; } = "user";
-        public string Text { get; set; } = string.Empty;
-
-        public static ChatMessage User(string text) => new() { Role = "user", Text = text };
-        public static ChatMessage Assistant(string text) => new() { Role = "assistant", Text = text };
-        public static ChatMessage System(string text) => new() { Role = "system", Text = text };
     }
 }

@@ -1,15 +1,8 @@
 using System.Collections.ObjectModel;
 using Microsoft.Maui.Controls;
+using zbeubarium_app.Models;
 
 namespace zbeubarium_app.Views;
-
-public class ChatMessage
-{
-    public string Text { get; set; } = "";
-    public string Role { get; set; } = "user"; // "user" | "assistant"
-    public bool IsUser => Role == "user";
-    public bool IsAssistant => Role == "assistant";
-}
 
 public partial class InfoPage : ContentPage
 {

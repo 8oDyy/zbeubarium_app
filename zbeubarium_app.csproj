@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
@@ -85,6 +85,8 @@
 	  <Compile Update="Views\ChatPage.xaml.cs">
 	    <DependentUpon>ChatPage.xaml</DependentUpon>
 	  </Compile>
+	  <!-- Exclure le fichier exemple du build -->
+	  <Compile Remove="Secrets.Example.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,4 +1,4 @@
-﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls;
 using System;
 using System.Collections.ObjectModel;
 using System.Net.Http;
@@ -37,19 +37,11 @@ namespace zbeubarium_app.Views
 
             try
             {
-                // ✅ Utilise le ChatMessage du namespace "zbeubarium_app.Services"
-                var reply = await _ai.ChatAsync(new zbeubarium_app.Services.ChatMessage[]
+                // ✅ Utilise le ChatMessage du namespace "zbeubarium_app.Models"
+                var reply = await _ai.ChatAsync(new ChatMessage[]
                 {
-                    new zbeubarium_app.Services.ChatMessage
-                    {
-                        Role = "system",
-                        Text = "Tu es un assistant spécialisé en cultures (terrarium, plantes, etc.). Réponds en français."
-                    },
-                    new zbeubarium_app.Services.ChatMessage
-                    {
-                        Role = "user",
-                        Text = input
-                    }
+                    new ChatMessage { Role = "system", Text = "Tu es un assistant spécialisé en cultures (terrarium, plantes, etc.). Réponds en français." },
+                    new ChatMessage { Role = "user", Text = input }
                 });
 
                 Chat.Add(ChatVm.Assistant(string.IsNullOrWhiteSpace(reply)
