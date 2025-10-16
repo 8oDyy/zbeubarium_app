@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -28,6 +29,9 @@ namespace zbeubarium_app.Views
         
         // Cache des noms de plantes pour l'autocomplétion
         private List<string> _allPlantNames = new();
+        
+        // Mode édition simple
+        private bool _isEditMode = false;
 
         public CulturePage()
         {
@@ -180,19 +184,113 @@ namespace zbeubarium_app.Views
             }
         }
 
-        // Tap sur une carte pour ouvrir les infos
-        private void OnItemTapped(object? sender, TappedEventArgs e)
+        // Basculer le mode édition
+        private void OnEditModeToggle(object? sender, EventArgs e)
+        {
+            _isEditMode = !_isEditMode;
+            
+            System.Diagnostics.Debug.WriteLine($"[CulturePage] Mode édition: {_isEditMode}");
+            
+            // Mettre à jour l'apparence du FAB
+            if (EditButton != null)
+            {
+                EditButton.BackgroundColor = _isEditMode 
+                    ? Color.FromArgb("#F44336") // Rouge
+                    : Color.FromArgb("#4CAF50"); // Vert
+            }
+            
+            // Forcer le rechargement visuel des items
+            RefreshItemsVisibility();
+        }
+        
+        private void RefreshItemsVisibility()
+        {
+            // Recharger la collection pour mettre à jour la visibilité
+            var items = _plantItems.ToList();
+            _plantItems.Clear();
+            foreach (var item in items)
+            {
+                _plantItems.Add(item);
+            }
+        }
+        
+        // Appelé quand une carte est chargée
+        private void OnItemCardLoaded(object? sender, EventArgs e)
+        {
+            if (sender is not Border border) return;
+            
+            // Appliquer l'apparence selon le mode
+            if (_isEditMode)
+            {
+                border.BackgroundColor = Color.FromArgb("#FFEBEE"); // Rouge très clair
+                border.Opacity = 0.95;
+            }
+            else
+            {
+                border.BackgroundColor = Colors.White;
+                border.Opacity = 1.0;
+            }
+            
+            // Gérer la visibilité du chevron
+            if (border.Content is Grid grid)
+            {
+                var chevronIcon = grid.Children
+                    .OfType<Label>()
+                    .FirstOrDefault(l => Grid.GetRow(l) == 2 && Grid.GetColumn(l) == 1);
+                
+                if (chevronIcon != null)
+                {
+                    chevronIcon.IsVisible = !_isEditMode;
+                }
+            }
+        }
+
+        // Tap sur une carte pour ouvrir les infos ou supprimer
+        private async void OnItemTapped(object? sender, TappedEventArgs e)
         {
             if (e.Parameter is string plantName)
             {
-                ItemInfoRequested?.Invoke(plantName);
+                if (_isEditMode)
+                {
+                    // En mode édition, demander confirmation avant de supprimer
+                    bool confirm = await DisplayAlert(
+                        "Supprimer la plante",
+                        $"Êtes-vous sûr de vouloir supprimer « {plantName} » ?",
+                        "Supprimer",
+                        "Annuler"
+                    );
+                    
+                    if (confirm)
+                    {
+                        ItemDeleteRequested?.Invoke(plantName);
+                    }
+                }
+                else
+                {
+                    // En mode normal, ouvrir les infos
+                    ItemInfoRequested?.Invoke(plantName);
+                }
             }
         }
 
         private void OnItemDelete(object? sender, EventArgs e)
         {
-            if (sender is Button btn && btn.CommandParameter is string title)
+            string? title = null;
+            
+            // Gérer les deux types de sender (Button ou TapGestureRecognizer)
+            if (sender is Button btn && btn.CommandParameter is string btnTitle)
+            {
+                title = btnTitle;
+            }
+            else if (sender is TapGestureRecognizer tgr && tgr.CommandParameter is string tgrTitle)
+            {
+                title = tgrTitle;
+            }
+            
+            if (!string.IsNullOrEmpty(title))
+            {
                 ItemDeleteRequested?.Invoke(title);
+            }
         }
 
 
