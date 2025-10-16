@@ -1,3 +1,4 @@
+using Microsoft.Maui.ApplicationModel; // MainThread
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using System;
@@ -5,81 +6,198 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using zbeubarium_app.Controllers;
+using zbeubarium_app.Models;
+using zbeubarium_app.Services;
 
 namespace zbeubarium_app.Views
 {
     public partial class CulturePage : ContentPage
     {
-        // événements pour le contrôleur
+        // === Événements consommés par le contrôleur (hérités de ta version) ===
         public event Action<string>? AddRequested;
         public event Action? RemoveRequested;
-        public event Action? FavoriteRequested; // bouton étoile global
+        public event Action? FavoriteRequested; // étoile globale (si tu l’utilises encore)
 
-        // événements par item
+        // Événements par item
         public event Action<string>? ItemFavoriteRequested;
         public event Action<string>? ItemDeleteRequested;
+        public event Action<string>? ItemInfoRequested;
+
+        // Recherche + pagination API (Perenual/ton backend)
+        public event Action<string?>? SearchRequested;
+        public event Action? PrevPageRequested;
+        public event Action? NextPageRequested;
 
         private CultureController? _controller;
-        private bool _isAttached = false;
+        private bool _isAttached;
+
+        // Sélection courante (affichée dans SelectedLabel)
+        private string? _currentSelection;
+
+        // Petite sélection locale prise en charge par Perenual (0 token)
+        private static readonly string[] SUGGESTIONS = { "Radish", "Tomato", "Cucumber", "Lettuce", "Strawberry" };
 
         public CulturePage()
         {
             InitializeComponent();
+
+            // Préfs d’UI
             Shell.SetNavBarIsVisible(this, true);
             NavigationPage.SetHasNavigationBar(this, true);
             Shell.SetTabBarIsVisible(this, false);
         }
 
-        // === Boutons ronds ===
-        async void OnAddClicked(object? sender, EventArgs e)
+        // ======================= API depuis le contrôleur (callbacks Vue) =======================
+
+        public void ShowLoading(bool isLoading)
         {
-            // Animation de rebond
-            await AddButton.ScaleTo(0.85, 80, Easing.CubicOut);
-            await AddButton.ScaleTo(1.0, 150, Easing.BounceOut);
-
-            // Fenêtre de saisie
-            var name = await DisplayPromptAsync(
-                "Nouvel élément",
-                "Entrez le nom de l’élément :",
-                accept: "Ajouter",
-                cancel: "Annuler",
-                placeholder: "exemple",
-                maxLength: 50,
-                keyboard: Keyboard.Text);
-
-            if (!string.IsNullOrWhiteSpace(name))
-                AddRequested?.Invoke(name.Trim());
+            MainThread.BeginInvokeOnMainThread(() => IsBusy = isLoading);
         }
 
-
-        void OnRemoveClicked(object? sender, EventArgs e) => RemoveRequested?.Invoke();
-        void OnFavoriteClicked(object? sender, EventArgs e) => FavoriteRequested?.Invoke();
-
-        async void OnInfoClicked(object? sender, EventArgs e)
-            => await DisplayAlert("Info", "À définir…", "OK");
-
-        // === Rendu de la liste ===
-        public void Render(IEnumerable<string> items)
+        public void ShowSelection(string? name)
         {
-            ItemsHost.Children.Clear();
-
-            foreach (var title in items)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                var name = string.IsNullOrWhiteSpace(title) ? "exemple" : title;
-                ItemsHost.Children.Add(BuildItemRow(name));
+                _currentSelection = name;
+                if (SelectedLabel != null)
+                    SelectedLabel.Text = string.IsNullOrWhiteSpace(name) ? "Aucune sélection" : name!;
+            });
+        }
+
+        public void ShowInfo(string? text)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (DetailsLabel != null)
+                    DetailsLabel.Text = string.IsNullOrWhiteSpace(text)
+                        ? "Sélectionne un élément puis clique sur « ℹ️ »."
+                        : text!;
+            });
+        }
+
+        public void ShowItems(IEnumerable<string> items)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                // Forcer le refresh proprement
+                ListView.ItemsSource = null;
+                ListView.ItemsSource = items?.ToList() ?? new List<string>();
+            });
+        }
+
+        public void SetPageLabel(string text)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (PageLabel != null) PageLabel.Text = text ?? string.Empty;
+            });
+        }
+
+        // Bandeau info/erreur (lié au XAML: Border x:Name="Banner" + Label x:Name="BannerText")
+        public void ShowBanner(bool isError, string message)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (Banner is null || BannerText is null) return;
+
+                // Couleurs en cohérence avec le thème “neo-natural”
+                Banner.BackgroundColor = isError ? Color.FromArgb("#FFEDEB") : Color.FromArgb("#E8F5E9");
+                BannerText.TextColor = isError ? Color.FromArgb("#D26464") : Color.FromArgb("#2F6B3A");
+                BannerText.Text = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
+                Banner.IsVisible = true;
+            });
+        }
+
+        private void OnBannerClose(object? sender, EventArgs e)
+        {
+            if (Banner is not null) Banner.IsVisible = false;
+        }
+
+        // ======================= Handlers UI =======================
+
+        // Bouton + (sélection locale, pas de saisie libre)
+        private async void OnAddClicked(object? sender, EventArgs e)
+        {
+            // petite animation
+            if (AddButton != null)
+            {
+                await AddButton.ScaleTo(0.86, 90, Easing.CubicOut);
+                await AddButton.ScaleTo(1.0, 140, Easing.BounceOut);
+            }
+
+            var pick = await DisplayActionSheet("Choisir une culture", "Annuler", null, SUGGESTIONS);
+            if (string.IsNullOrWhiteSpace(pick) || pick == "Annuler") return;
+
+            _currentSelection = pick;
+            AddRequested?.Invoke(pick); // le contrôleur mettra à jour la liste/sélection
+            ShowSelection(pick);
+        }
+
+        // Recherche & pagination
+        private void OnSearchClicked(object? sender, EventArgs e)
+            => SearchRequested?.Invoke(SearchBar?.Text);
+
+        private void OnPrevClicked(object? sender, EventArgs e)
+            => PrevPageRequested?.Invoke();
+
+        private void OnNextClicked(object? sender, EventArgs e)
+            => NextPageRequested?.Invoke();
+
+        // Actions par item (depuis les boutons de la ligne)
+        private void OnItemFavorite(object? sender, EventArgs e)
+        {
+            if (sender is Button btn && btn.CommandParameter is string title)
+                ItemFavoriteRequested?.Invoke(title);
+        }
+
+        private void OnItemDelete(object? sender, EventArgs e)
+        {
+            if (sender is Button btn && btn.CommandParameter is string title)
+                ItemDeleteRequested?.Invoke(title);
+        }
+
+        private void OnItemInfo(object? sender, EventArgs e)
+        {
+            if (sender is Button btn && btn.CommandParameter is string title)
+                ItemInfoRequested?.Invoke(title); // Le contrôleur fera l’appel API et renverra ShowInfo(...)
+        }
+
+        // Test API (toolbar)
+        private async void OnTestApi(object? sender, EventArgs e)
+        {
+            if (_controller is null)
+            {
+                await DisplayAlert("Test API", "Contrôleur non initialisé.", "OK");
+                return;
+            }
+
+            try
+            {
+                ShowLoading(true);
+                await _controller.SmokeTestAsync();
+                ShowBanner(false, "API opérationnelle.");
+            }
+            catch (Exception ex)
+            {
+                ShowBanner(true, $"Échec API : {ex.Message}");
+            }
+            finally
+            {
+                ShowLoading(false);
             }
         }
 
-        // === Barre de navigation basse ===
-        async void OnNavTapped(object? sender, TappedEventArgs e)
+        // Barre de navigation basse (routes Shell)
+        private async void OnNavTapped(object? sender, TappedEventArgs e)
         {
             var route = e?.Parameter?.ToString();
             if (string.IsNullOrWhiteSpace(route)) return;
-            if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return;
+            if (route.Equals("culture", StringComparison.OrdinalIgnoreCase)) return; // déjà sur place
             await Shell.Current.GoToAsync($"///{route}");
         }
 
-        // === Cycle de vie ===
+        // ======================= Cycle de vie Vue =======================
+
         protected override void OnAppearing()
         {
             base.OnAppearing();
@@ -88,13 +206,18 @@ namespace zbeubarium_app.Views
             NavigationPage.SetHasNavigationBar(this, true);
             Shell.SetTabBarIsVisible(this, false);
 
-            if (_controller == null)
-                _controller = new CultureController();
+            _controller ??= new CultureController();
 
             if (!_isAttached)
             {
                 _controller.Attach(this);
                 _isAttached = true;
+
+                // Seed initial (tu peux l’enlever si le contrôleur pousse sa propre liste au démarrage)
+                ShowItems(SUGGESTIONS);
+                ShowSelection(null);
+                ShowInfo("Clique sur « ℹ️ » après avoir choisi une culture.");
+                SetPageLabel(string.Empty);
             }
         }
 
@@ -106,123 +229,6 @@ namespace zbeubarium_app.Views
             {
                 _controller.Detach(this);
                 _isAttached = false;
-            }
-        }
-
-        // === Construction d’un item cliquable ===
-        View BuildItemRow(string title)
-        {
-            // vignette
-            var thumb = new Border
-            {
-                BackgroundColor = Color.FromArgb("#FFFFFF55"),
-                StrokeThickness = 0,
-                WidthRequest = 36,
-                HeightRequest = 36,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center,
-                StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(10) },
-                Content = new Label
-                {
-                    Text = "(img)",
-                    FontSize = 10,
-                    TextColor = Color.FromArgb("#4B5563"),
-                    HorizontalOptions = LayoutOptions.Center,
-                    VerticalOptions = LayoutOptions.Center,
-                    HorizontalTextAlignment = TextAlignment.Center
-                }
-            };
-
-            // titre
-            var titleLbl = new Label
-            {
-                Text = title,
-                FontSize = 22,
-                TextColor = Color.FromArgb("#1F2937"),
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center
-            };
-
-            // anneau décoratif
-            var ring = new Border
-            {
-                BackgroundColor = Colors.Transparent,
-                Stroke = Color.FromArgb("#FFC18F"),
-                StrokeThickness = 8,
-                StrokeShape = new Ellipse()
-            };
-
-            var ringHost = new Grid
-            {
-                WidthRequest = 40,
-                HeightRequest = 40,
-                HorizontalOptions = LayoutOptions.End,
-                VerticalOptions = LayoutOptions.Center
-            };
-            ringHost.Add(ring);
-
-            // ligne
-            var row = new Grid
-            {
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(12),
-                    new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto)
-                },
-                VerticalOptions = LayoutOptions.Center
-            };
-            row.Add(thumb, 0, 0);
-            row.Add(titleLbl, 2, 0);
-            row.Add(ringHost, 3, 0);
-
-            // container cliquable
-            Style? style = null;
-            if (Resources.TryGetValue("ListItemBorder", out var s) && s is Style st)
-                style = st;
-
-            var clickable = new Border { Style = style, Content = row, BindingContext = title };
-
-            // animation + menu contextuel
-            var tap = new TapGestureRecognizer();
-            tap.Tapped += async (s, e) =>
-            {
-                await clickable.ScaleTo(0.97, 90, Easing.CubicOut);
-                await clickable.ScaleTo(1.0, 90, Easing.CubicOut);
-
-                var t = (string)(clickable.BindingContext ?? title);
-                await HandleItemTapAsync(t);
-            };
-            clickable.GestureRecognizers.Add(tap);
-
-            return clickable;
-        }
-
-        // === Menu d’actions ===
-        async Task HandleItemTapAsync(string title)
-        {
-            var choice = await DisplayActionSheet(
-                title,
-                "Annuler",
-                null,
-                "★ Mettre en favori",
-                "🗑 Supprimer");
-
-            if (choice == null) return;
-
-            if (choice.StartsWith("★"))
-            {
-                ItemFavoriteRequested?.Invoke(title);
-            }
-            else if (choice.StartsWith("🗑"))
-            {
-                var confirm = await DisplayAlert("Supprimer",
-                    $"Supprimer « {title} » du terrarium ?",
-                    "Oui", "Non");
-
-                if (confirm)
-                    ItemDeleteRequested?.Invoke(title);
             }
         }
     }

@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Fichier Secret.cs avec toeken API Perenual
+**/Secret.cs

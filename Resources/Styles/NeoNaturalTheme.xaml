@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Palette -->
+    <Color x:Key="Stone">#EDE9D9</Color>
+    <Color x:Key="CardBeige">#F3EDE1</Color>
+    <Color x:Key="LeafMid">#7FB77E</Color>
+    <Color x:Key="LeafDark">#3C6E47</Color>
+    <Color x:Key="Mint">#AEE9DD</Color>
+    <Color x:Key="Green">#BDE8A8</Color>
+    <Color x:Key="SunTile">#FFE3A3</Color>
+    <Color x:Key="OrangeTile">#FFC18F</Color>
+    <Color x:Key="Sun">#F9C784</Color>
+    <Color x:Key="Ink">#1F2937</Color>
+    <Color x:Key="InkMuted">#374151</Color>
+
+    <!-- Ombres -->
+    <Shadow x:Key="SoftShadow" Brush="#33000000" Opacity="0.35" Radius="16" />
+    <Shadow x:Key="LiftShadow" Brush="#22000000" Opacity="0.45" Radius="22" />
+
+    <!-- Typo -->
+    <Style TargetType="Label" x:Key="H1">
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+        <Setter Property="LineBreakMode" Value="WordWrap"/>
+    </Style>
+    <Style TargetType="Label" x:Key="H2">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style TargetType="Label" x:Key="Body">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style TargetType="Label" x:Key="Muted">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}"/>
+    </Style>
+
+    <!-- Conteneurs -->
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}"/>
+        <Setter Property="Padding" Value="18"/>
+        <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="28"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TileBorder" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Padding" Value="18"/>
+    </Style>
+
+    <!-- Barre nav -->
+    <Style TargetType="Label" x:Key="NavText">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="TextColor" Value="#1F2937"/>
+        <Setter Property="HorizontalTextAlignment" Value="Center"/>
+        <Setter Property="VerticalTextAlignment" Value="Center"/>
+    </Style>
+</ResourceDictionary>

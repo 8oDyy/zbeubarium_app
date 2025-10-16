@@ -4,71 +4,81 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
-    ios:Page.UseSafeArea="True">
+    ios:Page.UseSafeArea="True"
+    BackgroundColor="#EDE9D9">
 
+    <!-- ================== RESSOURCES (palette + styles neo-natural) ================== -->
     <ContentPage.Resources>
         <ResourceDictionary>
-            <!-- palette -->
-            <Color x:Key="CardBeige">#EFE9D2</Color>
-            <Color x:Key="TileMint">#AEE9DD</Color>
-            <Color x:Key="TileGreen">#BDE8A8</Color>
-            <Color x:Key="TileSun">#FFE3A3</Color>
-            <Color x:Key="TileOrange">#FFC18F</Color>
-            <Color x:Key="TitleText">#1F2937</Color>
-            <Color x:Key="SubtleText">#374151</Color>
+            <!-- Palette minérale + végétal -->
+            <Color x:Key="Stone">#EDE9D9</Color>
+            <Color x:Key="CardBeige">#F3EDE1</Color>
+            <Color x:Key="LeafMid">#7FB77E</Color>
+            <Color x:Key="LeafDark">#3C6E47</Color>
+            <Color x:Key="Sun">#F9C784</Color>
+            <Color x:Key="Mint">#AEE9DD</Color>
+            <Color x:Key="Green">#BDE8A8</Color>
+            <Color x:Key="SunTile">#FFE3A3</Color>
+            <Color x:Key="OrangeTile">#FFC18F</Color>
+            <Color x:Key="Ink">#1F2937</Color>
+            <Color x:Key="InkMuted">#374151</Color>
 
-            <!-- ombre -->
-            <Shadow x:Key="SoftShadow" Brush="Black" Opacity="0.15" Radius="16" Offset="0,6" />
+            <!-- Ombres douces -->
+            <Shadow x:Key="SoftShadow" Brush="#33000000" Opacity="0.35" Radius="16" />
+            <Shadow x:Key="LiftShadow" Brush="#22000000" Opacity="0.45" Radius="22" />
 
-            <!-- styles -->
+            <!-- Styles typographiques -->
+            <Style TargetType="Label" x:Key="H1">
+                <Setter Property="FontSize" Value="28"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+                <Setter Property="LineBreakMode" Value="WordWrap"/>
+            </Style>
+            <Style TargetType="Label" x:Key="H2">
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+            </Style>
+            <Style TargetType="Label" x:Key="Body">
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="TextColor" Value="{StaticResource Ink}"/>
+            </Style>
+            <Style TargetType="Label" x:Key="Muted">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="TextColor" Value="{StaticResource InkMuted}"/>
+            </Style>
+
+            <!-- Cartes et tuiles -->
             <Style x:Key="CardBorder" TargetType="Border">
-                <Setter Property="StrokeThickness" Value="0" />
-                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}" />
-                <Setter Property="Padding" Value="18" />
-                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
+                <Setter Property="StrokeThickness" Value="0"/>
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBeige}"/>
+                <Setter Property="Padding" Value="18"/>
+                <Setter Property="Shadow" Value="{StaticResource SoftShadow}"/>
                 <Setter Property="StrokeShape">
                     <Setter.Value>
-                        <RoundRectangle CornerRadius="28" />
+                        <RoundRectangle CornerRadius="28"/>
                     </Setter.Value>
                 </Setter>
             </Style>
 
-            <Style x:Key="TileBorder" TargetType="Border">
-                <Setter Property="StrokeThickness" Value="0" />
-                <Setter Property="Padding" Value="18" />
-                <Setter Property="Shadow" Value="{StaticResource SoftShadow}" />
-                <Setter Property="StrokeShape">
-                    <Setter.Value>
-                        <RoundRectangle CornerRadius="28" />
-                    </Setter.Value>
-                </Setter>
+            <Style x:Key="TileBorder" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+                <Setter Property="Padding" Value="18"/>
             </Style>
 
-            <Style x:Key="TileTitle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
-                <Setter Property="FontSize" Value="20" />
-            </Style>
-
-            <Style x:Key="TileValue" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource TitleText}" />
-                <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="FontSize" Value="36" />
+            <!-- Barre nav -->
+            <Style TargetType="Label" x:Key="NavText">
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="TextColor" Value="#1F2937"/>
+                <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                <Setter Property="VerticalTextAlignment" Value="Center"/>
             </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- ====== GRILLE RACINE: contenu scrollable + barre fixe ====== -->
+    <!-- ================== LAYOUT GLOBAL ================== -->
     <Grid RowDefinitions="*,Auto">
 
-        <!-- FOND D'ÉCRAN -->
-        <Image Source="background.png"
-               Aspect="AspectFill"
-               Grid.RowSpan="2"
-               InputTransparent="True" />
-        <!-- ne capte pas les clics -->
-        <BoxView Color="#00000020" Grid.RowSpan="2" InputTransparent="True"/>
-
-        <!-- ====== CONTENU SCROLLABLE (inchangé) ====== -->
+        <!-- ====== CONTENU SCROLLABLE ====== -->
         <ScrollView Grid.Row="0">
             <Grid
                 x:Name="DeviceCanvas"
@@ -76,53 +86,48 @@
                 Padding="{OnPlatform iOS='20,24,20,24', Android='20,44,20,34', WinUI='20,44,20,34'}">
 
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="24" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="24"/>
+                    <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- entête  -->
+                <!-- En-tête -->
                 <Border Grid.Row="0" Style="{StaticResource CardBorder}">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,16,Auto">
                         <Label Grid.Row="0" Grid.ColumnSpan="2"
                                x:Name="FavoriteCultureLabel"
                                Text="Ta culture favorite dans le terrarium est le radis !"
-                               TextColor="{StaticResource TitleText}"
-                               FontSize="28"
-                               FontAttributes="Bold"
-                               LineBreakMode="WordWrap"/>
+                               Style="{StaticResource H1}"/>
 
                         <Grid Grid.Row="2" ColumnDefinitions="Auto,12,Auto" VerticalOptions="Center">
-                            <!-- anneau de croissance -->
-                            <Grid WidthRequest="112" HeightRequest="112"
+                            <!-- Anneau de croissance (plus discret) -->
+                            <Grid WidthRequest="96" HeightRequest="96"
                                   VerticalOptions="Center" HorizontalOptions="Start">
                                 <Border BackgroundColor="Transparent"
                                         x:Name="GrowthRing"
-                                        Stroke="{StaticResource TileOrange}"
-                                        StrokeThickness="12"
-                                        WidthRequest="112" HeightRequest="112"
+                                        Stroke="{StaticResource Sun}"
+                                        StrokeThickness="10"
+                                        WidthRequest="96" HeightRequest="96"
                                         StrokeShape="Ellipse"/>
                             </Grid>
 
-                            <!-- libellé -->
                             <Label Grid.Column="2"
                                    Text="Croissance"
-                                   TextColor="{StaticResource SubtleText}"
-                                   FontSize="24"
+                                   Style="{StaticResource H2}"
                                    VerticalTextAlignment="Center"/>
                         </Grid>
 
-                        <!-- encadré image -->
+                        <!-- Espace image (optionnelle) -->
                         <Grid Grid.Row="2" Grid.Column="1"
-                              WidthRequest="160" HeightRequest="160"
+                              WidthRequest="152" HeightRequest="152"
                               HorizontalOptions="End" VerticalOptions="Center">
-                            <Border BackgroundColor="#FFFFFF33" StrokeThickness="0">
+                            <Border BackgroundColor="#FFFFFF33" StrokeThickness="0" StrokeShape="RoundRectangle 24">
                                 <VerticalStackLayout Spacing="6" Padding="10"
                                                      HorizontalOptions="Center" VerticalOptions="Center">
                                     <Label Text="(Image)" FontSize="12"
-                                           TextColor="{StaticResource SubtleText}"
+                                           TextColor="{StaticResource InkMuted}"
                                            HorizontalOptions="Center"/>
-                                    <BoxView WidthRequest="120" HeightRequest="120"
+                                    <BoxView WidthRequest="116" HeightRequest="116"
                                              CornerRadius="24" BackgroundColor="#FFFFFF55"/>
                                 </VerticalStackLayout>
                             </Border>
@@ -130,122 +135,74 @@
                     </Grid>
                 </Border>
 
-                <!-- capteurs -->
+                <!-- Grille capteurs -->
                 <Grid Grid.Row="2"
                       ColumnDefinitions="*,*"
                       RowDefinitions="Auto,12,Auto"
                       ColumnSpacing="24"
                       RowSpacing="12">
 
-                    <!-- humidité de l’air -->
+                    <!-- Humidité de l’air -->
                     <Border Grid.Row="0" Grid.Column="0"
                             Style="{StaticResource TileBorder}"
-                            BackgroundColor="{StaticResource TileMint}"
+                            BackgroundColor="{StaticResource Mint}"
                             Margin="0,0,6,0">
-                        <VerticalStackLayout Spacing="8"
-                                             HorizontalOptions="Center"
-                                             VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
-                                <Label Text="💧" FontSize="24" VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="Humidité"
-                                       FontSize="1"
-                                       LineBreakMode="NoWrap"
-                                       MaxLines="1"
-                                       TextColor="{StaticResource TitleText}"
-                                       VerticalOptions="Center"
-                                       Margin="6,0,0,0" />
+                                <Label Text="💧" FontSize="24" VerticalOptions="Center"/>
+                                <Label Grid.Column="1" Text="Humidité (air)" FontSize="14"
+                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" Margin="6,0,0,0"/>
                             </Grid>
-                            <Label x:Name="AirHumidityValue"
-                                   Text="—%"
-                                   FontSize="28"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource TitleText}"
-                                   HorizontalOptions="Center" />
+                            <Label x:Name="AirHumidityValue" Text="—%" FontSize="28" FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" HorizontalOptions="Center"/>
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- humidité du sol -->
+                    <!-- Humidité du sol -->
                     <Border Grid.Row="0" Grid.Column="1"
                             Style="{StaticResource TileBorder}"
-                            BackgroundColor="{StaticResource TileGreen}"
+                            BackgroundColor="{StaticResource Green}"
                             Margin="6,0,0,0">
-                        <VerticalStackLayout Spacing="8"
-                                             HorizontalOptions="Center"
-                                             VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
-                                <Label Text="🌿" FontSize="24" VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="Humidité"
-                                       FontSize="14"
-                                       LineBreakMode="NoWrap"
-                                       MaxLines="1"
-                                       TextColor="{StaticResource TitleText}"
-                                       VerticalOptions="Center"
-                                       Margin="6,0,0,0" />
+                                <Label Text="🌿" FontSize="24" VerticalOptions="Center"/>
+                                <Label Grid.Column="1" Text="Humidité (sol)" FontSize="14"
+                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" Margin="6,0,0,0"/>
                             </Grid>
-                            <Label x:Name="SoilHumidityValue"
-                                   Text="—%"
-                                   FontSize="28"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource TitleText}"
-                                   HorizontalOptions="Center" />
+                            <Label x:Name="SoilHumidityValue" Text="—%" FontSize="28" FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" HorizontalOptions="Center"/>
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- luminosité -->
+                    <!-- Luminosité -->
                     <Border Grid.Row="2" Grid.Column="0"
                             Style="{StaticResource TileBorder}"
-                            BackgroundColor="{StaticResource TileSun}"
+                            BackgroundColor="{StaticResource SunTile}"
                             Margin="0,0,6,0">
-                        <VerticalStackLayout Spacing="8"
-                                             HorizontalOptions="Center"
-                                             VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
-                                <Label Text="☀️" FontSize="24" VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="Luminosité"
-                                       FontSize="14"
-                                       LineBreakMode="NoWrap"
-                                       MaxLines="1"
-                                       TextColor="{StaticResource TitleText}"
-                                       VerticalOptions="Center"
-                                       Margin="6,0,0,0" />
+                                <Label Text="☀️" FontSize="24" VerticalOptions="Center"/>
+                                <Label Grid.Column="1" Text="Luminosité" FontSize="14"
+                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" Margin="6,0,0,0"/>
                             </Grid>
-                            <Label x:Name="LightValue"
-                                   Text="—%"
-                                   FontSize="28"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource TitleText}"
-                                   HorizontalOptions="Center" />
+                            <Label x:Name="LightValue" Text="— lx" FontSize="28" FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" HorizontalOptions="Center"/>
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- température -->
+                    <!-- Température -->
                     <Border Grid.Row="2" Grid.Column="1"
                             Style="{StaticResource TileBorder}"
-                            BackgroundColor="{StaticResource TileOrange}"
+                            BackgroundColor="{StaticResource OrangeTile}"
                             Margin="6,0,0,0">
-                        <VerticalStackLayout Spacing="8"
-                                             HorizontalOptions="Center"
-                                             VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
                             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
-                                <Label Text="🌡️" FontSize="24" VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="Température"
-                                       FontSize="14"
-                                       LineBreakMode="NoWrap"
-                                       MaxLines="1"
-                                       TextColor="{StaticResource TitleText}"
-                                       VerticalOptions="Center"
-                                       Margin="6,0,0,0" />
+                                <Label Text="🌡️" FontSize="24" VerticalOptions="Center"/>
+                                <Label Grid.Column="1" Text="Température" FontSize="14"
+                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" Margin="6,0,0,0"/>
                             </Grid>
-                            <Label x:Name="TemperatureValue"
-                                   Text="—°C"
-                                   FontSize="28"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource TitleText}"
-                                   HorizontalOptions="Center" />
+                            <Label x:Name="TemperatureValue" Text="— °C" FontSize="28" FontAttributes="Bold"
+                                   TextColor="{StaticResource Ink}" HorizontalOptions="Center"/>
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
@@ -256,21 +213,15 @@
         <Grid Grid.Row="1" Padding="16">
             <Grid.Resources>
                 <Color x:Key="NavBg">#ECE8D0</Color>
-                <Style TargetType="Label" x:Key="NavText">
-                    <Setter Property="FontSize" Value="20"/>
-                    <Setter Property="TextColor" Value="#1F2937"/>
-                    <Setter Property="HorizontalTextAlignment" Value="Center"/>
-                    <Setter Property="VerticalTextAlignment" Value="Center"/>
-                </Style>
             </Grid.Resources>
 
-            <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0">
+            <Border BackgroundColor="{StaticResource NavBg}" Padding="14" StrokeThickness="0" Shadow="{StaticResource SoftShadow}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="40"/>
                 </Border.StrokeShape>
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
-                    <!-- actions -->
+                    <!-- Actions -->
                     <Border x:Name="TabActions" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
@@ -281,7 +232,7 @@
                         <Label Text="Actions" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <!-- accueil -->
+                    <!-- Accueil -->
                     <Border x:Name="TabAccueil" Grid.Column="1" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>
@@ -292,7 +243,7 @@
                         <Label Text="Accueil" Style="{StaticResource NavText}"/>
                     </Border>
 
-                    <!-- culture -->
+                    <!-- Culture -->
                     <Border x:Name="TabCulture" Grid.Column="2" BackgroundColor="Transparent" StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="28"/>

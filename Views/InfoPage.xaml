@@ -1,14 +1,35 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="zbeubarium_app.Views.InfoPage"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="Info"
-             BackgroundColor="#E5ECFF"
-             Padding="24">
-    <Grid>
-        <Label Text="PAGE INFO"
-               FontSize="26"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"/>
-    </Grid>
+<ContentPage
+    x:Class="zbeubarium_app.Views.InfoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Informations plante">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Image x:Name="PlantImage" HeightRequest="220" Aspect="AspectFill"/>
+
+            <Label x:Name="TitleLabel" FontSize="22" FontAttributes="Bold"/>
+            <Label x:Name="SciLabel" TextColor="#4B5563"/>
+
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Label Text="Famille:" FontAttributes="Bold"/>
+                <Label Grid.Column="1" x:Name="FamilyLabel"/>
+
+                <Label Grid.Row="1" Text="Type:" FontAttributes="Bold"/>
+                <Label Grid.Row="1" Grid.Column="1" x:Name="TypeLabel"/>
+
+                <Label Grid.Row="2" Text="Cycle:" FontAttributes="Bold"/>
+                <Label Grid.Row="2" Grid.Column="1" x:Name="CycleLabel"/>
+
+                <Label Grid.Row="3" Text="Arrosage:" FontAttributes="Bold"/>
+                <Label Grid.Row="3" Grid.Column="1" x:Name="WateringLabel"/>
+
+                <Label Grid.Row="4" Text="Ensoleillement:" FontAttributes="Bold"/>
+                <Label Grid.Row="4" Grid.Column="1" x:Name="SunLabel"/>
+            </Grid>
+
+            <Label x:Name="ExtraLabel" FontSize="12" TextColor="#6B7280"/>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
