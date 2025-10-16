@@ -22,6 +22,8 @@ namespace zbeubarium_app.Views
         {
             InitializeComponent();
 
+            System.Diagnostics.Debug.WriteLine("[AccueilPage] 🏗️ Constructeur appelé");
+
             // ⚠️ Ne plus utiliser DependencyService ici
             _mqtt = ServiceHelper.GetService<MqttService>();
             _ai = ServiceHelper.GetService<GitHubAiService>();
@@ -29,6 +31,8 @@ namespace zbeubarium_app.Views
             _mqtt.MessageReceived += OnMqttMessageReceived;
             _statusHandler = OnMqttStatusChanged;
             _mqtt.StatusChanged += _statusHandler;
+            
+            System.Diagnostics.Debug.WriteLine("[AccueilPage] ✅ Handlers MQTT enregistrés");
         }
 
         private void OnMqttStatusChanged(object? sender, string msg)
@@ -37,8 +41,109 @@ namespace zbeubarium_app.Views
         private void OnMqttMessageReceived(object? sender, string message)
         {
             // Ex: [pico2w/state/soil] {...}
-            System.Diagnostics.Debug.WriteLine($"[MQTT] {message}");
-            // MainThread.BeginInvokeOnMainThread(() => { /* MAJ UI plus tard */ });
+            System.Diagnostics.Debug.WriteLine($"[AccueilPage] ✅ MESSAGE REÇU: {message}");
+            
+            try
+            {
+                // Parser le format "[topic] payload"
+                var idx = message.IndexOf(']');
+                if (idx < 0) return;
+
+                var topic = message.Substring(1, idx - 1);
+                var payload = message[(idx + 1)..].Trim();
+
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Topic: {topic}, Payload: {payload}");
+
+                // Traiter selon le topic
+                if (topic == "pico2w/state/dht11")
+                {
+                    UpdateDht11Data(payload);
+                }
+                else if (topic == "pico2w/state/soil")
+                {
+                    UpdateSoilData(payload);
+                }
+                else if (topic == "pico2w/state/light")
+                {
+                    UpdateLightData(payload);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Erreur parsing: {ex.Message}");
+            }
+        }
+
+        private void UpdateDht11Data(string json)
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("ok", out var okProp) && okProp.GetBoolean())
+                {
+                    var temp = root.TryGetProperty("temp", out var t) ? t.GetDouble() : 0;
+                    var hum = root.TryGetProperty("hum", out var h) ? h.GetInt32() : 0;
+
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        TemperatureValue.Text = $"{temp:F1}°C";
+                        AirHumidityValue.Text = $"{hum}%";
+                        System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Temp={temp}°C, Hum={hum}%");
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Erreur DHT11: {ex.Message}");
+            }
+        }
+
+        private void UpdateSoilData(string json)
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("humidity", out var humProp))
+                {
+                    var hum = humProp.GetInt32();
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        SoilHumidityValue.Text = $"{hum}%";
+                        System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Sol={hum}%");
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Erreur Soil: {ex.Message}");
+            }
+        }
+
+        private void UpdateLightData(string json)
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("lux", out var luxProp))
+                {
+                    var lux = luxProp.GetInt32();
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        LightValue.Text = $"{lux} lux";
+                        System.Diagnostics.Debug.WriteLine($"[AccueilPage] UI MAJ: Light={lux} lux");
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AccueilPage] Erreur Light: {ex.Message}");
+            }
         }
 
         protected override async void OnAppearing()

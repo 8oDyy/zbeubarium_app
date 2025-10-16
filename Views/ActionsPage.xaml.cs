@@ -107,17 +107,27 @@ namespace zbeubarium_app.Views
         // --- MQTT Rx ---
         private void OnMqttMessageReceived(object? sender, string message)
         {
+            System.Diagnostics.Debug.WriteLine($"[ActionsPage] Message MQTT reçu: {message}");
             try
             {
                 // format: "[topic] payload"
                 var idx = message.IndexOf(']');
-                if (idx < 0) return;
+                if (idx < 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("[ActionsPage] Format de message invalide (pas de ']')");
+                    return;
+                }
 
                 var topic = message.Substring(1, idx - 1);
                 var payload = message[(idx + 1)..].Trim();
+                
+                System.Diagnostics.Debug.WriteLine($"[ActionsPage] Topic: {topic}, Payload: {payload}");
 
                 if (!topic.Equals(RelayStateTopic, StringComparison.OrdinalIgnoreCase))
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ActionsPage] Topic ignoré (attendu: {RelayStateTopic})");
                     return;
+                }
 
                 using var doc = JsonDocument.Parse(payload);
                 var root = doc.RootElement;
@@ -133,9 +143,14 @@ namespace zbeubarium_app.Views
                     _lightIsOn = rel2;
                     _allIsOn = rel1 && rel2;
 
+                    System.Diagnostics.Debug.WriteLine($"[ActionsPage] MAJ UI: rel1={rel1}, rel2={rel2}");
+                    System.Diagnostics.Debug.WriteLine($"[ActionsPage] WaterLabel={(_waterLabel != null ? "OK" : "NULL")}, LightLabel={(_lightLabel != null ? "OK" : "NULL")}, AllLabel={(_allLabel != null ? "OK" : "NULL")}");
+
                     if (_waterLabel != null) _waterLabel.Text = _pumpIsOn ? "ON" : "OFF";
                     if (_lightLabel != null) _lightLabel.Text = _lightIsOn ? "ON" : "OFF";
                     if (_allLabel != null) _allLabel.Text = _allIsOn ? "ON" : "OFF";
+                    
+                    System.Diagnostics.Debug.WriteLine($"[ActionsPage] ✅ UI mise à jour");
                 });
             }
             catch (Exception ex)

@@ -117,14 +117,19 @@ namespace zbeubarium_app.Services
 
         public async Task PublishAsync(string topic, string payload, bool retain = false)
         {
+            System.Diagnostics.Debug.WriteLine($"[MQTT] PublishAsync appelé: topic={topic}, payload={payload}");
+            
             if (_client is null || !_client.IsConnected)
             {
-                StatusChanged?.Invoke(this, "Non connecté au broker");
+                var msg = "Non connecté au broker";
+                System.Diagnostics.Debug.WriteLine($"[MQTT] ⚠️ {msg}");
+                StatusChanged?.Invoke(this, msg);
                 return;
             }
 
             try
             {
+                System.Diagnostics.Debug.WriteLine($"[MQTT] Publication sur {topic}...");
                 var msg = new MqttApplicationMessageBuilder()
                     .WithTopic(topic)
                     .WithPayload(payload)
@@ -132,11 +137,13 @@ namespace zbeubarium_app.Services
                     .WithRetainFlag(retain)
                     .Build();
 
-                await _client.PublishAsync(msg);
+                var result = await _client.PublishAsync(msg);
+                System.Diagnostics.Debug.WriteLine($"[MQTT] ✅ Publié sur {topic}: {payload} (Raison: {result.ReasonCode})");
                 StatusChanged?.Invoke(this, $"📤 {topic} <= {payload}");
             }
             catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"[MQTT] ❌ Erreur pub {topic}: {ex.Message}");
                 StatusChanged?.Invoke(this, $"Erreur pub: {ex.Message}");
             }
         }
