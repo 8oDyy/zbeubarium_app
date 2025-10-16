@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Empêcher le commit du fichier de secrets locaux
+Secrets.cs

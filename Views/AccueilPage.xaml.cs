@@ -21,8 +21,10 @@ namespace zbeubarium_app.Views
 
         public AccueilPage() : this(
             DependencyService.Get<MqttService>() ?? new MqttService(),
-            DependencyService.Get<GitHubAiService>() ?? new GitHubAiService(new HttpClient(), null))
-        { }
+            DependencyService.Get<GitHubAiService>() ?? new GitHubAiService(new HttpClient()))
+
+        { 
+        }
 
         public AccueilPage(MqttService mqtt, GitHubAiService ai)
         {
