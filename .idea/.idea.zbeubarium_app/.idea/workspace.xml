@@ -9,7 +9,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="" />
+    <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Resources/Images/logo_clair.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Resources/Images/logo_fonce.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/AccueilPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/AccueilPage.xaml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -33,7 +38,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "git-widget-placeholder": "dev2",
+    "git-widget-placeholder": "refactor/Accueilpage",
     "macOS.MacOs.executor": "Debug",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
