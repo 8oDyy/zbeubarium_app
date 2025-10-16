@@ -8,7 +8,7 @@ namespace zbeubarium_app.Services;
 public class AuthService
 {
     private readonly HttpClient _httpClient;
-    private const string API_BASE_URL = "http://localhost:8080";
+    private const string API_BASE_URL = "http://20.199.83.120";
     private string? _cachedAdminToken;
     private DateTime _tokenExpiration;
 

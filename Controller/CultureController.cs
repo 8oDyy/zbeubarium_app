@@ -60,14 +60,23 @@ namespace zbeubarium_app.Controllers
 
             _wired = true;
 
-            // ⚠️ Aucun appel API au démarrage : on rend nos suggestions locales
             _items.Clear();
-            _items.AddRange(Suggestions);
-            _view.ShowItems(_items);                 // ← remplace Render(...)
-            _view.SetPageLabel("Suggestions (locales)");
+            _items.AddRange(AppState.Cultures);
+            _view.ShowItems(_items);
+            _view.SetPageLabel(_items.Count == 0 ? "Aucune culture pour le moment" : "Cultures enregistrées");
             _view.ShowSelection(null);
-            _view.ShowInfo("Choisis une culture puis clique sur « Info ».");
+            _view.ShowInfo("Ajoute une culture avec le bouton « + » pour commencer !");
+
+            // --- Synchronisation avec le favori global ---
+            AppState.FavoriteChanged += OnGlobalFavoriteChanged;
+            UpdateStarsFromAppState();
         }
+
+        private void OnGlobalFavoriteChanged(string? _)
+        {
+            UpdateStarsFromAppState();
+        }
+
 
         public void Detach(CulturePage view)
         {
@@ -84,6 +93,8 @@ namespace zbeubarium_app.Controllers
             view.NextPageRequested -= OnNextPage;
             view.ItemInfoRequested -= name => _ = RunSingleFlightAsync(ct => OnItemInfoAsync(name, ct));
 
+            AppState.FavoriteChanged -= OnGlobalFavoriteChanged;
+
             _wired = false;
             _view = null;
         }
@@ -94,22 +105,29 @@ namespace zbeubarium_app.Controllers
         private void OnAdd(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return;
-
             var clean = name.Trim().TrimStart('★', ' ');
-            if (!_items.Contains(clean, StringComparer.OrdinalIgnoreCase))
-                _items.Add(clean);
 
-            _view?.ShowItems(_items);               // ← remplace Render(...)
-            _view?.SetPageLabel("Sélection manuelle");
+            AppState.AddCulture(clean);
+
+            _items.Clear();
+            _items.AddRange(AppState.Cultures);
+            _view?.ShowItems(_items);
+            _view?.SetPageLabel("Cultures enregistrées");
             _view?.ShowSelection(clean);
         }
 
+
         private void OnRemove()
         {
-            if (_items.Count == 0) return;
-            _items.RemoveAt(_items.Count - 1);
-            _view?.ShowItems(_items);               // ← remplace Render(...)
+            if (AppState.Cultures.Count == 0) return;
+            var last = AppState.Cultures.Last();
+            AppState.RemoveCulture(last);
+
+            _items.Clear();
+            _items.AddRange(AppState.Cultures);
+            _view?.ShowItems(_items);
         }
+
 
         private void OnFavorite()
         {
@@ -117,7 +135,7 @@ namespace zbeubarium_app.Controllers
             AppState.FavoriteCulture = _items[0].TrimStart('★', ' ');
         }
 
-        private void OnItemFavorite(string title)
+        private async void OnItemFavorite(string title)
         {
             var idx = _items.FindIndex(x => string.Equals(x, title, StringComparison.OrdinalIgnoreCase));
             if (idx < 0) return;
@@ -127,7 +145,70 @@ namespace zbeubarium_app.Controllers
             _items.Insert(0, "★ " + item);
 
             AppState.FavoriteCulture = item;
-            _view?.ShowItems(_items);               // ← remplace Render(...)
+            _view?.ShowItems(_items);
+
+            try
+            {
+                var azure = new AzureApiService();
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId <= 0)
+                {
+                    _view?.ShowBanner(true, "Utilisateur non connecté (aucun ID trouvé).");
+                    return;
+                }
+
+                // --- 1️⃣ Récupérer le favori actuel depuis Azure ---
+                var current = await azure.GetCurrentFavoriteAsync(userId);
+                if (current != null)
+                {
+                    // --- 2️⃣ Supprimer l'ancien favori ---
+                    await azure.DeleteFavoriteAsync(current.Id_Favori);
+                    System.Diagnostics.Debug.WriteLine($"[Favori] Ancien favori supprimé: {current.Nom_Plante}");
+                }
+
+                // --- 3️⃣ Ajouter le nouveau favori ---
+                bool ok = await azure.AddFavoriteAsync(
+                    userId,
+                    item,
+                    "Nouvelle culture favorite choisie",
+                    "https://example.com/plante.jpg"
+                );
+
+                if (!ok)
+                    _view?.ShowBanner(true, "Erreur lors de l’enregistrement du favori.");
+                else
+                    _view?.ShowBanner(false, $"« {item} » enregistré comme favori !");
+            }
+            catch (Exception ex)
+            {
+                _view?.ShowBanner(true, $"Serveur injoignable ({ex.Message})");
+            }
+        }
+        private void UpdateStarsFromAppState()
+        {
+            var fav = AppState.FavoriteCulture;
+            if (_items.Count == 0)
+            {
+                _view?.ShowItems(_items);
+                return;
+            }
+
+            // Enlève toutes les étoiles, remets les titres “propres”
+            for (int i = 0; i < _items.Count; i++)
+                _items[i] = _items[i].Trim().TrimStart('★', ' ');
+
+            if (!string.IsNullOrWhiteSpace(fav))
+            {
+                var idx = _items.FindIndex(x => x.Equals(fav, StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0)
+                {
+                    var item = _items[idx];
+                    _items.RemoveAt(idx);
+                    _items.Insert(0, "★ " + item);
+                }
+            }
+
+            _view?.ShowItems(_items);
         }
 
         private void OnItemDelete(string title)

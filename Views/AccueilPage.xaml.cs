@@ -1,7 +1,8 @@
+using Microsoft.Maui.Controls;
 using System;
 using System.Threading.Tasks;
-using Microsoft.Maui.Controls;
 using zbeubarium_app.Models;
+using zbeubarium_app.Services;
 
 namespace zbeubarium_app.Views
 {
@@ -16,14 +17,32 @@ namespace zbeubarium_app.Views
 
         }
 
-        protected override void OnAppearing()
+        protected override async void OnAppearing()
         {
             base.OnAppearing();
-
-            // barre de nav
             SetSelected("accueil");
 
-            // favoris
+            // --- Récupération du favori depuis Azure ---
+            try
+            {
+                var azure = new AzureApiService();
+                var userId = int.Parse(Preferences.Get("user_id", "0"));
+                if (userId > 0)
+                {
+                    var favs = await azure.GetFavoritesAsync(userId);
+                    if (favs.Count > 0)
+                    {
+                        var fav = favs.Last(); // dernier favori ajouté
+                        AppState.FavoriteCulture = fav.Nom_Plante;
+                        UpdateFavoriteLabel(fav.Nom_Plante);
+                    }
+                }
+            }
+            catch
+            {
+                // On garde le favori local si l’API ne répond pas
+            }
+
             AppState.FavoriteChanged += OnFavoriteChanged;
             UpdateFavoriteLabel(AppState.FavoriteCulture);
         }

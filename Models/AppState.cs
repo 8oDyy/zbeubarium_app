@@ -28,4 +28,30 @@ public static class AppState
 
     public static event Action<string?>? FavoriteChanged;
     public static event Action<User?>? UserChanged;
+
+    private static readonly List<string> _cultures = new();
+    public static IReadOnlyList<string> Cultures => _cultures;
+
+    public static event Action? CulturesChanged;
+
+    public static void AddCulture(string name)
+    {
+        if (!_cultures.Contains(name, StringComparer.OrdinalIgnoreCase))
+        {
+            _cultures.Add(name);
+            CulturesChanged?.Invoke();
+        }
+    }
+
+    public static void RemoveCulture(string name)
+    {
+        if (_cultures.RemoveAll(x => x.Equals(name, StringComparison.OrdinalIgnoreCase)) > 0)
+            CulturesChanged?.Invoke();
+    }
+
+    public static void ClearCultures()
+    {
+        _cultures.Clear();
+        CulturesChanged?.Invoke();
+    }
 }

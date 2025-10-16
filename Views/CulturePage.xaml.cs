@@ -212,12 +212,6 @@ namespace zbeubarium_app.Views
             {
                 _controller.Attach(this);
                 _isAttached = true;
-
-                // Seed initial (tu peux l’enlever si le contrôleur pousse sa propre liste au démarrage)
-                ShowItems(SUGGESTIONS);
-                ShowSelection(null);
-                ShowInfo("Clique sur « ℹ️ » après avoir choisi une culture.");
-                SetPageLabel(string.Empty);
             }
         }
 
