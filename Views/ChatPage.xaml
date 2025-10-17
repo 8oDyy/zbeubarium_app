@@ -65,7 +65,9 @@
         </Grid>
 
         <!-- Liste des messages -->
-        <ScrollView Grid.Row="1" BackgroundColor="{StaticResource Background}">
+        <ScrollView x:Name="MessagesScrollView" 
+                    Grid.Row="1" 
+                    BackgroundColor="{StaticResource Background}">
             <CollectionView
                 x:Name="MessagesView"
                 ItemsSource="{Binding Chat}"

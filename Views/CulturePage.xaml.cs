@@ -145,31 +145,22 @@ namespace zbeubarium_app.Views
         }
 
         // Sélection d'une suggestion via Tap
-        private async void OnSuggestionTapped(object? sender, TappedEventArgs e)
+        private void OnSuggestionTapped(object? sender, TappedEventArgs e)
         {
-            System.Diagnostics.Debug.WriteLine($"[CulturePage] OnSuggestionTapped appelé");
-            
             if (e.Parameter is PlantSuggestion selectedPlant)
             {
-                System.Diagnostics.Debug.WriteLine($"[CulturePage] Plante sélectionnée: {selectedPlant.Name}");
-                
-                // Afficher une alerte pour déboguer
-                await DisplayAlert("Debug", $"Plante sélectionnée: {selectedPlant.Name}", "OK");
-                
                 // Masquer les suggestions immédiatement
                 SuggestionsView.IsVisible = false;
                 
-                // Vider le champ
-                if (SearchBar != null) SearchBar.Text = string.Empty;
+                // Vider le champ et cacher le clavier
+                if (SearchBar != null)
+                {
+                    SearchBar.Text = string.Empty;
+                    SearchBar.Unfocus(); // Cache le clavier
+                }
                 
                 // Ajouter la plante via le contrôleur
-                System.Diagnostics.Debug.WriteLine($"[CulturePage] Déclenchement AddRequested pour: {selectedPlant.Name}");
                 AddRequested?.Invoke(selectedPlant.Name);
-            }
-            else
-            {
-                System.Diagnostics.Debug.WriteLine($"[CulturePage] Aucune plante sélectionnée");
-                await DisplayAlert("Debug", "Aucune plante sélectionnée", "OK");
             }
         }
 

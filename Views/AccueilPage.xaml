@@ -41,23 +41,17 @@
             
             <!-- Bouton profil à gauche -->
             <Border Grid.Column="0"
-                    BackgroundColor="{StaticResource Primary}"
-                    WidthRequest="48"
-                    HeightRequest="48"
-                    VerticalOptions="Center"
-                    HorizontalOptions="Start">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="24"/>
-                </Border.StrokeShape>
+                    BackgroundColor="Transparent"
+                    Padding="10"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Center">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnOpenProfileModal"/>
                 </Border.GestureRecognizers>
                 <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
-                      Fill="White"
-                      WidthRequest="24"
-                      HeightRequest="24"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"/>
+                      Fill="{StaticResource Primary}"
+                      WidthRequest="28"
+                      HeightRequest="28"/>
             </Border>
             
             <!-- Logo centré -->
@@ -70,23 +64,17 @@
             
             <!-- Bouton chat à droite -->
             <Border Grid.Column="2"
-                    BackgroundColor="{StaticResource Primary}"
-                    WidthRequest="48"
-                    HeightRequest="48"
-                    VerticalOptions="Center"
-                    HorizontalOptions="End">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="24"/>
-                </Border.StrokeShape>
+                    BackgroundColor="Transparent"
+                    Padding="10"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnOpenChatModal"/>
                 </Border.GestureRecognizers>
                 <Path Data="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"
-                      Fill="White"
-                      WidthRequest="24"
-                      HeightRequest="24"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"/>
+                      Fill="{StaticResource Primary}"
+                      WidthRequest="28"
+                      HeightRequest="28"/>
             </Border>
         </Grid>
 

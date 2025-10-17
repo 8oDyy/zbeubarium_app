@@ -31,8 +31,15 @@ namespace zbeubarium_app.Views
             var input = PromptEntry.Text?.Trim();
             if (string.IsNullOrWhiteSpace(input)) return;
 
+            // Ajouter le message de l'utilisateur
             Chat.Add(ChatVm.User(input));
             PromptEntry.Text = string.Empty;
+            
+            // Fermer le clavier
+            PromptEntry.Unfocus();
+            
+            // Scroller vers le bas après l'ajout du message utilisateur
+            await ScrollToBottom();
 
             try
             {
@@ -44,16 +51,36 @@ namespace zbeubarium_app.Views
                 });
 
                 Chat.Add(ChatVm.Assistant(string.IsNullOrWhiteSpace(reply)
-                    ? "Je n’ai pas réussi à obtenir une réponse."
+                    ? "Je n'ai pas réussi à obtenir une réponse."
                     : reply));
+                    
+                // Scroller vers le bas après la réponse de l'assistant
+                await ScrollToBottom();
             }
             catch (Exception ex)
             {
                 Chat.Add(ChatVm.Assistant($"❌ Erreur côté service IA : {ex.Message}"));
+                await ScrollToBottom();
             }
         }
 
         private void OnEntryCompleted(object sender, EventArgs e) => OnSendClicked(sender, e);
+        
+        private async System.Threading.Tasks.Task ScrollToBottom()
+        {
+            try
+            {
+                // Attendre un peu pour que le layout soit mis à jour
+                await System.Threading.Tasks.Task.Delay(100);
+                
+                // Scroller vers le bas
+                await MessagesScrollView.ScrollToAsync(0, MessagesScrollView.ContentSize.Height, true);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ChatPage] Erreur scroll: {ex.Message}");
+            }
+        }
 
         private async void OnBackHomeClicked(object sender, EventArgs e)
         {
