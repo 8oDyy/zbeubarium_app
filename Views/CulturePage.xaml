@@ -173,14 +173,16 @@
                         <CollectionView x:Name="SuggestionsView" 
                                         IsVisible="False"
                                         MaximumHeightRequest="200"
-                                        SelectionMode="Single"
-                                        SelectionChanged="OnSuggestionSelected">
+                                        SelectionMode="None">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
                                     <Border BackgroundColor="White" Padding="12,10" Margin="0,2">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="6"/>
                                         </Border.StrokeShape>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSuggestionTapped" CommandParameter="{Binding .}"/>
+                                        </Border.GestureRecognizers>
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Label Grid.Column="0"
                                                    Text="{Binding Name}" 
