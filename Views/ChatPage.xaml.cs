@@ -24,6 +24,21 @@ namespace zbeubarium_app.Views
             BindingContext = this;
 
             Chat.Add(ChatVm.Assistant("Salut 👋 Je peux t'aider pour tes cultures ! Pose-moi ta question."));
+            
+            // Gérer l'apparition du clavier
+            PromptEntry.Focused += OnEntryFocused;
+            PromptEntry.Unfocused += OnEntryUnfocused;
+        }
+        
+        private void OnEntryFocused(object? sender, FocusEventArgs e)
+        {
+            // Le clavier va apparaître, on ne fait rien de spécial
+            // Le système va automatiquement ajuster la vue
+        }
+        
+        private void OnEntryUnfocused(object? sender, FocusEventArgs e)
+        {
+            // Le clavier va disparaître
         }
 
         private async void OnSendClicked(object sender, EventArgs e)
@@ -127,6 +142,18 @@ namespace zbeubarium_app.Views
             {
                 System.Diagnostics.Debug.WriteLine($"[ChatPage] Erreur scroll: {ex.Message}");
             }
+        }
+
+        private void OnBackgroundTapped(object sender, EventArgs e)
+        {
+            // Fermer le clavier quand on tape en dehors de l'Entry
+            PromptEntry?.Unfocus();
+        }
+        
+        private void OnMessageTapped(object sender, EventArgs e)
+        {
+            // Fermer le clavier quand on tape sur un message
+            PromptEntry?.Unfocus();
         }
 
         private async void OnBackHomeClicked(object sender, EventArgs e)

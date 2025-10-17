@@ -5,10 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
     xmlns:converters="clr-namespace:zbeubarium_app.Converters"
-    ios:Page.UseSafeArea="True"
+    ios:Page.UseSafeArea="False"
     BackgroundColor="#F5F5F5"
     Shell.NavBarIsVisible="False"
-    NavigationPage.HasNavigationBar="False">
+    NavigationPage.HasNavigationBar="False"
+    Shell.PresentationMode="ModalAnimated">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -28,14 +29,14 @@
 
     <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="White">
 
-        <!-- Header avec logo et bouton retour -->
-        <Grid Grid.Row="0" 
-              BackgroundColor="{StaticResource Surface}"
-              Padding="16,12"
-              ColumnDefinitions="48,*,48">
-            <Grid.Shadow>
-                <Shadow Brush="Black" Opacity="0.08" Radius="8" Offset="0,2"/>
-            </Grid.Shadow>
+            <!-- Header avec logo et bouton retour -->
+            <Grid Grid.Row="0" 
+                  BackgroundColor="{StaticResource Surface}"
+                  Padding="16,12"
+                  ColumnDefinitions="48,*,48">
+                <Grid.Shadow>
+                    <Shadow Brush="Black" Opacity="0.08" Radius="8" Offset="0,2"/>
+                </Grid.Shadow>
             
             <!-- Bouton retour à gauche -->
             <Border Grid.Column="0"
@@ -66,7 +67,7 @@
             <BoxView Grid.Column="2" IsVisible="False"/>
         </Grid>
 
-        <!-- Liste des messages -->
+        <!-- Liste des messages avec tap pour fermer le clavier -->
         <CollectionView
             x:Name="MessagesView"
             Grid.Row="1"
@@ -74,6 +75,9 @@
             SelectionMode="None"
             BackgroundColor="{StaticResource Background}"
             Margin="0,16,0,16">
+            <CollectionView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackgroundTapped"/>
+            </CollectionView.GestureRecognizers>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Grid Padding="16,8">

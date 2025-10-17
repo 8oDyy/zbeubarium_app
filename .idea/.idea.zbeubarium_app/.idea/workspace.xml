@@ -10,8 +10,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Models/ChatVm.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/ChatVm.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" afterDir="false" />
     </list>
