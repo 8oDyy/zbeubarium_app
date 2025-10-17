@@ -11,9 +11,9 @@
   <component name="ChangeListManager">
     <list default="true" id="5551466b-31aa-46a0-b6ea-275d2e8aa943" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.zbeubarium_app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/CulturePage.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/zbeubarium_app.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/zbeubarium_app.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Models/ChatVm.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Models/ChatVm.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Views/ChatPage.xaml.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,25 +60,25 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Device#class com.jetbrains.rider.run.multiPlatform.ios.devices.IOSConnectedDeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider#iOS: IOS - IPhone&quot;: &quot;iPhornique (2)&quot;,
-    &quot;DeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider&quot;: &quot;Device&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;dev&quot;,
-    &quot;iOS.IOS - IPhone.executor&quot;: &quot;Run&quot;,
-    &quot;macOS.MacOs.executor&quot;: &quot;Debug&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Device#class com.jetbrains.rider.run.multiPlatform.ios.devices.IOSConnectedDeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider#iOS: IOS - IPhone": "iPhornique (2)",
+    "DeviceKind#com.jetbrains.rider.run.multiPlatform.ios.devices.IOSDevicesProvider": "Device",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "dev",
+    "iOS.IOS - IPhone.executor": "Run",
+    "macOS.MacOs.executor": "Run",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
-  <component name="RunManager" selected="iOS.IOS - IPhone">
+}]]></component>
+  <component name="RunManager" selected="macOS.MacOs">
     <configuration name="IOS - IPhone" type="XamarinIOSProject" factoryName="Xamarin.iOS">
       <option name="PROJECT_PATH" value="$PROJECT_DIR$/zbeubarium_app.csproj" />
       <option name="PROGRAM_PARAMETERS" value="" />

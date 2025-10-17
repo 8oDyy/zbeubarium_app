@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+    xmlns:converters="clr-namespace:zbeubarium_app.Converters"
     ios:Page.UseSafeArea="True"
     BackgroundColor="#F5F5F5"
     Shell.NavBarIsVisible="False"
@@ -11,6 +12,7 @@
 
     <ContentPage.Resources>
         <ResourceDictionary>
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
             <!-- Couleurs cohérentes avec le reste de l'app -->
             <Color x:Key="Primary">#4CAF50</Color>
             <Color x:Key="PrimaryLight">#81C784</Color>
@@ -65,17 +67,16 @@
         </Grid>
 
         <!-- Liste des messages -->
-        <ScrollView x:Name="MessagesScrollView" 
-                    Grid.Row="1" 
-                    BackgroundColor="{StaticResource Background}">
-            <CollectionView
-                x:Name="MessagesView"
-                ItemsSource="{Binding Chat}"
-                SelectionMode="None"
-                Margin="0,16,0,16">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Padding="16,8">
+        <CollectionView
+            x:Name="MessagesView"
+            Grid.Row="1"
+            ItemsSource="{Binding Chat}"
+            SelectionMode="None"
+            BackgroundColor="{StaticResource Background}"
+            Margin="0,16,0,16">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="16,8">
 
                             <!-- Assistant (gauche) -->
                             <HorizontalStackLayout
@@ -107,9 +108,21 @@
                                     <Border.Shadow>
                                         <Shadow Brush="Black" Opacity="0.08" Radius="4" Offset="0,2"/>
                                     </Border.Shadow>
-                                    <Label Text="{Binding Text}"
-                                           TextColor="{StaticResource TextPrimary}"
-                                           LineBreakMode="WordWrap" />
+                                    
+                                    <Grid>
+                                        <!-- Indicateur de chargement -->
+                                        <HorizontalStackLayout IsVisible="{Binding IsLoadingMessage}" Spacing="4" VerticalOptions="Center">
+                                            <Ellipse WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}"/>
+                                            <Ellipse WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}" Opacity="0.7"/>
+                                            <Ellipse WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}" Opacity="0.4"/>
+                                        </HorizontalStackLayout>
+                                        
+                                        <!-- Message texte normal -->
+                                        <Label Text="{Binding Text}"
+                                               IsVisible="{Binding IsLoadingMessage, Converter={StaticResource InvertedBoolConverter}}"
+                                               TextColor="{StaticResource TextPrimary}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
                                 </Border>
                             </HorizontalStackLayout>
 
@@ -149,11 +162,10 @@
                                 </Border>
                             </HorizontalStackLayout>
 
-                        </Grid>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </ScrollView>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
         <!-- Zone de saisie -->
         <Grid Grid.Row="2" 
